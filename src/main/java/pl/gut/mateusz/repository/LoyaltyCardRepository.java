@@ -1,4 +1,7 @@
 package pl.gut.mateusz.repository;
 
-public interface LoyaltyCardRepository {
+import org.springframework.data.jpa.repository.JpaRepository;
+import pl.gut.mateusz.domain.dao.LoyaltyCard;
+
+public interface LoyaltyCardRepository extends JpaRepository<LoyaltyCard, Long> {
 }

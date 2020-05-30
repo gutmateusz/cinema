@@ -1,4 +1,7 @@
 package pl.gut.mateusz.repository;
 
-public interface CinemaHallRepository {
+import org.springframework.data.jpa.repository.JpaRepository;
+import pl.gut.mateusz.domain.dao.CinemaHall;
+
+public interface CinemaHallRepository extends JpaRepository<CinemaHall, Long> {
 }
