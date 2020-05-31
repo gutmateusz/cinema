@@ -1,4 +1,44 @@
 package pl.gut.mateusz.mapper.impl;
 
-public class CinemaHallMapperImpl {
+import org.springframework.stereotype.Component;
+import pl.gut.mateusz.domain.dao.Cinema;
+import pl.gut.mateusz.domain.dao.CinemaHall;
+import pl.gut.mateusz.domain.dto.CinemaHallDto;
+import pl.gut.mateusz.mapper.CinemaHallMapper;
+
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Component
+public class CinemaHallMapperImpl implements CinemaHallMapper {
+
+    @Override
+    public CinemaHallDto cinemaHallToCinemaHallDto(CinemaHall cinemaHall) {
+        return cinemaHall == null ? null : CinemaHallDto.builder()
+                .id(cinemaHall.getId())
+                .name(cinemaHall.getName())
+                .width(cinemaHall.getWidth())
+                .height(cinemaHall.getHeight())
+                .cinemaId(cinemaHall.getCinema().getId())
+                .build();
+    }
+
+    @Override
+    public CinemaHall cinemaHallDtoToCinemaHall(CinemaHallDto cinemaHallDto) {
+        return cinemaHallDto == null ? null : CinemaHall.builder()
+                .id(cinemaHallDto.getId())
+                .name(cinemaHallDto.getName())
+                .width(cinemaHallDto.getWidth())
+                .height(cinemaHallDto.getHeight())
+                .cinema(Cinema.builder().id(cinemaHallDto.getCinemaId()).build())
+                .build();
+    }
+
+    @Override
+    public Set<CinemaHallDto> setCinemaHallToSetCinemaHallDto(Set<CinemaHall> cinemaHalls) {
+        return cinemaHalls == null ? null : cinemaHalls
+                .stream()
+                .map(this::cinemaHallToCinemaHallDto)
+                .collect(Collectors.toSet());
+    }
 }

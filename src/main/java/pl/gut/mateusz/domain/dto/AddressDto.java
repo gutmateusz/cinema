@@ -7,12 +7,11 @@ import lombok.experimental.SuperBuilder;
 import pl.gut.mateusz.domain.enums.AddressType;
 
 
-
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
-public class AddressDto extends BaseEntityDto{
+public class AddressDto extends BaseEntityDto {
     private String street;
 
     private Integer number;
@@ -25,7 +24,7 @@ public class AddressDto extends BaseEntityDto{
 
     private String country;
 
-    AddressType type;
+    private AddressType type;
 
     private Long userId;
 
