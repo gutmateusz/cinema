@@ -11,7 +11,7 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
-public class RepertoireDto {
+public class RepertoireDto extends BaseEntityDto{
     private String startDate;
 
     private String startTime;
