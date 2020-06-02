@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import pl.gut.mateusz.domain.dao.Ticket;
 import pl.gut.mateusz.domain.dao.User;
 import pl.gut.mateusz.repository.TicketRepository;
 import pl.gut.mateusz.repository.UserRepository;

@@ -19,14 +19,14 @@ public class LoyaltyCardController {
 
     //  @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#loyaltyCardDto.customerId) || hasAnyRole('SELLER', 'ADMIN')")
     @PostMapping
-    public LoyaltyCardDto saveLoyaltyCard(@RequestBody  LoyaltyCardDto loyaltyCardDto) throws NotFoundException {
+    public LoyaltyCardDto saveLoyaltyCard(@RequestBody LoyaltyCardDto loyaltyCardDto) throws NotFoundException {
         return loyaltyCardMapper.pageLoyaltyCardToPageLoyaltyCardDto(loyaltyCardService
                 .save(loyaltyCardMapper.loyaltyCardDtoToLoyaltyCard(loyaltyCardDto)));
     }
 
     // @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#loyaltyCardDto.customerId) || hasAnyRole('SELLER', 'ADMIN')")
     @PutMapping
-    public LoyaltyCardDto extendLoyaltyCard(@RequestBody  LoyaltyCardDto loyaltyCardDto) throws NotFoundException {
+    public LoyaltyCardDto extendLoyaltyCard(@RequestBody LoyaltyCardDto loyaltyCardDto) throws NotFoundException {
         return loyaltyCardMapper.pageLoyaltyCardToPageLoyaltyCardDto(loyaltyCardService
                 .extend(loyaltyCardMapper.loyaltyCardDtoToLoyaltyCard(loyaltyCardDto)));
     }

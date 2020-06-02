@@ -10,11 +10,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dao.LoyaltyCard;
+import pl.gut.mateusz.exception.NotValidLoyaltyCardException;
 import pl.gut.mateusz.repository.CustomerRepository;
 import pl.gut.mateusz.repository.LoyaltyCardRepository;
 import pl.gut.mateusz.service.LoyaltyCardService;
 
-import javax.persistence.EntityExistsException;
+
 import javax.persistence.EntityNotFoundException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -35,7 +36,7 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
                 .findByCustomer_IdAndDeleted(loyaltyCard.getCustomer().getId(), false);
 
         if (optionalLoyaltyCard.isPresent()) {
-            throw new EntityExistsException("Given customer has already existing loyalty card");
+            throw new NotValidLoyaltyCardException("Given customer has already existing loyalty card");
         }
 
         getBasicCardData(loyaltyCard);

@@ -5,12 +5,15 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import pl.gut.mateusz.domain.dao.Customer;
+import pl.gut.mateusz.exception.NotValidCustomerException;
 import pl.gut.mateusz.exception.NotValidUserException;
 import pl.gut.mateusz.repository.CustomerRepository;
 import pl.gut.mateusz.repository.RoleRepository;
 import pl.gut.mateusz.service.CustomerService;
 
 import javax.persistence.EntityNotFoundException;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -28,6 +31,7 @@ public class CustomerServiceImpl implements CustomerService {
     public Customer save(Customer customer) {
         Customer customerToReturn;
 
+        ageCounter(customer);
         Optional<Customer> optionalCustomer = customerRepository.findByNameAndSurnameAndBirthDateAndEmail(customer.getName(),
                 customer.getSurname(), customer.getBirthDate(), customer.getEmail());
 
@@ -36,6 +40,14 @@ public class CustomerServiceImpl implements CustomerService {
         setActivationCode(customerToReturn);
 
         return customerRepository.save(customerToReturn);
+    }
+
+    private void ageCounter(Customer customer){
+        long age = ChronoUnit.YEARS.between(customer.getBirthDate(), LocalDate.now());
+
+        if (age <13){
+            throw new NotValidCustomerException("Given user is too young to take part in any actions");
+        }
     }
 
     private Customer getExistingCustomer(Customer customer) {
@@ -65,6 +77,7 @@ public class CustomerServiceImpl implements CustomerService {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<Customer> optionalCustomer = customerRepository.findByEmailAndDeleted(email, false);
 
+        ageCounter(customer);
         return optionalCustomer
                 .map(customerDb -> {
                     customer.setPassword(customerDb.getPassword());

@@ -14,7 +14,7 @@ public class LoyaltyCardMapperImpl implements LoyaltyCardMapper {
 
     @Override
     public LoyaltyCardDto pageLoyaltyCardToPageLoyaltyCardDto(LoyaltyCard loyaltyCard) {
-        return loyaltyCard ==  null ? null : LoyaltyCardDto.builder()
+        return loyaltyCard == null ? null : LoyaltyCardDto.builder()
                 .id(loyaltyCard.getId())
                 .expirationDate(loyaltyCard.getExpirationDate().toString())
                 .discount(loyaltyCard.getDiscount())
@@ -24,9 +24,9 @@ public class LoyaltyCardMapperImpl implements LoyaltyCardMapper {
 
     @Override
     public LoyaltyCard loyaltyCardDtoToLoyaltyCard(LoyaltyCardDto loyaltyCardDto) {
-        return loyaltyCardDto ==  null ? null :  LoyaltyCard.builder()
+        return loyaltyCardDto == null ? null : LoyaltyCard.builder()
                 .id(loyaltyCardDto.getId())
-                .expirationDate(LocalDate.parse(loyaltyCardDto.getExpirationDate()))
+                .expirationDate(loyaltyCardDto.getExpirationDate() == null ? null : LocalDate.parse(loyaltyCardDto.getExpirationDate()))
                 .discount(loyaltyCardDto.getDiscount())
                 .customer(Customer.builder().id(loyaltyCardDto.getCustomerId()).build())
                 .build();
