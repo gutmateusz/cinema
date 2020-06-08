@@ -85,6 +85,6 @@ public class EmployeeController {
     // @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping("/seller-role/{id}")
     public void setSeller(@PathVariable Long id) {
-        employeeService.setManager(id);
+        employeeService.setSeller(id);
     }
 }

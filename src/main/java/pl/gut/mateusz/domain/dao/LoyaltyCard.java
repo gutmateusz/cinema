@@ -2,6 +2,7 @@ package pl.gut.mateusz.domain.dao;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
@@ -20,6 +21,7 @@ public class LoyaltyCard extends BaseEntity{
 
     private BigDecimal discount;
 
+    @EqualsAndHashCode.Exclude
     @OneToOne(cascade = {CascadeType.DETACH, CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH})
     private Customer customer;
 }

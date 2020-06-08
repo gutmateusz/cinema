@@ -13,21 +13,20 @@ import pl.gut.mateusz.domain.enums.PriceType;
 import pl.gut.mateusz.repository.CustomerRepository;
 import pl.gut.mateusz.repository.LoyaltyCardRepository;
 import pl.gut.mateusz.repository.MovieRepository;
+import pl.gut.mateusz.repository.PriceRepository;
 import pl.gut.mateusz.service.CurrencyService;
 import pl.gut.mateusz.service.PriceService;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Arrays;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class PriceServiceImpl implements PriceService {
 
+    private final PriceRepository priceRepository;
     private final CustomerRepository customerRepository;
     private final LoyaltyCardRepository loyaltyCardRepository;
     private final CurrencyService currencyService;
@@ -74,5 +73,13 @@ public class PriceServiceImpl implements PriceService {
     private BigDecimal priceCounter(BigDecimal regularValue, ForeignCurrency currency, BigDecimal discount) {
         return (regularValue.divide(currencyService.getCurrency(currency).getValue(), 2, RoundingMode.DOWN))
                 .multiply(BigDecimal.ONE.subtract(discount));
+    }
+
+    @Override
+    public void deletePrices(Long movieId) {
+        Set<Price> prices = priceRepository.findByRepertoire_Movie_IdAndDeleted(movieId, false);
+        prices.forEach(price -> price.setDeleted(true));
+
+        priceRepository.saveAll(prices);
     }
 }

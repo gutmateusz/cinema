@@ -6,6 +6,8 @@ import pl.gut.mateusz.domain.dto.AddressDto;
 import pl.gut.mateusz.mapper.AddressMapper;
 import pl.gut.mateusz.service.AddressService;
 
+import javax.validation.Valid;
+
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/addresses")
@@ -17,27 +19,27 @@ public class AddressController {
 
     // @PreAuthorize("isAuthenticated() || hasRole('SELLER')")
     @PostMapping("/user")
-    public AddressDto saveUserAddress(@RequestBody AddressDto addressDto) {
+    public AddressDto saveUserAddress(@RequestBody @Valid AddressDto addressDto) {
         return addressMapper
                 .addressToAddressDto(addressService.saveUserAddress(addressMapper.addressDtoToAddress(addressDto)));
     }
 
     // @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/cinema")
-    public AddressDto saveCinemaAddress(@RequestBody AddressDto addressDto) {
+    public AddressDto saveCinemaAddress(@RequestBody @Valid AddressDto addressDto) {
         return addressMapper
                 .addressToAddressDto(addressService.saveCinemaAddress(addressMapper.addressDtoToAddress(addressDto)));
     }
 
     //@PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#addressDto.id) || hasAnyRole('SELLER', 'ADMIN')")
     @PutMapping("/update/users")
-    public AddressDto updateUserAddress(@RequestBody AddressDto addressDto) {
+    public AddressDto updateUserAddress(@RequestBody @Valid AddressDto addressDto) {
         return addressMapper.addressToAddressDto(addressService.updateUserAddress(addressMapper.addressDtoToAddress(addressDto)));
     }
 
     //@PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#addressDto.id) || hasAnyRole('SELLER', 'ADMIN')")
-    @PutMapping("/update/cinemas/{cinemaId}")
-    public AddressDto updateCinemaAddress(@PathVariable Long cinemaId, @RequestBody AddressDto addressDto) {
+    @PutMapping("/update/cinemas")
+    public AddressDto updateCinemaAddress(@RequestBody @Valid AddressDto addressDto) {
         return addressMapper.addressToAddressDto(addressService
                 .updateCinemaAddress(addressMapper.addressDtoToAddress(addressDto)));
     }

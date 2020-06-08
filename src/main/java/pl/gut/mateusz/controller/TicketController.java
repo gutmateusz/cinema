@@ -67,4 +67,10 @@ public class TicketController {
     public void cancelTicket(@PathVariable Long id) {
         ticketService.cancelTicket(id);
     }
+
+    //  @PreAuthorize("isAuthenticated() || hasAnyRole('SELLER', 'ADMIN')")
+    @PutMapping("/suspend/{id}")
+    public void suspendTicket(@PathVariable Long id) {
+        ticketService.suspendTicket(id);
+    }
 }

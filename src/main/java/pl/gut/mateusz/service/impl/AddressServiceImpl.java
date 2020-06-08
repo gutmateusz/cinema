@@ -7,6 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.gut.mateusz.domain.dao.Address;
 import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dao.User;
+import pl.gut.mateusz.exception.NotValidAddressException;
+import pl.gut.mateusz.exception.NotValidCinemaException;
 import pl.gut.mateusz.exception.NotValidUserException;
 import pl.gut.mateusz.repository.AddressRepository;
 import pl.gut.mateusz.repository.CinemaRepository;
@@ -47,7 +49,7 @@ public class AddressServiceImpl implements AddressService {
     @Transactional
     @Override
     public Address saveCinemaAddress(Address address) {
-        Cinema thisCinema = getCinemaFromDb(address);
+        Cinema thisCinema = getCinemaFromDb(address.getCinema().getId());
         Address addressToReturn = getAddressFromDb(address);
         thisCinema.setAddress(addressToReturn);
         addressToReturn.setCinema(thisCinema);
@@ -70,14 +72,13 @@ public class AddressServiceImpl implements AddressService {
 
         return optionalUser
                 .orElseThrow(() -> new NotValidUserException("User does not exist in database"));
-
     }
 
-    private Cinema getCinemaFromDb(Address address) {
-        Optional<Cinema> optionalCinema = cinemaRepository.findByIdAndDeleted(address.getCinema().getId(), false);
+    private Cinema getCinemaFromDb(Long cinemaId) {
+        Optional<Cinema> optionalCinema = cinemaRepository.findByIdAndDeleted(cinemaId, false);
 
         return optionalCinema
-                .orElseThrow(() -> new EntityNotFoundException("Given cinema does not exist in database"));
+                .orElseThrow(() -> new NotValidCinemaException("Given cinema does not exist in database"));
     }
 
     @Transactional
@@ -87,7 +88,7 @@ public class AddressServiceImpl implements AddressService {
 
         User currentUser = getUserFromDb();
 
-        if (optionalAddress.isPresent()) {
+        if (optionalAddress.isPresent() && currentUser != null) {
 
             Address addressToDelete = optionalAddress.get();
             addressToDelete.getUsers().removeIf(user -> user.getId().equals(currentUser.getId()));
@@ -95,7 +96,7 @@ public class AddressServiceImpl implements AddressService {
 
             addressRepository.save(addressToDelete);
         } else {
-            throw new EntityNotFoundException("Given address does not exist in database");
+            throw new NotValidAddressException("Given address does not exist in database");
         }
 
         Address newAddressToReturn = getUpdateAddressUser(address);
@@ -108,6 +109,7 @@ public class AddressServiceImpl implements AddressService {
         users.add(currentUser);
         newAddressToReturn.setUsers(users);
         currentUser.getAddresses().add(newAddressToReturn);
+
         return addressRepository.save(newAddressToReturn);
     }
 
@@ -118,14 +120,14 @@ public class AddressServiceImpl implements AddressService {
 
         return optionalAddress
                 .orElseGet(() -> {
-                    Address addressToReturn = Address.builder()
+                    Address addressToReturn = Address
+                            .builder()
                             .street(address.getStreet())
                             .number(address.getNumber())
                             .secondNumber(address.getSecondNumber())
                             .code(address.getCode())
                             .city(address.getCity())
                             .country(address.getCountry())
-                            .cinema(null)
                             .build();
 
                     return addressToReturn;
@@ -133,25 +135,24 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Override
+    @Transactional
     public Address updateCinemaAddress(Address address) {
+        Cinema cinema = getCinemaFromDb(address.getCinema().getId());
         Optional<Address> optionalAddress = addressRepository.findByIdAndDeleted(address.getId(), false);
-        Optional<Cinema> optionalCinema = cinemaRepository.findByIdAndDeleted(address.getCinema().getId(), false);
 
-        if (optionalAddress.isPresent() && optionalCinema.isPresent()) {
-            Cinema cinema = optionalCinema.get();
-            Address addressToReturn = optionalAddress.get();
-            addressToReturn.setCinema(cinema);
+        if (optionalAddress.isPresent() && cinema != null) {
+            Address addressToChange = optionalAddress.get();
+            addressToChange.setCinema(null);
 
-        } else {
-            throw new EntityNotFoundException("Given address does not exist in database");
+            addressRepository.save(addressToChange);
         }
 
-        Cinema thisCinema = getCinemaFromDb(address);
-        Address nextAddressToReturn = getUpdateAddressUser(address);
-        thisCinema.setAddress(nextAddressToReturn);
-        nextAddressToReturn.setCinema(thisCinema);
+        Address addressToUpdate = getUpdateAddressUser(address);
+        cinema.setAddress(addressToUpdate);
+        addressToUpdate.setCinema(cinema);
 
-        return addressRepository.save(nextAddressToReturn);
+
+        return addressRepository.save(addressToUpdate);
     }
 
     @Override
@@ -178,7 +179,7 @@ public class AddressServiceImpl implements AddressService {
 
             addressRepository.save(addressToReturn);
         } else {
-            throw new EntityNotFoundException("Given address does not exist in database");
+            throw new NotValidAddressException("Given address does not exist in database");
         }
     }
 

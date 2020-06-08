@@ -23,7 +23,7 @@ public class EmployeeMapperImpl implements EmployeeMapper {
                 .password(employee.getPassword())
                 .email(employee.getEmail())
                 .birthDate(employee.getBirthDate().toString())
-                .cinemaId(employee.getCinema().getId() == null ? null : employee.getCinema().getId())
+                //.cinemaId(employee.getCinema().getId() == null ? null : employee.getCinema().getId())
                 .build();
     }
 
@@ -36,7 +36,7 @@ public class EmployeeMapperImpl implements EmployeeMapper {
                 .password(employeeDto.getPassword())
                 .email(employeeDto.getEmail())
                 .birthDate(LocalDate.parse(employeeDto.getBirthDate()))
-                .cinema(Cinema.builder().id(employeeDto.getCinemaId()).build())
+                //.cinema(Cinema.builder().id(employeeDto.getCinemaId()).build())
                 .build();
     }
 

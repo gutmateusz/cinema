@@ -77,6 +77,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         return optionalEmployee
                 .map(employeeDb -> {
+                    employee.setId(employeeDb.getId());
                     employee.setPassword(employeeDb.getPassword());
                     employee.setCreatedDate(employeeDb.getCreatedDate());
                     employee.setRoles(employeeDb.getRoles());

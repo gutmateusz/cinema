@@ -20,7 +20,7 @@ public class TicketMapperImpl implements TicketMapper {
                 .columnNo(ticket.getColumnNo())
                 .priceId(ticket.getPrice().getId())
                 .customerId(ticket.getCustomer().getId())
-                .employeeId(ticket.getEmployee().getId())
+                .employeeId(ticket.getEmployee() == null ? null : ticket.getEmployee().getId())
                 .repertoireId(ticket.getRepertoire().getId())
                 .build();
     }
@@ -33,7 +33,7 @@ public class TicketMapperImpl implements TicketMapper {
                 .columnNo(ticketDto.getColumnNo())
                 .price(Price.builder().id(ticketDto.getPriceId()).build())
                 .customer(Customer.builder().id(ticketDto.getCustomerId()).build())
-                .employee(Employee.builder().id(ticketDto.getEmployeeId()).build())
+                .employee(ticketDto.getEmployeeId() == null ? null : Employee.builder().id(ticketDto.getEmployeeId()).build())
                 .repertoire(Repertoire.builder().id(ticketDto.getRepertoireId()).build())
                 .build();
     }

@@ -25,5 +25,7 @@ public interface TicketService {
 
     void cancelTicket(Long id);
 
+    void suspendTicket(Long id);
+
     void markTicketStarted();
 }

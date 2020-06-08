@@ -10,13 +10,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.gut.mateusz.domain.dao.*;
 import pl.gut.mateusz.domain.enums.TicketStatus;
-import pl.gut.mateusz.exception.NotFoundRepertoireException;
-import pl.gut.mateusz.exception.NotValidUserException;
-import pl.gut.mateusz.exception.WrongRequestTicketException;
+import pl.gut.mateusz.exception.*;
 import pl.gut.mateusz.repository.*;
 import pl.gut.mateusz.service.TicketService;
 
-import javax.persistence.EntityNotFoundException;
+
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
@@ -35,54 +33,94 @@ public class TicketServiceImpl implements TicketService {
 
     @Override
     @Transactional
-    public Ticket buyByInternet(Ticket ticket) throws NotFoundException {
-        checkExistingEntities(ticket);
-        ticket.setTicketStatus(TicketStatus.ORDERED);
+    public Ticket buyByInternet(Ticket ticket) {
+        Customer customer = checkCustomer();
+        customer.getTickets().add(ticket);
+        ticket.setCustomer(customer);
+
+        getExistingEntities(ticket);
+
         return ticketRepository.save(ticket);
     }
 
     @Override
     @Transactional
-    public Ticket buyOnSite(Ticket ticket) throws NotFoundException {
-        ticket = buyByInternet(ticket);
-        ticket.setEmployee(getSeller());
+    public Ticket buyOnSite(Ticket ticket) {
+        Customer customer = getCustomer(ticket.getCustomer().getId());
+        customer.getTickets().add(ticket);
+        ticket.setCustomer(customer);
+
+        Employee employee = getLoggedSeller();
+        employee.getTickets().add(ticket);
+        ticket.setEmployee(employee);
+
+        getExistingEntities(ticket);
+
         return ticketRepository.save(ticket);
     }
 
-    private Employee getSeller() {
+    private Employee getLoggedSeller() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<Employee> optionalEmployee = employeeRepository
                 .findByEmailAndRolesContainsAndDeleted(email, "ROLE_SELLER", false);
 
         return optionalEmployee
-                .orElseThrow(() -> new EntityNotFoundException("Given employee can not order ticket"));
+                .orElseThrow(() -> new NotValidEmployeeException("Given employee can not order ticket"));
     }
 
-    private void checkExistingEntities(Ticket ticket) throws NotFoundException {
+    private void getExistingEntities(Ticket ticket) {
+        checkTakenSeat(ticket.getRepertoire().getId(), ticket.getRowNo(), ticket.getColumnNo());
+
+        Repertoire repertoire = checkRepertoire(ticket.getRepertoire().getId());
+        repertoire.getTickets().add(ticket);
+        ticket.setRepertoire(repertoire);
+
+        Price price = checkPrice(ticket.getPrice().getId());
+        price.getTickets().add(ticket);
+        ticket.setPrice(price);
+
+        ticket.setTicketStatus(TicketStatus.ORDERED);
+    }
+
+    private Customer checkCustomer() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<Customer> optionalCustomer = customerRepository.findByEmailAndDeleted(email, false);
-        Optional<Repertoire> optionalRepertoire = repertoireRepository.findByIdAndDeleted(ticket.getRepertoire().getId(), false);
-        Optional<Price> optionalPrice = priceRepository.findByIdAndDeleted((ticket.getPrice().getId()), false);
-
-        checkTakenSeat(ticket.getRepertoire().getId(), ticket.getRowNo(), ticket.getColumnNo());
 
         if (optionalCustomer.isEmpty()) {
             throw new NotValidUserException("Given customer does not exist in database");
         }
+        return optionalCustomer.get();
+    }
 
+    private Customer getCustomer(Long customerId) {
+        Optional<Customer> optionalCustomer = customerRepository.findByIdAndDeleted(customerId, false);
+
+        if (optionalCustomer.isEmpty()) {
+            throw new NotValidUserException("Given customer does not exist in database");
+        }
+        return optionalCustomer.get();
+    }
+
+    private Repertoire checkRepertoire(Long repertoireId) {
+        Optional<Repertoire> optionalRepertoire = repertoireRepository.findByIdAndDeleted(repertoireId, false);
         if (optionalRepertoire.isEmpty()) {
             throw new NotFoundRepertoireException("Given repertoire does not exist in database");
         }
+        return optionalRepertoire.get();
+    }
 
+    private Price checkPrice(Long priceId) {
+        Optional<Price> optionalPrice = priceRepository.findByIdAndDeleted(priceId, false);
         if (optionalPrice.isEmpty()) {
-            throw new NotFoundException("Given price does not exist in database");
+            throw new NotValidPriceException("Given price does not exist in database");
         }
+        return optionalPrice.get();
     }
 
     private void checkTakenSeat(Long repertoireId, Integer rowNo, Integer colNo) {
         Optional<Ticket> takenSeat = ticketRepository.findByRepertoire_IdAndRowNoAndColumnNo(repertoireId, rowNo, colNo);
 
-        if (takenSeat.isPresent()){
+        if (takenSeat.isPresent()) {
             throw new WrongRequestTicketException("Given seat is taken by other user");
         }
     }
@@ -91,7 +129,6 @@ public class TicketServiceImpl implements TicketService {
     @Transactional
     public Ticket update(Ticket ticket) throws NotFoundException {
         Optional<Ticket> optionalTicket = ticketRepository.findByIdAndDeleted(ticket.getId(), false);
-
 
         return optionalTicket
                 .map(ticketDb -> {
@@ -117,7 +154,8 @@ public class TicketServiceImpl implements TicketService {
     public Ticket getById(Long id) {
         Optional<Ticket> optionalTicket = ticketRepository.findByIdAndDeleted(id, false);
 
-        return optionalTicket.orElseThrow(() -> new WrongRequestTicketException("Ticket with id " + id + " does not exist in data base"));
+        return optionalTicket
+                .orElseThrow(() -> new WrongRequestTicketException("Ticket with id " + id + " does not exist in data base"));
     }
 
     @Override
@@ -149,6 +187,19 @@ public class TicketServiceImpl implements TicketService {
                         && ticket.getTicketStatus().equals(TicketStatus.ORDERED))
                 .ifPresent(ticket -> {
                     ticket.setTicketStatus(TicketStatus.CANCELED);
+                    ticketRepository.save(ticket);
+                });
+    }
+
+    @Override
+    public void suspendTicket(Long id) {
+        Optional<Ticket> ticketOptional = ticketRepository.findByIdAndDeleted(id, false);
+
+        ticketOptional
+                .filter(ticket -> ChronoUnit.HOURS.between(LocalDateTime.now(), ticket.getRepertoire().getStart()) >= 8
+                        && ticket.getTicketStatus().equals(TicketStatus.ORDERED))
+                .ifPresent(ticket -> {
+                    ticket.setTicketStatus(TicketStatus.SUSPENDED);
                     ticketRepository.save(ticket);
                 });
     }
