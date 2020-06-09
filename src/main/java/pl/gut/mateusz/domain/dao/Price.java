@@ -17,7 +17,9 @@ import java.util.Set;
 @AllArgsConstructor
 @SuperBuilder
 @Entity
-public class Price extends BaseEntity{
+public class Price extends BaseEntity {
+    private BigDecimal pricePln;
+
     private BigDecimal priceValue;
 
     @EqualsAndHashCode.Exclude

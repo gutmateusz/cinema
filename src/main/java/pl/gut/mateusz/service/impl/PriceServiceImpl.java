@@ -1,19 +1,13 @@
 package pl.gut.mateusz.service.impl;
 
-import javassist.NotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import pl.gut.mateusz.domain.currency.ForeignCurrency;
-import pl.gut.mateusz.domain.dao.Customer;
-import pl.gut.mateusz.domain.dao.LoyaltyCard;
-import pl.gut.mateusz.domain.dao.Movie;
-import pl.gut.mateusz.domain.dao.Price;
+import pl.gut.mateusz.domain.dao.*;
 import pl.gut.mateusz.domain.enums.PriceType;
-import pl.gut.mateusz.repository.CustomerRepository;
-import pl.gut.mateusz.repository.LoyaltyCardRepository;
-import pl.gut.mateusz.repository.MovieRepository;
-import pl.gut.mateusz.repository.PriceRepository;
+import pl.gut.mateusz.exception.NotFoundRepertoireException;
+import pl.gut.mateusz.repository.*;
 import pl.gut.mateusz.service.CurrencyService;
 import pl.gut.mateusz.service.PriceService;
 
@@ -31,21 +25,25 @@ public class PriceServiceImpl implements PriceService {
     private final LoyaltyCardRepository loyaltyCardRepository;
     private final CurrencyService currencyService;
     private final MovieRepository movieRepository;
+    private final RepertoireRepository repertoireRepository;
 
     @Override
-    public Set<Price> getPrices(Long movieId, ForeignCurrency currency) throws NotFoundException {
-        Optional<Movie> optionalMovie = movieRepository.findByIdAndDeleted(movieId, false);
+    public Set<Price> getPrices(ForeignCurrency currency, Long repertoireId) {
+        Repertoire repertoire = getRepertoire(repertoireId);
+        Optional<Movie> optionalMovie = movieRepository.findByIdAndDeleted(repertoire.getMovie().getId(), false);
         Set<Price> prices;
 
         if (optionalMovie.isPresent()) {
             prices = Arrays.stream(PriceType.values())
-                    .map(type -> new Price(priceCounter(optionalMovie.get()
-                            .getRegularPrice(), currency, type.getDiscount()), null, type, currency, null))
+                    .map(type -> {
+                        return new Price(countPLNPrice(optionalMovie.get().getRegularPrice(), type.getDiscount()), countPrice(optionalMovie.get()
+                                .getRegularPrice(), currency, type.getDiscount()), null, type, currency, repertoire);
+                    })
                     .map(this::getLoyaltyCardDiscount)
                     .filter(Objects::nonNull)
                     .collect(Collectors.toSet());
         } else {
-            throw new NotFoundException("Can not find prices for movie with id " + movieId);
+            throw new NotFoundRepertoireException("Can not find prices for repertoire with id " + repertoireId);
         }
         return prices;
     }
@@ -61,7 +59,7 @@ public class PriceServiceImpl implements PriceService {
 
                 if (loyaltyCardOptional.isPresent()) {
                     LoyaltyCard loyaltyCard = loyaltyCardOptional.get();
-                    price.setPriceValue(priceCounter(price.getPriceValue(), price.getCurrency(), loyaltyCard.getDiscount()));
+                    price.setPriceValue(countPrice(price.getPriceValue(), price.getCurrency(), loyaltyCard.getDiscount()));
                 }
             } else {
                 price = null;
@@ -70,9 +68,20 @@ public class PriceServiceImpl implements PriceService {
         return price;
     }
 
-    private BigDecimal priceCounter(BigDecimal regularValue, ForeignCurrency currency, BigDecimal discount) {
+    private BigDecimal countPrice(BigDecimal regularValue, ForeignCurrency currency, BigDecimal discount) {
         return (regularValue.divide(currencyService.getCurrency(currency).getValue(), 2, RoundingMode.DOWN))
                 .multiply(BigDecimal.ONE.subtract(discount));
+    }
+
+    private BigDecimal countPLNPrice(BigDecimal regularPrice, BigDecimal discount) {
+        return regularPrice.multiply(BigDecimal.ONE.subtract(discount));
+    }
+
+    private Repertoire getRepertoire(Long repertoireId) {
+        Optional<Repertoire> optionalRepertoire = repertoireRepository.findByIdAndDeleted(repertoireId, false);
+
+        return optionalRepertoire
+                .orElseThrow(() -> new NotFoundRepertoireException("Repertoire does not exist in data base"));
     }
 
     @Override

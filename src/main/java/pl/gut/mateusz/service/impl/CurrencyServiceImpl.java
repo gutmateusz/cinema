@@ -51,8 +51,16 @@ public class CurrencyServiceImpl implements CurrencyService {
 
     @Override
     public CurrencyDto getCurrency(ForeignCurrency currency) {
-        String url = "http://api.nbp.pl/api/exchangerates/rates/c/" + currency + "/" + getExchangeDate() + "/?format=json";
-        ExchangeRate exchangeRate = restTemplate.getForObject(url, ExchangeRate.class);
-        return new CurrencyDto(exchangeRate.getCode(), new BigDecimal(exchangeRate.getRates().get(0).getBid()));
+        CurrencyDto currencyToReturn = new CurrencyDto();
+
+        if (currency.getShortName().equals("pl")) {
+            currencyToReturn.setName("PL");
+            currencyToReturn.setValue(BigDecimal.ONE);
+        } else {
+            String url = "http://api.nbp.pl/api/exchangerates/rates/c/" + currency + "/" + getExchangeDate() + "/?format=json";
+            ExchangeRate exchangeRate = restTemplate.getForObject(url, ExchangeRate.class);
+            currencyToReturn = new CurrencyDto(exchangeRate.getCode(), new BigDecimal(exchangeRate.getRates().get(0).getBid()));
+        }
+        return currencyToReturn;
     }
 }
