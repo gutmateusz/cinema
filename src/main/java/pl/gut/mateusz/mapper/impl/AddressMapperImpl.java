@@ -5,7 +5,9 @@ import org.springframework.stereotype.Component;
 import pl.gut.mateusz.domain.dao.Address;
 import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dto.AddressDto;
+import pl.gut.mateusz.domain.enums.AddressType;
 import pl.gut.mateusz.mapper.AddressMapper;
+
 @Component
 @RequiredArgsConstructor
 public class AddressMapperImpl implements AddressMapper {

@@ -3,6 +3,9 @@ package pl.gut.mateusz.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dto.UserDto;
+import pl.gut.mateusz.exception.NotFoundCustomerException;
+import pl.gut.mateusz.exception.NotValidCustomerException;
+import pl.gut.mateusz.exception.NotValidUserException;
 import pl.gut.mateusz.mapper.CustomerMapper;
 import pl.gut.mateusz.service.CustomerService;
 
@@ -17,25 +20,25 @@ public class CustomerController {
     private final CustomerMapper customerMapper;
 
     @PostMapping
-    public UserDto saveCustomer(@RequestBody  UserDto userDto) {
+    public UserDto saveCustomer(@RequestBody  UserDto userDto) throws NotValidCustomerException {
         return customerMapper.customerToUserDto(customerService.save(customerMapper.userDtoToCustomer(userDto)));
     }
 
     // @PreAuthorize("@securityServiceImpl.hasAccessToUser(#userDto.id) || hasAnyRole('SELLER','ADMIN')")
     @PutMapping
-    public UserDto updateCustomer(@RequestBody  UserDto userDto) {
+    public UserDto updateCustomer(@RequestBody  UserDto userDto) throws NotValidCustomerException, NotValidUserException {
         return customerMapper.customerToUserDto(customerService.update(customerMapper.userDtoToCustomer(userDto)));
     }
 
     // @PreAuthorize("@securityServiceImpl.hasAccessToUser(#id) || hasAnyRole('SELLER', 'ADMIN')")
     @GetMapping("/{id}")
-    public UserDto getCustomerById(@PathVariable Long id) {
+    public UserDto getCustomerById(@PathVariable Long id) throws NotFoundCustomerException {
         return customerMapper.customerToUserDto(customerService.getById(id));
     }
 
     // @PreAuthorize("isAuthenticated()")
     @GetMapping("/current")
-    public UserDto getCurrentCustomer() {
+    public UserDto getCurrentCustomer() throws NotFoundCustomerException {
         return customerMapper.customerToUserDto(customerService.getCurrent());
     }
 
@@ -58,7 +61,7 @@ public class CustomerController {
 
     // @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/blocking/{id}")
-    public UserDto blockCustomer(@PathVariable Long id) {
+    public UserDto blockCustomer(@PathVariable Long id) throws NotFoundCustomerException {
         return customerMapper.customerToUserDto(customerService.block(id));
     }
 

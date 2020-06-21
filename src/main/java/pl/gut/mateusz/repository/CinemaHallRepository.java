@@ -8,9 +8,9 @@ import java.util.Set;
 
 public interface CinemaHallRepository extends JpaRepository<CinemaHall, Long> {
 
-    Optional<CinemaHall> findByNameAndCinema_IdAndCinema_Deleted(String name, Long cinemaId, boolean isCinemaDeleted);
+    Optional<CinemaHall> findByNameAndWidthAndHeightAndCinema_Id(String name, Integer width, Integer height, Long cinemaId);
 
     Optional<CinemaHall> findByIdAndDeleted(Long id, boolean deleted);
 
-    Set<CinemaHall> findByCinema_IdAndDeleted(Long cinemaId, boolean deleted);
+    Set<CinemaHall> findByDeletedAndCinema_Id(boolean deleted, Long cinemaId);
 }

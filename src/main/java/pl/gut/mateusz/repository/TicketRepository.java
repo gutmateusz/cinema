@@ -20,7 +20,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     Set<Ticket> findByCustomer_Id(Long customerId);
 
-    Set<Ticket> findByRepertoireStartBeforeAndTicketStatus(LocalDateTime date, TicketStatus ticketStatus);
+    Set<Ticket> findByRepertoireDataTimeStartAndTicketStatus(LocalDateTime date, TicketStatus ticketStatus);
 
     Set<Ticket> findByRepertoire_IdAndDeleted(Long repertoireId, boolean deleted);
 

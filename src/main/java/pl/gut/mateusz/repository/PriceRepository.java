@@ -10,5 +10,6 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
 
     Optional<Price> findByIdAndDeleted(Long id, boolean deleted);
 
-    Set<Price> findByRepertoire_Movie_IdAndDeleted(Long movieId, boolean deleted);
+
+    Set<Price> findAllByIdAndDeleted(Long id, boolean deleted);
 }

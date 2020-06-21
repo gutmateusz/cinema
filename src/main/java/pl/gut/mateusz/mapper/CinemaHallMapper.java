@@ -1,5 +1,6 @@
 package pl.gut.mateusz.mapper;
 
+import org.springframework.data.domain.Page;
 import pl.gut.mateusz.domain.dao.CinemaHall;
 import pl.gut.mateusz.domain.dto.CinemaHallDto;
 

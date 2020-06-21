@@ -8,7 +8,7 @@ import pl.gut.mateusz.domain.dto.LoyaltyCardDto;
 
 public interface LoyaltyCardMapper {
 
-    LoyaltyCardDto pageLoyaltyCardToPageLoyaltyCardDto(LoyaltyCard loyaltyCard);
+    LoyaltyCardDto LoyaltyCardToLoyaltyCardDto(LoyaltyCard loyaltyCard);
 
     LoyaltyCard loyaltyCardDtoToLoyaltyCard(LoyaltyCardDto loyaltyCardDto);
 

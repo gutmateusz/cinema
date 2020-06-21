@@ -1,9 +1,8 @@
 package pl.gut.mateusz.domain.dao;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import pl.gut.mateusz.domain.enums.TicketStatus;
 
 import javax.persistence.*;
@@ -13,6 +12,9 @@ import javax.persistence.*;
 @AllArgsConstructor
 @SuperBuilder
 @Entity
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
+@EntityListeners(AuditingEntityListener.class)
 public class Ticket extends BaseEntity {
     private Integer rowNo;
 
@@ -20,7 +22,7 @@ public class Ticket extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private TicketStatus ticketStatus;
-
+        
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.DETACH, CascadeType.MERGE, CascadeType.REFRESH})
     private Price price;
 

@@ -11,7 +11,7 @@ import java.util.Set;
 
 public interface RepertoireRepository extends JpaRepository<Repertoire, Long> {
 
-    Optional<Repertoire> findByStartAndMovie_IdAndCinemaHall_Id(LocalDateTime localDataTime, Long movieId, Long cinemaHallId);
+    Optional<Repertoire> findByDataTimeStartAndMovie_IdAndCinemaHall_Id(LocalDateTime localDataTime, Long movieId, Long cinemaHallId);
 
     Optional<Repertoire> findByIdAndDeleted(Long id, boolean deleted);
 

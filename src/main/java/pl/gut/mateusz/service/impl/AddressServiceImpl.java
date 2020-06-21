@@ -7,15 +7,12 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.gut.mateusz.domain.dao.Address;
 import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dao.User;
-import pl.gut.mateusz.exception.NotValidAddressException;
-import pl.gut.mateusz.exception.NotValidCinemaException;
-import pl.gut.mateusz.exception.NotValidUserException;
+import pl.gut.mateusz.exception.*;
 import pl.gut.mateusz.repository.AddressRepository;
 import pl.gut.mateusz.repository.CinemaRepository;
 import pl.gut.mateusz.repository.UserRepository;
 import pl.gut.mateusz.service.AddressService;
 
-import javax.persistence.EntityNotFoundException;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -30,16 +27,13 @@ public class AddressServiceImpl implements AddressService {
 
     @Transactional
     @Override
-    public Address saveUserAddress(Address address) {
+    public Address addUserAddress(Address address) throws NotFoundUserException {
+        User currentUser = getCurrentUser();
+        Address addressToReturn = resolveAddress(address);
 
-        User currentUser = getUserFromDb();
-        Address addressToReturn = getAddressFromDb(address);
-        Set<User> users = new HashSet<>();
-        if (addressToReturn.getUsers() != null) {
-            users.addAll(addressToReturn.getUsers());
-        }
+        // It gets the same user set as user, but with added current user
+        Set<User> users = getUsersForAddAddresses(currentUser, addressToReturn);
 
-        users.add(currentUser);
         addressToReturn.setUsers(users);
         currentUser.getAddresses().add(addressToReturn);
 
@@ -48,156 +42,148 @@ public class AddressServiceImpl implements AddressService {
 
     @Transactional
     @Override
-    public Address saveCinemaAddress(Address address) {
-        Cinema thisCinema = getCinemaFromDb(address.getCinema().getId());
-        Address addressToReturn = getAddressFromDb(address);
-        thisCinema.setAddress(addressToReturn);
-        addressToReturn.setCinema(thisCinema);
+    public Address addCinemaAddress(Address address) throws NotFoundCinemaException, NotValidAddressException {
+        Cinema currentCinema = getCinemaFromDb(address.getCinema().getId());
+        Address addressToReturn = resolveAddress(address);
+
+        if (addressToReturn.getCinema() == null) {
+            currentCinema.setAddress(addressToReturn);
+            addressToReturn.setCinema(currentCinema);
+        } else {
+            throw new NotValidAddressException("Address is already assigned to another cinema");
+        }
 
         return addressRepository.save(addressToReturn);
     }
 
-    private Address getAddressFromDb(Address address) {
-        Optional<Address> optionalAddress = addressRepository
-                .findByStreetAndNumberAndSecondNumberAndCodeAndCityAndCountry(address.getStreet(), address.getNumber(),
-                        address.getSecondNumber(), address.getCode(), address.getCity(), address.getCountry());
+    @Transactional
+    @Override
+    public Address updateUserAddress(Address address) throws NotFoundAddressException, NotFoundUserException {
+        User currentUser = getCurrentUser();
+        Address addressAfterUpdate = resolveAddress(address);
 
-        return optionalAddress
-                .orElseGet(() -> address);
+        deleteAddressFromUser(address.getId());
+
+        Set<User> users = getUsersForAddAddresses(currentUser, addressAfterUpdate);
+        addressAfterUpdate.setUsers(users);
+        currentUser.getAddresses().add(addressAfterUpdate);
+
+        return addressRepository.save(addressAfterUpdate);
     }
 
-    private User getUserFromDb() {
+    @Override
+    @Transactional
+    public Address updateCinemaAddress(Address address) throws NotFoundCinemaException, NotFoundAddressException {
+        Cinema cinema = getCinemaFromDb(address.getCinema().getId());
+        Address addressBeforeUpdate = getById(address.getId());
+        Address addressAfterUpdate = resolveAddress(address);
+
+        addressBeforeUpdate.setCinema(null);
+        addressRepository.save(addressBeforeUpdate);
+
+        cinema.setAddress(addressAfterUpdate);
+        addressAfterUpdate.setCinema(cinema);
+
+        return addressRepository.save(addressAfterUpdate);
+    }
+
+
+    @Override
+    public Address getById(Long id) throws NotFoundAddressException {
+        Optional<Address> optionalAddress = addressRepository.findByIdAndDeleted(id, false);
+
+        return optionalAddress
+                .orElseThrow(() -> new NotFoundAddressException("Address does not exist in database"));
+    }
+
+    @Transactional
+    @Override
+    public void deleteAddressFromUser(Long addressId) throws NotFoundUserException, NotFoundAddressException {
+        Address addressToRemove = getById(addressId);
+        User currentUser = getCurrentUser();
+
+        addressToRemove.getUsers().removeIf(user -> user.getId().equals(currentUser.getId()));
+        currentUser.getAddresses().removeIf(address -> address.getId().equals(addressId));
+        if (isAvailableForSoftRemove(addressToRemove)) {
+            addressToRemove.setDeleted(true);
+        } else {
+            throw new NotFoundAddressException("Can not remove address from user");
+        }
+
+        addressRepository.save(addressToRemove);
+    }
+
+    @Override
+    public void deleteAddressFromCinema(Long addressId) throws NotFoundAddressException, NotFoundCinemaException, NotValidAddressException {
+        Address addressToUpdate = getById(addressId);
+        Cinema cinemaToRemove = getCinemaFromDb(addressToUpdate.getCinema().getId());
+
+        if (addressToUpdate.getCinema() == cinemaToRemove) {
+            addressToUpdate.setCinema(null);
+        } else {
+            throw new NotValidAddressException("Can not remove address");
+        }
+
+        addressRepository.save(addressToUpdate);
+    }
+
+    private User getCurrentUser() throws NotFoundUserException {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<User> optionalUser = userRepository.findByEmailAndDeleted(email, false);
 
         return optionalUser
-                .orElseThrow(() -> new NotValidUserException("User does not exist in database"));
+                .orElseThrow(() -> new NotFoundUserException("User does not exist in database"));
     }
 
-    private Cinema getCinemaFromDb(Long cinemaId) {
-        Optional<Cinema> optionalCinema = cinemaRepository.findByIdAndDeleted(cinemaId, false);
+    private Address resolveAddress(Address address) {
+        Address addressToReturn;
 
-        return optionalCinema
-                .orElseThrow(() -> new NotValidCinemaException("Given cinema does not exist in database"));
-    }
-
-    @Transactional
-    @Override
-    public Address updateUserAddress(Address address) {
-        Optional<Address> optionalAddress = addressRepository.findByIdAndDeleted(address.getId(), false);
-
-        User currentUser = getUserFromDb();
-
-        if (optionalAddress.isPresent() && currentUser != null) {
-
-            Address addressToDelete = optionalAddress.get();
-            addressToDelete.getUsers().removeIf(user -> user.getId().equals(currentUser.getId()));
-            currentUser.getAddresses().removeIf(addressFromDb -> addressFromDb.getId().equals(address.getId()));
-
-            addressRepository.save(addressToDelete);
-        } else {
-            throw new NotValidAddressException("Given address does not exist in database");
-        }
-
-        Address newAddressToReturn = getUpdateAddressUser(address);
-        Set<User> users = new HashSet<>();
-        if (newAddressToReturn.getUsers() != null) {
-            users.addAll(newAddressToReturn.getUsers());
-        } else {
-            users = new HashSet<>();
-        }
-        users.add(currentUser);
-        newAddressToReturn.setUsers(users);
-        currentUser.getAddresses().add(newAddressToReturn);
-
-        return addressRepository.save(newAddressToReturn);
-    }
-
-    private Address getUpdateAddressUser(Address address) {
         Optional<Address> optionalAddress = addressRepository
                 .findByStreetAndNumberAndSecondNumberAndCodeAndCityAndCountry(address.getStreet(), address.getNumber(),
                         address.getSecondNumber(), address.getCode(), address.getCity(), address.getCountry());
 
-        return optionalAddress
-                .orElseGet(() -> {
-                    Address addressToReturn = Address
-                            .builder()
-                            .street(address.getStreet())
-                            .number(address.getNumber())
-                            .secondNumber(address.getSecondNumber())
-                            .code(address.getCode())
-                            .city(address.getCity())
-                            .country(address.getCountry())
-                            .build();
-
-                    return addressToReturn;
-                });
-    }
-
-    @Override
-    @Transactional
-    public Address updateCinemaAddress(Address address) {
-        Cinema cinema = getCinemaFromDb(address.getCinema().getId());
-        Optional<Address> optionalAddress = addressRepository.findByIdAndDeleted(address.getId(), false);
-
-        if (optionalAddress.isPresent() && cinema != null) {
-            Address addressToChange = optionalAddress.get();
-            addressToChange.setCinema(null);
-
-            addressRepository.save(addressToChange);
-        }
-
-        Address addressToUpdate = getUpdateAddressUser(address);
-        cinema.setAddress(addressToUpdate);
-        addressToUpdate.setCinema(cinema);
-
-
-        return addressRepository.save(addressToUpdate);
-    }
-
-    @Override
-    public Address getById(Long id) {
-        Optional<Address> optionalAddress = addressRepository.findByIdAndDeleted(id, false);
-
-        return optionalAddress
-                .orElseThrow(() -> new EntityNotFoundException("Address with id " + id + " does not exist"));
-    }
-
-    @Transactional
-    @Override
-    public void deleteByAddressIdFromUser(Long addressId) {
-        Optional<Address> optionalAddress = addressRepository.findByIdAndDeleted(addressId, false);
-
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<User> optionalUser = userRepository.findByEmailAndDeleted(email, false);
-
-        if (optionalAddress.isPresent() && optionalUser.isPresent()) {
-            User currentUser = getUserFromDb();
-            Address addressToReturn = optionalAddress.get();
-            addressToReturn.getUsers().removeIf(user -> user.getId().equals(currentUser.getId()));
-            currentUser.getAddresses().removeIf(address -> address.getId().equals(addressId));
-
-            addressRepository.save(addressToReturn);
+        if (optionalAddress.isPresent()) {
+            Address existingAddress = optionalAddress.get();
+            if (existingAddress.isDeleted()) {
+                existingAddress.setDeleted(false);
+            }
+            addressToReturn = existingAddress;
         } else {
-            throw new NotValidAddressException("Given address does not exist in database");
+            addressToReturn = buildAddress(address);
         }
+
+        return addressToReturn;
     }
 
-    @Transactional
-    @Override
-    public void deleteByAddressIdFromCinema(Long addressId, Long cinemaId) {
-        Optional<Address> optionalAddress = addressRepository.findByIdAndDeleted(addressId, false);
+    private Address buildAddress(Address address) {
+        return Address
+                .builder()
+                .street(address.getStreet())
+                .number(address.getNumber())
+                .secondNumber(address.getSecondNumber())
+                .code(address.getCode())
+                .city(address.getCity())
+                .country(address.getCountry())
+                .build();
+    }
+
+    private boolean isAvailableForSoftRemove(Address addressToRemove) {
+        return addressToRemove.getUsers().isEmpty() && addressToRemove.getCinema() == null;
+    }
+
+    private Set<User> getUsersForAddAddresses(User currentUser, Address addressToReturn) {
+        Set<User> users = new HashSet<>();
+        if (addressToReturn.getUsers() != null) {
+            users.addAll(addressToReturn.getUsers());
+        }
+        users.add(currentUser);
+        return users;
+    }
+
+    private Cinema getCinemaFromDb(Long cinemaId) throws NotFoundCinemaException {
         Optional<Cinema> optionalCinema = cinemaRepository.findByIdAndDeleted(cinemaId, false);
 
-        if (optionalAddress.isPresent() && optionalCinema.isPresent()) {
-            Cinema cinema = optionalCinema.get();
-            Address addressToReturn = optionalAddress.get();
-            cinema.setAddress(null);
-            addressToReturn.setCinema(cinema);
-
-            addressRepository.save(addressToReturn);
-        } else {
-            throw new EntityNotFoundException("Given address does not exist in database");
-        }
+        return optionalCinema
+                .orElseThrow(() -> new NotFoundCinemaException("Cinema does not exist in database"));
     }
 }

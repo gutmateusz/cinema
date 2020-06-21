@@ -13,6 +13,7 @@ import pl.gut.mateusz.mapper.RepertoireMapper;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -21,16 +22,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class RepertoireMapperImpl implements RepertoireMapper {
 
-    private final PriceMapper priceMapper;
-
     @Override
     public RepertoireDto repertoireToRepertoireDto(Repertoire repertoire) {
         return repertoire == null ? null : RepertoireDto.builder()
                 .id(repertoire.getId())
-                .startDate(LocalDate.of(repertoire.getStart().getYear(), repertoire.getStart().getMonth()
-                        , repertoire.getStart().getDayOfMonth()).toString())
-                .startTime(LocalTime.of(repertoire.getStart().getHour(), repertoire.getStart().getMinute()).toString())
-                .prices(priceMapper.setPriceToSetPriceDto(repertoire.getPrices()))
+                .dateTimeStart(repertoire.getDataTimeStart().toString())
                 .cinemaHallId(repertoire.getCinemaHall() == null ? null : repertoire.getCinemaHall().getId())
                 .movieId(repertoire.getMovie() == null ? null : repertoire.getMovie().getId())
                 .build();
@@ -38,17 +34,18 @@ public class RepertoireMapperImpl implements RepertoireMapper {
 
     @Override
     public Repertoire repertoireDtoToRepertoire(RepertoireDto repertoireDto) {
-        LocalDate date = LocalDate.parse(repertoireDto.getStartDate());
-        LocalTime time = LocalTime.parse(repertoireDto.getStartTime(), DateTimeFormatter.ofPattern("h:mm a"));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
         return repertoireDto == null ? null : Repertoire.builder()
                 .id(repertoireDto.getId())
-                .start(LocalDateTime.of(date, time))
-                .prices(priceMapper.setPricesDtoToSetPrice(repertoireDto.getPrices()))
-                .cinemaHall(repertoireDto.getCinemaHallId() == null ? null : CinemaHall.builder()
+                .dataTimeStart(LocalDateTime.parse(repertoireDto.getDateTimeStart(), formatter))
+                .cinemaHall(repertoireDto.getCinemaHallId() == null ? null : CinemaHall
+                        .builder()
                         .id(repertoireDto.getCinemaHallId())
                         .build())
-                .movie(Movie.builder().id(repertoireDto.getMovieId()).build())
+                .movie(Movie.builder()
+                        .id(repertoireDto.getMovieId())
+                        .build())
                 .build();
     }
 

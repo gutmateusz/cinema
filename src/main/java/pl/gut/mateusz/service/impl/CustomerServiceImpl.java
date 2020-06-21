@@ -1,10 +1,12 @@
 package pl.gut.mateusz.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import pl.gut.mateusz.domain.dao.Customer;
+import pl.gut.mateusz.exception.NotFoundCustomerException;
 import pl.gut.mateusz.exception.NotValidCustomerException;
 import pl.gut.mateusz.exception.NotValidUserException;
 import pl.gut.mateusz.repository.CustomerRepository;
@@ -21,6 +23,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
@@ -28,33 +31,43 @@ public class CustomerServiceImpl implements CustomerService {
     private final RoleRepository roleRepository;
 
     @Override
-    public Customer save(Customer customer) {
+    public Customer save(Customer customer) throws NotValidCustomerException {
         Customer customerToReturn;
 
         ageCounter(customer);
         Optional<Customer> optionalCustomer = customerRepository.findByNameAndSurnameAndBirthDateAndEmail(customer.getName(),
                 customer.getSurname(), customer.getBirthDate(), customer.getEmail());
 
-        customerToReturn = optionalCustomer.map(this::getExistingCustomer).orElseGet(() -> setCustomerRole(customer));
+        customerToReturn = optionalCustomer
+                .map(customerDB -> {
+                    Customer customerDbReturn = new Customer();
+                    try {
+                        customerDbReturn = getExistingCustomer(customerDB);
+                    } catch (NotFoundCustomerException e) {
+                        log.error("Customer does not exist in database", e);
+                    }
+                    return customerDbReturn;
+                })
+                .orElseGet(() -> setCustomerRole(customer));
         customerToReturn.setPassword(passwordEncoder.encode(customer.getPassword()));
         setActivationCode(customerToReturn);
 
         return customerRepository.save(customerToReturn);
     }
 
-    private void ageCounter(Customer customer){
+    private void ageCounter(Customer customer) throws NotValidCustomerException {
         long age = ChronoUnit.YEARS.between(customer.getBirthDate(), LocalDate.now());
 
-        if (age <13){
+        if (age < 13) {
             throw new NotValidCustomerException("Given user is too young to take part in any actions");
         }
     }
 
-    private Customer getExistingCustomer(Customer customer) {
+    private Customer getExistingCustomer(Customer customer) throws NotFoundCustomerException {
         if (customer.isDeleted()) {
             customer.setDeleted(false);
         } else {
-            throw new NotValidUserException("Given customer already exists in database");
+            throw new NotFoundCustomerException("Given customer already exists in database");
         }
         return customer;
     }
@@ -73,7 +86,7 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public Customer update(Customer customer) {
+    public Customer update(Customer customer) throws NotValidCustomerException, NotValidUserException {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<Customer> optionalCustomer = customerRepository.findByEmailAndDeleted(email, false);
 
@@ -87,24 +100,24 @@ public class CustomerServiceImpl implements CustomerService {
                     customer.setActivationCode(customerDb.getActivationCode());
                     return customerRepository.save(customer);
 
-                }).orElseThrow(() -> new NotValidUserException("Given customer does not exist in database"));
+                }).orElseThrow(() -> new NotValidCustomerException("Can not update given customer"));
     }
 
     @Override
-    public Customer getById(Long id) {
+    public Customer getById(Long id) throws NotFoundCustomerException {
         Optional<Customer> optionalCustomer = customerRepository.findByIdAndDeleted(id, false);
 
         return optionalCustomer
-                .orElseThrow(() -> new NotValidUserException("customer with id " + id + " does not exist in database"));
+                .orElseThrow(() -> new NotFoundCustomerException("customer does not exist in database"));
     }
 
     @Override
-    public Customer getCurrent() {
+    public Customer getCurrent() throws NotFoundCustomerException {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
         return customerRepository
                 .findByEmailAndDeleted(email, false)
-                .orElseThrow(() -> new EntityNotFoundException("Customer does not exist in database"));
+                .orElseThrow(() -> new NotFoundCustomerException("Customer does not exist in database"));
     }
 
     @Override
@@ -145,13 +158,13 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public Customer block(Long id) {
+    public Customer block(Long id) throws NotFoundCustomerException {
         Optional<Customer> optionalCustomer = customerRepository.findByIdAndDeleted(id, false);
 
         return optionalCustomer
                 .map(customer -> {
                     customer.setBlocked(true);
                     return customerRepository.save(customer);
-                }).orElseThrow(() -> new EntityNotFoundException("Can not block user wih id " + id));
+                }).orElseThrow(() -> new NotFoundCustomerException("Can not block customer"));
     }
 }

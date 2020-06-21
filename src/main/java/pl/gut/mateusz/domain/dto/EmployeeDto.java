@@ -1,14 +1,17 @@
 package pl.gut.mateusz.domain.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
+
+import javax.validation.constraints.Positive;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
-public class EmployeeDto extends UserDto{
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
+public class EmployeeDto extends UserDto {
+    @Positive(message = "cinema id must be positive")
     private Long cinemaId;
 }

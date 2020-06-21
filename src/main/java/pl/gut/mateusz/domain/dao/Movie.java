@@ -1,18 +1,14 @@
 package pl.gut.mateusz.domain.dao;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import pl.gut.mateusz.domain.enums.Genre;
 
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.OneToMany;
+import javax.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Set;
 
 @Data
@@ -20,6 +16,9 @@ import java.util.Set;
 @AllArgsConstructor
 @SuperBuilder
 @Entity
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
+@EntityListeners(AuditingEntityListener.class)
 public class Movie extends BaseEntity{
     private String title;
 
@@ -29,12 +28,13 @@ public class Movie extends BaseEntity{
 
     private LocalDate releaseDate;
 
-    private BigDecimal regularPrice;
+    private BigDecimal price;
 
     @Enumerated(EnumType.STRING)
     private Genre genre;
 
     @EqualsAndHashCode.Exclude
+    @ToString.Exclude
     @OneToMany(mappedBy = "movie")
-    private Set<Repertoire> repertoires;
+    private Set<Repertoire> repertoires = new HashSet<>();
 }

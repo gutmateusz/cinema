@@ -1,8 +1,6 @@
 package pl.gut.mateusz.domain.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 import javax.validation.constraints.NotBlank;
@@ -12,6 +10,8 @@ import javax.validation.constraints.Positive;
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
 public class CinemaHallDto extends BaseEntityDto{
     @NotBlank(message = "name can not be blank")
     private String name;

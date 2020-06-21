@@ -1,10 +1,13 @@
 package pl.gut.mateusz.mapper.impl;
 
 import org.springframework.stereotype.Component;
+import pl.gut.mateusz.domain.currency.ForeignCurrency;
 import pl.gut.mateusz.domain.dao.Price;
 import pl.gut.mateusz.domain.dto.PriceDto;
+import pl.gut.mateusz.domain.enums.PriceType;
 import pl.gut.mateusz.mapper.PriceMapper;
 
+import java.math.BigDecimal;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -15,9 +18,9 @@ public class PriceMapperImpl implements PriceMapper {
     public PriceDto priceToPriceDto(Price price) {
         return price ==  null ? null :PriceDto.builder()
                 .id(price.getId())
-                .type(price.getType())
-                .price(price.getPriceValue())
-                .currency(price.getCurrency())
+                .type(price.getType().toString())
+                .price(price.getPriceValue().toString())
+                .currency(price.getCurrency().toString())
                 .build();
     }
 
@@ -25,9 +28,9 @@ public class PriceMapperImpl implements PriceMapper {
     public Price priceDtoToPrice(PriceDto priceDto) {
         return priceDto ==  null ? null : Price.builder()
                 .id(priceDto.getId())
-                .type(priceDto.getType())
-                .priceValue(priceDto.getPrice())
-                .currency(priceDto.getCurrency())
+                .type(PriceType.valueOf(priceDto.getType()))
+                .priceValue(new BigDecimal(priceDto.getPrice()))
+                .currency(ForeignCurrency.valueOf(priceDto.getCurrency()))
                 .build();
     }
 

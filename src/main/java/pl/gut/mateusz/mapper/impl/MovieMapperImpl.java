@@ -4,8 +4,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.domain.dto.MovieDto;
+import pl.gut.mateusz.domain.enums.Genre;
 import pl.gut.mateusz.mapper.MovieMapper;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -16,27 +18,27 @@ public class MovieMapperImpl implements MovieMapper {
 
     @Override
     public MovieDto movieToMovieDto(Movie movie) {
-        return  movie ==  null ? null :MovieDto.builder()
+        return movie == null ? null : MovieDto.builder()
                 .id(movie.getId())
                 .title(movie.getTitle())
                 .description(movie.getDescription())
                 .duration(movie.getDuration())
                 .releaseDate(movie.getReleaseDate().toString())
-                .regularPrice(movie.getRegularPrice())
-                .genre(movie.getGenre())
+                .price(movie.getPrice().toString())
+                .genre(movie.getGenre().toString())
                 .build();
     }
 
     @Override
     public Movie movieDtoToMovie(MovieDto movieDto) {
-        return movieDto ==  null ? null : Movie.builder()
+        return movieDto == null ? null : Movie.builder()
                 .id(movieDto.getId())
                 .title(movieDto.getTitle())
                 .description(movieDto.getDescription())
                 .duration(movieDto.getDuration())
                 .releaseDate(LocalDate.parse(movieDto.getReleaseDate()))
-                .regularPrice(movieDto.getRegularPrice())
-                .genre(movieDto.getGenre())
+                .price(new BigDecimal(movieDto.getPrice()))
+                .genre(Genre.valueOf(movieDto.getGenre()))
                 .build();
     }
 

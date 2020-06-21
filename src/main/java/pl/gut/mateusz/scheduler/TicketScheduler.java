@@ -19,7 +19,7 @@ public class TicketScheduler {
     @Scheduled(fixedRate = 1000 * 60)
     public void setUsedTickets() {
         Set<Ticket> tickets = ticketRepository
-                .findByRepertoireStartBeforeAndTicketStatus(LocalDateTime.now(), TicketStatus.ORDERED);
+                .findByRepertoireDataTimeStartAndTicketStatus(LocalDateTime.now(), TicketStatus.ORDERED);
 
         tickets
                 .forEach(ticket -> {

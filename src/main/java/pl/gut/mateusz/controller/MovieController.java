@@ -6,6 +6,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dto.MovieDto;
 import pl.gut.mateusz.domain.moreign.api.movies.MovieApi;
+import pl.gut.mateusz.exception.NotFoundMovieException;
+import pl.gut.mateusz.exception.NotValidMovieException;
 import pl.gut.mateusz.mapper.MovieMapper;
 import pl.gut.mateusz.service.MovieRest;
 import pl.gut.mateusz.service.MovieService;
@@ -29,12 +31,12 @@ public class MovieController {
 
     //  @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping
-    public MovieDto updateMovie(@RequestBody  MovieDto movieDto) {
+    public MovieDto updateMovie(@RequestBody  MovieDto movieDto) throws NotValidMovieException {
         return movieMapper.movieToMovieDto(movieService.update(movieMapper.movieDtoToMovie(movieDto)));
     }
 
      @GetMapping("/{id}")
-    public MovieDto getMovieById(@PathVariable Long id) {
+    public MovieDto getMovieById(@PathVariable Long id) throws NotFoundMovieException {
         return movieMapper.movieToMovieDto(movieService.getById(id));
     }
 

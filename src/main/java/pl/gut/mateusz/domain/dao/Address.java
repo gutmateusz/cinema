@@ -1,10 +1,8 @@
 package pl.gut.mateusz.domain.dao;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import pl.gut.mateusz.domain.enums.AddressType;
 
 import javax.persistence.*;
@@ -16,7 +14,10 @@ import java.util.Set;
 @AllArgsConstructor
 @SuperBuilder
 @Entity
-public class Address extends BaseEntity{
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
+@EntityListeners(AuditingEntityListener.class)
+public class Address extends BaseEntity {
     private String street;
 
     private Integer number;
@@ -32,11 +33,10 @@ public class Address extends BaseEntity{
     @Enumerated(EnumType.STRING)
     private AddressType type;
 
-    @EqualsAndHashCode.Exclude
-    @ManyToMany(mappedBy = "addresses", cascade = {CascadeType.PERSIST, CascadeType.DETACH, CascadeType.MERGE, CascadeType.REFRESH})
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.DETACH, CascadeType.MERGE, CascadeType.REFRESH})
     private Set<User> users = new HashSet<>();
 
-    @EqualsAndHashCode.Exclude
-    @OneToOne(mappedBy = "address", cascade = {CascadeType.PERSIST, CascadeType.DETACH, CascadeType.MERGE, CascadeType.REFRESH})
+
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.DETACH, CascadeType.MERGE, CascadeType.REFRESH})
     private Cinema cinema;
 }

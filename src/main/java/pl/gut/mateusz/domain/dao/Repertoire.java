@@ -1,15 +1,12 @@
 package pl.gut.mateusz.domain.dao;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import javax.persistence.Entity;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
+import javax.persistence.*;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Data
@@ -17,20 +14,20 @@ import java.util.Set;
 @AllArgsConstructor
 @SuperBuilder
 @Entity
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
+@EntityListeners(AuditingEntityListener.class)
 public class Repertoire extends BaseEntity{
-    private LocalDateTime start;
+    private LocalDateTime dataTimeStart;
 
-    @EqualsAndHashCode.Exclude
-    @OneToMany(mappedBy = "repertoire")
-    private Set<Price> prices;
-
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.DETACH, CascadeType.MERGE, CascadeType.REFRESH})
     private Movie movie;
 
-    @ManyToOne
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.DETACH, CascadeType.MERGE, CascadeType.REFRESH})
     private CinemaHall cinemaHall;
 
     @EqualsAndHashCode.Exclude
+    @ToString.Exclude
     @OneToMany(mappedBy = "repertoire")
-    private Set<Ticket> tickets;
+    private Set<Ticket> tickets = new HashSet<>();
 }

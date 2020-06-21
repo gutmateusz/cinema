@@ -73,19 +73,19 @@ public class AppConfig {
                                 .build());
             }
 
-            Optional<Employee> optionalAdmin = employeeRepository.findByEmailAndDeleted("admin@gmail.com", false);
+          /*  Optional<Employee> optionalAdmin = employeeRepository.findByEmailAndDeleted("admin@gmail.com", false);
             if (optionalAdmin.isEmpty()) {
                 Employee em = Employee.builder()
                         .email("admin@gmail.com")
                         .password(passwordEncoder().encode("admin"))
-                        .birthDate(LocalDate.of(1990,01,01))
+                        .birthDate(LocalDate.of(1990,1,1))
                         .blocked(false)
                         .activatedByManager(true)
                         .roles(Collections.singleton(optionalRoleAdmin.get()))
                         .build();
 
                 employeeRepository.save(em);
-            }
+            }*/
         };
     }
 }

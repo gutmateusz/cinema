@@ -3,16 +3,18 @@ package pl.gut.mateusz.service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import pl.gut.mateusz.domain.dao.Cinema;
+import pl.gut.mateusz.exception.NotFoundCinemaException;
+import pl.gut.mateusz.exception.NotValidCinemaException;
 
 public interface CinemaService {
 
-    Cinema save(Cinema cinema);
+    Cinema save(Cinema cinema) throws NotFoundCinemaException;
 
-    Cinema update(Cinema cinema);
+    Cinema update(Cinema cinema) throws NotValidCinemaException, NotFoundCinemaException;
 
-    Cinema getById(Long id);
+    Cinema getById(Long id) throws NotFoundCinemaException;
 
-    void deleteById(Long id);
+    void deleteById(Long id) throws NotFoundCinemaException;
 
     Page<Cinema> getCinemaPage(Pageable pageable);
 }

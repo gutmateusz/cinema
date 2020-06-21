@@ -1,12 +1,14 @@
 package pl.gut.mateusz.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import pl.gut.mateusz.domain.currency.ForeignCurrency;
 import pl.gut.mateusz.domain.dao.*;
 import pl.gut.mateusz.domain.enums.PriceType;
 import pl.gut.mateusz.exception.NotFoundRepertoireException;
+import pl.gut.mateusz.exception.PriceNotFoundException;
 import pl.gut.mateusz.repository.*;
 import pl.gut.mateusz.service.CurrencyService;
 import pl.gut.mateusz.service.PriceService;
@@ -16,6 +18,7 @@ import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PriceServiceImpl implements PriceService {
@@ -28,22 +31,25 @@ public class PriceServiceImpl implements PriceService {
     private final RepertoireRepository repertoireRepository;
 
     @Override
-    public Set<Price> getPrices(ForeignCurrency currency, Long repertoireId) {
+    public Price savePrice(Price price) {
+        return priceRepository.save(price);
+    }
+
+    @Override
+    public Set<Price> getPrices(ForeignCurrency currency, Long repertoireId) throws PriceNotFoundException, NotFoundRepertoireException {
         Repertoire repertoire = getRepertoire(repertoireId);
         Optional<Movie> optionalMovie = movieRepository.findByIdAndDeleted(repertoire.getMovie().getId(), false);
         Set<Price> prices;
 
         if (optionalMovie.isPresent()) {
             prices = Arrays.stream(PriceType.values())
-                    .map(type -> {
-                        return new Price(countPLNPrice(optionalMovie.get().getRegularPrice(), type.getDiscount()), countPrice(optionalMovie.get()
-                                .getRegularPrice(), currency, type.getDiscount()), null, type, currency, repertoire);
-                    })
+                    .map(type -> new Price(countPLNPrice(optionalMovie.get().getPrice(), type.getDiscount()), countPrice(optionalMovie.get()
+                            .getPrice(), currency, type.getDiscount()), null, type, currency))
                     .map(this::getLoyaltyCardDiscount)
                     .filter(Objects::nonNull)
                     .collect(Collectors.toSet());
         } else {
-            throw new NotFoundRepertoireException("Can not find prices for repertoire with id " + repertoireId);
+            throw new PriceNotFoundException("Can not find prices for given repertoire");
         }
         return prices;
     }
@@ -77,7 +83,7 @@ public class PriceServiceImpl implements PriceService {
         return regularPrice.multiply(BigDecimal.ONE.subtract(discount));
     }
 
-    private Repertoire getRepertoire(Long repertoireId) {
+    private Repertoire getRepertoire(Long repertoireId) throws NotFoundRepertoireException {
         Optional<Repertoire> optionalRepertoire = repertoireRepository.findByIdAndDeleted(repertoireId, false);
 
         return optionalRepertoire
@@ -85,10 +91,12 @@ public class PriceServiceImpl implements PriceService {
     }
 
     @Override
-    public void deletePrices(Long movieId) {
-        Set<Price> prices = priceRepository.findByRepertoire_Movie_IdAndDeleted(movieId, false);
-        prices.forEach(price -> price.setDeleted(true));
+    public void deletePrice(Long id) {
+        Optional<Price> optionalPrice = priceRepository.findByIdAndDeleted(id, false);
 
-        priceRepository.saveAll(prices);
+        optionalPrice.ifPresent(price -> {
+            price.setDeleted(true);
+            priceRepository.save(price);
+        });
     }
 }

@@ -1,6 +1,7 @@
 package pl.gut.mateusz.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -9,6 +10,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dao.Employee;
+import pl.gut.mateusz.exception.NotFoundCinemaException;
+import pl.gut.mateusz.exception.NotFoundEmployeeException;
+import pl.gut.mateusz.exception.NotValidEmployeeException;
 import pl.gut.mateusz.exception.NotValidUserException;
 import pl.gut.mateusz.repository.CinemaRepository;
 import pl.gut.mateusz.repository.EmployeeRepository;
@@ -23,6 +27,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeRepository employeeRepository;
@@ -31,7 +36,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final RoleRepository roleRepository;
 
     @Override
-    public Employee save(Employee employee, Long cinemaId) {
+    public Employee save(Employee employee, Long cinemaId) throws NotFoundCinemaException {
         Optional<Cinema> optionalCinema = cinemaRepository.findByIdAndDeleted(cinemaId, false);
 
         return optionalCinema
@@ -40,20 +45,29 @@ public class EmployeeServiceImpl implements EmployeeService {
                     Optional<Employee> optionalEmployee = employeeRepository
                             .findByNameAndSurnameAndBirthDate(employee.getName(), employee.getSurname(), employee.getBirthDate());
 
-                    employeeToReturn = optionalEmployee.map(this::getExistingEmployee).orElseGet(() -> setEmployeeRole(employee));
+                    employeeToReturn = optionalEmployee.map(employeeDb -> {
+                        Employee employeeDbReturn = new Employee();
+
+                        try {
+                            employeeDbReturn = getExistingEmployee(employeeDb);
+                        } catch (NotFoundEmployeeException e) {
+                            log.error("", e);
+                        }
+                        return employeeDbReturn;
+                    }).orElseGet(() -> setEmployeeRole(employee));
                     employeeToReturn.setPassword(passwordEncoder.encode(employee.getPassword()));
                     setActivationCode(employeeToReturn);
 
                     return employeeRepository.save(employeeToReturn);
 
-                }).orElseThrow(() -> new EntityNotFoundException("Given cinema does not exist in database"));
+                }).orElseThrow(() -> new NotFoundCinemaException("Given cinema does not exist in database"));
     }
 
-    private Employee getExistingEmployee(Employee employee) {
+    private Employee getExistingEmployee(Employee employee) throws NotFoundEmployeeException {
         if (employee.isDeleted()) {
             employee.setDeleted(false);
         } else {
-            throw new NotValidUserException("Given employee already exists in database");
+            throw new NotFoundEmployeeException("Given employee already exists in database");
         }
         return employee;
     }
@@ -71,7 +85,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public Employee update(Employee employee) {
+    public Employee update(Employee employee) throws NotValidEmployeeException {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<Employee> optionalEmployee = employeeRepository.findByEmailAndDeleted(email, false);
 
@@ -85,15 +99,15 @@ public class EmployeeServiceImpl implements EmployeeService {
 
                     return employeeRepository.save(employee);
                 })
-                .orElseThrow(() -> new NotValidUserException("Given employee does not exist in database"));
+                .orElseThrow(() -> new NotValidEmployeeException("Given employee does not exist in database"));
     }
 
     @Override
-    public Employee getById(Long id) {
+    public Employee getById(Long id) throws NotFoundEmployeeException {
         Optional<Employee> optionalEmployee = employeeRepository.findByIdAndDeleted(id, false);
 
         return optionalEmployee
-                .orElseThrow(() -> new NotValidUserException("Employee with id " + id + " does not exist in database"));
+                .orElseThrow(() -> new NotFoundEmployeeException("Employee does not exist in database"));
     }
 
     @Override

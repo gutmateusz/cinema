@@ -5,6 +5,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dto.EmployeeDto;
+import pl.gut.mateusz.exception.NotFoundCinemaException;
+import pl.gut.mateusz.exception.NotFoundEmployeeException;
+import pl.gut.mateusz.exception.NotValidEmployeeException;
 import pl.gut.mateusz.mapper.EmployeeMapper;
 import pl.gut.mateusz.service.EmployeeService;
 
@@ -20,7 +23,7 @@ public class EmployeeController {
 
     //  @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @PostMapping
-    public EmployeeDto saveEmployee(@RequestBody EmployeeDto employeeDto) {
+    public EmployeeDto saveEmployee(@RequestBody EmployeeDto employeeDto) throws NotFoundCinemaException {
         return employeeMapper
                 .employeeToEmployeeDto(employeeService.save(employeeMapper
                         .employeeDtoToEmployee(employeeDto), employeeDto.getCinemaId()));
@@ -28,14 +31,14 @@ public class EmployeeController {
 
     // @PreAuthorize("@securityServiceImpl.hasAccessToUser(#employeeDto.id) || hasAnyRole('MANAGER', 'ADMIN')")
     @PutMapping
-    public EmployeeDto updateEmployee(@RequestBody EmployeeDto employeeDto) {
+    public EmployeeDto updateEmployee(@RequestBody EmployeeDto employeeDto) throws NotValidEmployeeException {
         return employeeMapper
                 .employeeToEmployeeDto(employeeService.update(employeeMapper.employeeDtoToEmployee(employeeDto)));
     }
 
     // @PreAuthorize("@securityServiceImpl.hasAccessToUser(#id) || hasAnyRole('MANAGER', 'ADMIN')")
     @GetMapping("/{id}")
-    public EmployeeDto getEmployeeById(@PathVariable Long id) {
+    public EmployeeDto getEmployeeById(@PathVariable Long id) throws NotFoundEmployeeException {
         return employeeMapper.employeeToEmployeeDto(employeeService.getById(id));
     }
 

@@ -1,27 +1,33 @@
 package pl.gut.mateusz.domain.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
-import pl.gut.mateusz.domain.enums.Genre;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Positive;
 
-import java.math.BigDecimal;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
-public class MovieDto extends BaseEntityDto{
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
+public class MovieDto extends BaseEntityDto {
+    @NotBlank(message = "title can not be blank")
     private String title;
 
+    @NotBlank(message = "description can not be blank")
     private String description;
 
+    @Positive(message = "duration must be positive")
     private Integer duration;
 
-    private BigDecimal regularPrice;
+    @NotBlank(message = "price can not be blank")
+    private String price;
 
+    @NotBlank(message = "release date can not be blank")
     private String releaseDate;
 
-    private Genre genre;
+    @NotBlank(message = "genre can not be blank")
+    private String genre;
 }

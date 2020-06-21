@@ -1,22 +1,22 @@
 package pl.gut.mateusz.domain.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
-import pl.gut.mateusz.domain.currency.ForeignCurrency;
-import pl.gut.mateusz.domain.enums.PriceType;
-
-import java.math.BigDecimal;
+import javax.validation.constraints.NotBlank;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
-public class PriceDto extends BaseEntityDto{
-    private BigDecimal price;
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
+public class PriceDto extends BaseEntityDto {
+    @NotBlank(message = "price can not be blank")
+    private String price;
 
-    private PriceType type;
+    @NotBlank(message = "type can not be blank")
+    private String type;
 
-    private ForeignCurrency currency;
+    @NotBlank(message = "currency can not be blank")
+    private String currency;
 }

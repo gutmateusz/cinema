@@ -5,6 +5,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dto.RepertoireDto;
+import pl.gut.mateusz.exception.NotFoundRepertoireException;
+import pl.gut.mateusz.exception.NotValidCinemaHallException;
+import pl.gut.mateusz.exception.NotValidMovieException;
+import pl.gut.mateusz.exception.NotValidRepertoireException;
 import pl.gut.mateusz.mapper.RepertoireMapper;
 import pl.gut.mateusz.service.RepertoireService;
 
@@ -21,18 +25,18 @@ public class RepertoireController {
 
     //  @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping
-    public RepertoireDto saveRepertoire(@RequestBody RepertoireDto repertoireDto) {
+    public RepertoireDto saveRepertoire(@RequestBody RepertoireDto repertoireDto) throws NotValidCinemaHallException, NotValidRepertoireException, NotValidMovieException {
         return repertoireMapper.repertoireToRepertoireDto(repertoireService.save(repertoireMapper.repertoireDtoToRepertoire(repertoireDto)));
     }
 
     // @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping
-    public RepertoireDto updateRepertoire(@RequestBody RepertoireDto repertoireDto) {
+    public RepertoireDto updateRepertoire(@RequestBody RepertoireDto repertoireDto) throws NotValidCinemaHallException {
         return repertoireMapper.repertoireToRepertoireDto(repertoireService.update(repertoireMapper.repertoireDtoToRepertoire(repertoireDto)));
     }
 
     @GetMapping("/{id}")
-    public RepertoireDto getRepertoire(@PathVariable Long id) {
+    public RepertoireDto getRepertoire(@PathVariable Long id) throws NotFoundRepertoireException {
         return repertoireMapper.repertoireToRepertoireDto(repertoireService.getById(id));
     }
 

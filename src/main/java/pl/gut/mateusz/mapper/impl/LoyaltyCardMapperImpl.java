@@ -13,7 +13,7 @@ import java.time.LocalDate;
 public class LoyaltyCardMapperImpl implements LoyaltyCardMapper {
 
     @Override
-    public LoyaltyCardDto pageLoyaltyCardToPageLoyaltyCardDto(LoyaltyCard loyaltyCard) {
+    public LoyaltyCardDto LoyaltyCardToLoyaltyCardDto(LoyaltyCard loyaltyCard) {
         return loyaltyCard == null ? null : LoyaltyCardDto.builder()
                 .id(loyaltyCard.getId())
                 .expirationDate(loyaltyCard.getExpirationDate().toString())
@@ -35,6 +35,6 @@ public class LoyaltyCardMapperImpl implements LoyaltyCardMapper {
     @Override
     public Page<LoyaltyCardDto> pageLoyaltyCardToPageLoyaltyCardDto(Page<LoyaltyCard> page) {
         return page == null ? null : page
-                .map(this::pageLoyaltyCardToPageLoyaltyCardDto);
+                .map(this::LoyaltyCardToLoyaltyCardDto);
     }
 }
