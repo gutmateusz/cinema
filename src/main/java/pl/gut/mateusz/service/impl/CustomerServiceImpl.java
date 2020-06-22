@@ -8,18 +8,13 @@ import org.springframework.stereotype.Service;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.exception.NotFoundCustomerException;
 import pl.gut.mateusz.exception.NotValidCustomerException;
-import pl.gut.mateusz.exception.NotValidUserException;
 import pl.gut.mateusz.repository.CustomerRepository;
 import pl.gut.mateusz.repository.RoleRepository;
 import pl.gut.mateusz.service.CustomerService;
 
-import javax.persistence.EntityNotFoundException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -40,11 +35,11 @@ public class CustomerServiceImpl implements CustomerService {
 
         customerToReturn = optionalCustomer
                 .map(customerDB -> {
-                    Customer customerDbReturn = new Customer();
+                    Customer customerDbReturn = null;
                     try {
                         customerDbReturn = getExistingCustomer(customerDB);
-                    } catch (NotFoundCustomerException e) {
-                        log.error("Customer does not exist in database", e);
+                    } catch (NotValidCustomerException e) {
+                        log.error("Customer already exists in database", e);
                     }
                     return customerDbReturn;
                 })
@@ -55,52 +50,13 @@ public class CustomerServiceImpl implements CustomerService {
         return customerRepository.save(customerToReturn);
     }
 
-    private void ageCounter(Customer customer) throws NotValidCustomerException {
-        long age = ChronoUnit.YEARS.between(customer.getBirthDate(), LocalDate.now());
-
-        if (age < 13) {
-            throw new NotValidCustomerException("Given user is too young to take part in any actions");
-        }
-    }
-
-    private Customer getExistingCustomer(Customer customer) throws NotFoundCustomerException {
-        if (customer.isDeleted()) {
-            customer.setDeleted(false);
-        } else {
-            throw new NotFoundCustomerException("Given customer already exists in database");
-        }
-        return customer;
-    }
-
-    private Customer setCustomerRole(Customer customer) {
-        roleRepository
-                .findByName("ROLE_CUSTOMER")
-                .ifPresent(role -> customer.setRoles(Collections.singleton(role)));
-
-        return customer;
-    }
-
-    private void setActivationCode(Customer customer) {
-        customer.setBlocked(true);
-        customer.setActivationCode(UUID.randomUUID().toString());
-    }
-
     @Override
-    public Customer update(Customer customer) throws NotValidCustomerException, NotValidUserException {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<Customer> optionalCustomer = customerRepository.findByEmailAndDeleted(email, false);
-
+    public Customer update(Customer customer) throws NotFoundCustomerException, NotValidCustomerException {
+        Customer currentCustomer = getCurrent();
         ageCounter(customer);
-        return optionalCustomer
-                .map(customerDb -> {
-                    customer.setPassword(customerDb.getPassword());
-                    customer.setCreatedDate(customerDb.getCreatedDate());
-                    customer.setCreatedBy(customerDb.getCreatedBy());
-                    customer.setRoles(customerDb.getRoles());
-                    customer.setActivationCode(customerDb.getActivationCode());
-                    return customerRepository.save(customer);
+        buildCustomer(customer);
 
-                }).orElseThrow(() -> new NotValidCustomerException("Can not update given customer"));
+        return customerRepository.save(currentCustomer);
     }
 
     @Override
@@ -121,50 +77,94 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public List<Customer> getAllCustomers() {
+    public Set<Customer> getAllCustomers() {
         return customerRepository.findByAndDeleted(false);
     }
 
     @Override
-    public void deleteById(Long id) {
+    public void deleteById(Long id) throws NotFoundCustomerException {
         Optional<Customer> optionalCustomer = customerRepository.findByIdAndDeleted(id, false);
 
-        optionalCustomer.ifPresent(customer -> {
-            customer.setDeleted(true);
-            customerRepository.save(customer);
-        });
+        optionalCustomer
+                .map(customer -> {
+                    customer.setDeleted(true);
+                    return customerRepository.save(customer);
+                }).orElseThrow(() -> new NotFoundCustomerException("Customer does not exist"));
     }
 
     @Override
-    public void activate(String activationCode) {
+    public void activate(String activationCode) throws NotFoundCustomerException {
         Optional<Customer> optionalCustomer = customerRepository.findByActivationCode(activationCode);
 
-        optionalCustomer.ifPresent(customer -> {
-            customer.setBlocked(false);
-            customerRepository.save(customer);
-        });
+        optionalCustomer
+                .map(customer -> {
+                    customer.setBlocked(false);
+                    return customerRepository.save(customer);
+                }).orElseThrow(() -> new NotFoundCustomerException("Customer does not exist"));
     }
 
     @Override
-    public void changePassword(String password) {
+    public void changePassword(String password) throws NotFoundCustomerException {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
-
         Optional<Customer> optionalCustomer = customerRepository.findByEmailAndDeleted(email, false);
 
-        optionalCustomer.ifPresent(customer -> {
-            customer.setPassword(passwordEncoder.encode(password));
-            customerRepository.save(customer);
-        });
+        optionalCustomer
+                .map(customer -> {
+                    customer.setPassword(passwordEncoder.encode(password));
+                  return   customerRepository.save(customer);
+                })
+                .orElseThrow(() -> new NotFoundCustomerException("Customer does not exist"));
     }
 
     @Override
-    public Customer block(Long id) throws NotFoundCustomerException {
+    public void block(Long id) throws NotFoundCustomerException {
         Optional<Customer> optionalCustomer = customerRepository.findByIdAndDeleted(id, false);
 
-        return optionalCustomer
+         optionalCustomer
                 .map(customer -> {
                     customer.setBlocked(true);
                     return customerRepository.save(customer);
                 }).orElseThrow(() -> new NotFoundCustomerException("Can not block customer"));
+    }
+
+    private void ageCounter(Customer customer) throws NotValidCustomerException {
+        long age = ChronoUnit.YEARS.between(customer.getBirthDate(), LocalDate.now());
+
+        if (age < 13) {
+            throw new NotValidCustomerException("Given user is too young to take part in any actions");
+        }
+    }
+
+    private Customer getExistingCustomer(Customer customer) throws NotValidCustomerException {
+        if (customer.isDeleted()) {
+            customer.setDeleted(false);
+        } else {
+            throw new NotValidCustomerException("Given customer already exists in database");
+        }
+        return customer;
+    }
+
+    private Customer setCustomerRole(Customer customer) {
+        roleRepository
+                .findByName("ROLE_CUSTOMER")
+                .ifPresent(role -> customer.setRoles(Collections.singleton(role)));
+
+        return customer;
+    }
+
+    private void setActivationCode(Customer customer) {
+        customer.setBlocked(true);
+        customer.setActivationCode(UUID.randomUUID().toString());
+    }
+
+    private void buildCustomer(Customer customer) {
+        Customer customerToReturn = new Customer();
+
+        customerToReturn.setName(customer.getName());
+        customerToReturn.setSurname(customer.getSurname());
+        customerToReturn.setPassword(customer.getPassword());
+        customerToReturn.setEmail(customer.getEmail());
+        customerToReturn.setBirthDate(customer.getBirthDate());
+        customerToReturn.setActivationCode(customer.getActivationCode());
     }
 }

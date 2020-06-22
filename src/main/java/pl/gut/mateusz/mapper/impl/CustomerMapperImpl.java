@@ -6,7 +6,7 @@ import pl.gut.mateusz.domain.dto.UserDto;
 import pl.gut.mateusz.mapper.CustomerMapper;
 
 import java.time.LocalDate;
-import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
@@ -37,10 +37,10 @@ public class CustomerMapperImpl implements CustomerMapper {
     }
 
     @Override
-    public List<UserDto> listCustomerToListUserDto(List<Customer> customers) {
+    public Set<UserDto> setCustomerToSetUserDto(Set<Customer> customers) {
         return customers ==  null ? null: customers
                 .stream()
                 .map(this::customerToUserDto)
-                .collect(Collectors.toList());
+                .collect(Collectors.toSet());
     }
 }

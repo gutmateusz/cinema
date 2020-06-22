@@ -4,11 +4,12 @@ import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dto.UserDto;
 
 import java.util.List;
+import java.util.Set;
 
 public interface CustomerMapper {
     UserDto customerToUserDto(Customer customer);
 
     Customer userDtoToCustomer(UserDto userDto);
 
-    List<UserDto> listCustomerToListUserDto(List<Customer> customers);
+    Set<UserDto> setCustomerToSetUserDto(Set<Customer> customers);
 }

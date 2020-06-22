@@ -8,7 +8,7 @@ import pl.gut.mateusz.domain.dto.EmployeeDto;
 import pl.gut.mateusz.mapper.EmployeeMapper;
 
 import java.time.LocalDate;
-import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
@@ -23,7 +23,7 @@ public class EmployeeMapperImpl implements EmployeeMapper {
                 .password(employee.getPassword())
                 .email(employee.getEmail())
                 .birthDate(employee.getBirthDate().toString())
-                //.cinemaId(employee.getCinema().getId() == null ? null : employee.getCinema().getId())
+                .cinemaId(employee.getCinema().getId() == null ? null : employee.getCinema().getId())
                 .build();
     }
 
@@ -36,16 +36,16 @@ public class EmployeeMapperImpl implements EmployeeMapper {
                 .password(employeeDto.getPassword())
                 .email(employeeDto.getEmail())
                 .birthDate(LocalDate.parse(employeeDto.getBirthDate()))
-                //.cinema(Cinema.builder().id(employeeDto.getCinemaId()).build())
+                .cinema(employeeDto.getCinemaId() == null ? null : Cinema.builder().id(employeeDto.getCinemaId()).build())
                 .build();
     }
 
     @Override
-    public List<EmployeeDto> listEmployeeToListEmployeeDto(List<Employee> employees) {
+    public Set<EmployeeDto> setEmployeeToSetEmployeeDto(Set<Employee> employees) {
         return employees == null ? null : employees
                 .stream()
                 .map(this::employeeToEmployeeDto)
-                .collect(Collectors.toList());
+                .collect(Collectors.toSet());
     }
 
     @Override

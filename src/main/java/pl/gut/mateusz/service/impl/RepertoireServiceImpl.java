@@ -31,7 +31,7 @@ public class RepertoireServiceImpl implements RepertoireService {
     private final CinemaHallRepository cinemaHallRepository;
 
     @Override
-    @Transactional //todo: czy tutaj czy w maperze ?? // czy potrzebuje tuta transactional ?
+    @Transactional
     public Repertoire save(Repertoire repertoire) throws NotValidRepertoireException, NotValidMovieException, NotValidCinemaHallException {
         checkRepertoireUsage(repertoire);
         repertoire.setMovie(getMovie(repertoire.getMovie().getId()));
@@ -84,7 +84,7 @@ public class RepertoireServiceImpl implements RepertoireService {
         });
     }
 
-    @Override //todo: czy jak chce zmieniac cinemahall lub movie to zmieniam tutaj czy osobna metode ??
+    @Override
     public Repertoire update(Repertoire repertoire) throws NotValidCinemaHallException {
         Optional<Repertoire> optionalRepertoire = repertoireRepository.findByIdAndDeleted(repertoire.getId(), false);
 
@@ -105,7 +105,7 @@ public class RepertoireServiceImpl implements RepertoireService {
                 .orElseThrow(() -> new NotFoundRepertoireException("Can not find repertoire"));
     }
 
-    @Override //todo: czy zwracam true czy jak delete zostawiam ?
+    @Override
     public void deleteById(Long id) {
         Optional<Repertoire> optionalRepertoire = repertoireRepository.findByIdAndDeleted(id, false);
 

@@ -5,6 +5,7 @@ import pl.gut.mateusz.domain.dao.Employee;
 import pl.gut.mateusz.domain.dto.EmployeeDto;
 
 import java.util.List;
+import java.util.Set;
 
 public interface EmployeeMapper {
 
@@ -12,7 +13,7 @@ public interface EmployeeMapper {
 
     Employee employeeDtoToEmployee(EmployeeDto employeeDto);
 
-    List<EmployeeDto> listEmployeeToListEmployeeDto(List<Employee> employees);
+    Set<EmployeeDto> setEmployeeToSetEmployeeDto(Set<Employee> employees);
 
     Page<EmployeeDto> pageEmployeeToPageEmployeeDto(Page<Employee> employees);
 }

@@ -112,7 +112,6 @@ public class CinemaController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         }
 
-
         ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
         responseDto.setContent(Boolean.TRUE);
         return ResponseEntity.ok(responseDto);

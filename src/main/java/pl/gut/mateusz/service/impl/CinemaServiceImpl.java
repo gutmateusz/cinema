@@ -21,7 +21,7 @@ import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j  //todo: czy cinema powinna byc bierna ??
+@Slf4j
 public class CinemaServiceImpl implements CinemaService {
 
     private final CinemaRepository cinemaRepository;
@@ -58,7 +58,6 @@ public class CinemaServiceImpl implements CinemaService {
         return cinemaRepository.save(cinemaFromDb);
     }
 
-
     @Override
     @Transactional
     public void deleteById(Long id) throws NotFoundCinemaException {
@@ -74,23 +73,6 @@ public class CinemaServiceImpl implements CinemaService {
         cinema.setCinemaHalls(null);
         cinema.setDeleted(true);
         cinemaRepository.save(cinema);
-/*
-        optionalCinema.ifPresent(cinema -> {
-            Set<CinemaHall> cinemaHalls = cinema.getCinemaHalls();
-
-            cinemaHalls.stream()
-                    //ignore ??
-                    .map
-                            (cinemaHall -> {
-                                cinemaHall.setDeleted(true);
-                                *//* czy tutaj musze zapisywac czy Hibernate wciaga do sesji ?*//*
-                                return cinemaHallRepository.save(cinemaHall);
-                            });
-
-
-            cinema.setDeleted(true);
-            cinemaRepository.save(cinema);*/
-       // });
     }
 
     @Override
