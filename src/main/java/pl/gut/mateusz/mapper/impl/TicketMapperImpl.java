@@ -1,16 +1,21 @@
 package pl.gut.mateusz.mapper.impl;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import pl.gut.mateusz.domain.dao.*;
 import pl.gut.mateusz.domain.dto.TicketDto;
+import pl.gut.mateusz.mapper.PriceMapper;
 import pl.gut.mateusz.mapper.TicketMapper;
 
 import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
+@RequiredArgsConstructor
 public class TicketMapperImpl implements TicketMapper {
+
+    private final PriceMapper priceMapper;
 
     @Override
     public TicketDto ticketToTicketDto(Ticket ticket) {
@@ -18,8 +23,8 @@ public class TicketMapperImpl implements TicketMapper {
                 .id(ticket.getId())
                 .rowNo(ticket.getRowNo())
                 .columnNo(ticket.getColumnNo())
-                .priceId(ticket.getPrice().getId())
-                .customerId(ticket.getCustomer().getId() == null ? null : ticket.getEmployee().getId())
+                .price(ticket.getPrice() == null ? null : priceMapper.priceToPriceDto(ticket.getPrice()) )
+                .customerId(ticket.getCustomer() == null ? null : ticket.getCustomer().getId())
                 .employeeId(ticket.getEmployee() == null ? null : ticket.getEmployee().getId())
                 .repertoireId(ticket.getRepertoire().getId())
                 .build();
@@ -31,7 +36,7 @@ public class TicketMapperImpl implements TicketMapper {
                 .id(ticketDto.getId())
                 .rowNo(ticketDto.getRowNo())
                 .columnNo(ticketDto.getColumnNo())
-                .price(Price.builder().id(ticketDto.getPriceId()).build())
+               .price(ticketDto.getPrice() == null ? null : priceMapper.priceDtoToPrice(ticketDto.getPrice()))
                 .customer(Customer.builder().id(ticketDto.getCustomerId()).build())
                 .employee(ticketDto.getEmployeeId() == null ? null : Employee
                         .builder()

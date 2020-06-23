@@ -39,10 +39,10 @@ public class CinemaHallController {
             try {
                 cinemaHallToReturn = cinemaHallService.save(cinemaHall);
             } catch (NotValidCinemaHallException e) {
-                log.error(Errors.CINEMA_HALL.getDscValid(), e);
+                log.error(Errors.CINEMA_HALL.getDscNotValid(), e);
                 ApiResponseDto<CinemaHallDto> responseDto = new ApiResponseDto<>();
 
-                responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.CINEMA_HALL.getDscValid()));
+                responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.CINEMA_HALL.getDscNotValid()));
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
             }
         } catch (NotFoundCinemaException e) {
@@ -68,10 +68,10 @@ public class CinemaHallController {
         try {
             cinemaHallToReturn = cinemaHallService.update(cinemaHall);
         } catch (NotValidCinemaHallException e) {
-            log.error(Errors.CINEMA_HALL.getDscValid(), e);
+            log.error(Errors.CINEMA_HALL.getDscNotValid(), e);
             ApiResponseDto<CinemaHallDto> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.CINEMA_HALL.getDscValid()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.CINEMA_HALL.getDscNotValid()));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         }
 

@@ -1,22 +1,18 @@
 package pl.gut.mateusz.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.exception.NotFoundMovieException;
-import pl.gut.mateusz.exception.NotValidMovieException;
 import pl.gut.mateusz.repository.MovieRepository;
 import pl.gut.mateusz.service.MovieService;
 
-import javax.persistence.EntityExistsException;
-import javax.persistence.EntityNotFoundException;
 import java.util.Optional;
 import java.util.Set;
 
-@Slf4j
+
 @Service
 @RequiredArgsConstructor
 public class MovieServiceImpl implements MovieService {
@@ -24,50 +20,22 @@ public class MovieServiceImpl implements MovieService {
     private final MovieRepository movieRepository;
 
     @Override
-    public Movie save(Movie movie) {
-        Movie movieToReturn;
-
-        Optional<Movie> optionalMovie = movieRepository.findByTitleAndDurationAndReleaseDateAndGenre(
-                movie.getTitle(), movie.getDuration(), movie.getReleaseDate(), movie.getGenre());
-
-        movieToReturn = optionalMovie.map(movieDb -> {
-            Movie movieDbReturn = new Movie();
-            try {
-                movieDbReturn = getExistingMovie(movieDb);
-            } catch (NotFoundMovieException e) {
-                log.error("", e);
-            }
-            return movieDbReturn;
-        }).orElseGet(() -> movie);
-
-        return movieRepository.save(movieToReturn);
-    }
-
-    private Movie getExistingMovie(Movie movie) throws NotFoundMovieException {
+    public Movie save(Movie movie) throws NotFoundMovieException {
+        Movie movieToSave;
         Optional<Movie> optionalMovie = movieRepository.findByTitleAndDurationAndReleaseDateAndGenre(
                 movie.getTitle(), movie.getDuration(), movie.getReleaseDate(), movie.getGenre());
 
         if (optionalMovie.isPresent()) {
+            movieToSave = optionalMovie.get();
             if (optionalMovie.get().isDeleted()) {
                 movie.setDeleted(false);
+            } else {
+                throw new NotFoundMovieException("Movie already exists in database");
             }
         } else {
-            throw new NotFoundMovieException("Given movie already exist in database");
+            movieToSave = movie;
         }
-        return movie;
-
-    }
-
-    @Override
-    public Movie update(Movie movie) throws NotValidMovieException {
-        Optional<Movie> optionalMovie = movieRepository.findByIdAndDeleted(movie.getId(), false);
-
-        return optionalMovie
-                .map(movieDb -> {
-                    movie.setCreatedBy(movieDb.getCreatedBy());
-                    movie.setCreatedDate(movieDb.getCreatedDate());
-                    return movieRepository.save(movie);
-                }).orElseThrow(() -> new NotValidMovieException("Can not update movie"));
+        return movieRepository.save(movieToSave);
     }
 
     @Override
@@ -79,13 +47,26 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
-    public void deleteById(Long id) {
+    public Movie update(Movie movie) throws NotFoundMovieException {
+        Movie movieToUpdate = getById(movie.getId());
+        movieToUpdate.setTitle(movie.getTitle());
+        movieToUpdate.setDescription(movie.getDescription());
+        movieToUpdate.setDuration(movie.getDuration());
+        movieToUpdate.setReleaseDate(movie.getReleaseDate());
+        movieToUpdate.setPrice(movie.getPrice());
+        movieToUpdate.setGenre(movie.getGenre());
+
+        return movieRepository.save(movieToUpdate);
+    }
+
+    @Override
+    public void deleteById(Long id) throws NotFoundMovieException {
         Optional<Movie> optionalMovie = movieRepository.findByIdAndDeleted(id, false);
 
-        optionalMovie.ifPresent(movie -> {
+        optionalMovie.map(movie -> {
             movie.setDeleted(true);
-            movieRepository.save(movie);
-        });
+            return movieRepository.save(movie);
+        }).orElseThrow(() -> new NotFoundMovieException("Movie does not exists in database"));
     }
 
     @Override

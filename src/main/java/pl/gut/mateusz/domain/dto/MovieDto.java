@@ -2,6 +2,8 @@ package pl.gut.mateusz.domain.dto;
 
 import lombok.*;
 import lombok.experimental.SuperBuilder;
+import pl.gut.mateusz.domain.enums.Genre;
+
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Positive;
 
@@ -28,6 +30,5 @@ public class MovieDto extends BaseEntityDto {
     @NotBlank(message = "release date can not be blank")
     private String releaseDate;
 
-    @NotBlank(message = "genre can not be blank")
-    private String genre;
+    private Genre genre;
 }

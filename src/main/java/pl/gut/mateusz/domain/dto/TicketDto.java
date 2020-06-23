@@ -18,8 +18,7 @@ public class TicketDto extends BaseEntityDto {
     @Positive(message = "column number must be positive")
     private Integer columnNo;
 
-    @Positive(message = "price id must be positive")
-    private Long priceId;
+    private PriceDto price;
 
     @Positive(message = "customer id must be positive")
     private Long customerId;

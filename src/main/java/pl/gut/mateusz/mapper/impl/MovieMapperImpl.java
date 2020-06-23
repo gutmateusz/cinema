@@ -25,7 +25,7 @@ public class MovieMapperImpl implements MovieMapper {
                 .duration(movie.getDuration())
                 .releaseDate(movie.getReleaseDate().toString())
                 .price(movie.getPrice().toString())
-                .genre(movie.getGenre().toString())
+                .genre(movie.getGenre())
                 .build();
     }
 
@@ -38,7 +38,7 @@ public class MovieMapperImpl implements MovieMapper {
                 .duration(movieDto.getDuration())
                 .releaseDate(LocalDate.parse(movieDto.getReleaseDate()))
                 .price(new BigDecimal(movieDto.getPrice()))
-                .genre(Genre.valueOf(movieDto.getGenre()))
+                .genre(movieDto.getGenre())
                 .build();
     }
 

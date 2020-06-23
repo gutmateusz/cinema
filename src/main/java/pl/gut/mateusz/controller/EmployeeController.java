@@ -43,10 +43,10 @@ public class EmployeeController {
             responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CINEMA.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         } catch (NotValidEmployeeException e) {
-            log.error(Errors.USER.getDscValid(), e);
+            log.error(Errors.CUSTOMER.getDscNotValid(), e);
             ApiResponseDto<EmployeeDto> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.USER.getDscValid()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.CUSTOMER.getDscNotValid()));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         }
 
@@ -65,10 +65,10 @@ public class EmployeeController {
         try {
             employeeToReturn = employeeService.update(employee);
         } catch (NotFoundEmployeeException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<EmployeeDto> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         }
 
@@ -86,10 +86,10 @@ public class EmployeeController {
         try {
             employeeToReturn = employeeService.getById(id);
         } catch (NotFoundEmployeeException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<EmployeeDto> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         }
 
@@ -128,10 +128,10 @@ public class EmployeeController {
         try {
             employeeService.changePassword(password);
         } catch (NotFoundEmployeeException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         }
 
@@ -146,10 +146,10 @@ public class EmployeeController {
         try {
             employeeService.deleteById(id);
         } catch (NotFoundEmployeeException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         }
 
@@ -165,10 +165,10 @@ public class EmployeeController {
         try {
             employeeService.activateByManager(id);
         } catch (NotFoundEmployeeException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         }
 
@@ -183,10 +183,10 @@ public class EmployeeController {
         try {
             employeeService.deactivate(id);
         } catch (NotFoundEmployeeException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         }
 
@@ -201,10 +201,10 @@ public class EmployeeController {
         try {
             employeeService.grantEmployee(id);
         } catch (NotFoundEmployeeException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         }
 
@@ -219,10 +219,10 @@ public class EmployeeController {
         try {
             employeeService.grantManager(id);
         } catch (NotFoundEmployeeException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         }
 
@@ -237,10 +237,10 @@ public class EmployeeController {
         try {
             employeeService.grantSeller(id);
         } catch (NotFoundEmployeeException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         }
 

@@ -65,10 +65,10 @@ public class CinemaController {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
             }
         } catch (NotValidCinemaException e) {
-            log.error(Errors.CINEMA.getDscExists(), e);
+            log.error(Errors.CINEMA.getDscNotValid(), e);
             ApiResponseDto<CinemaDto> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CINEMA.getDscValid()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CINEMA.getDscNotValid()));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         }
 

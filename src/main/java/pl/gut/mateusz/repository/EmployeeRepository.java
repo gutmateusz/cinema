@@ -15,7 +15,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     Optional<Employee> findByNameAndSurnameAndBirthDate(String name, String surname, LocalDate birthDate);
 
-    Optional<Employee> findByEmailAndRolesContainsAndDeleted(String email, String role, boolean deleted);
+    //  Optional<Employee> findByEmailAndRolesContainsAndDeleted(String email, String role, boolean deleted);
 
     Optional<Employee> findByIdAndDeleted(Long id, boolean deleted);
 

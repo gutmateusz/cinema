@@ -10,11 +10,11 @@ import java.util.Set;
 
 public interface TicketService {
 
-    Ticket buyByInternet(Ticket ticket) throws NotFoundException, NotFoundCustomerException, TakenSeatsException, NotFoundPriceException, NotFoundRepertoireException;
+    Ticket buyByInternet(Ticket ticket) throws NotFoundTicketException, NotFoundCustomerException, NotFoundRepertoireException;
 
-    Ticket buyOnSite(Ticket ticket) throws NotFoundException, NotFoundCustomerException, NotFoundEmployeeException, TakenSeatsException, NotFoundPriceException, NotFoundRepertoireException;
+    Ticket buyOnSite(Ticket ticket) throws NotFoundTicketException, NotFoundCustomerException, NotFoundRepertoireException, NotFoundEmployeeException;
 
-    Ticket update(Ticket ticket) throws NotFoundException, NotFoundTicketException;
+    Ticket update(Ticket ticket) throws NotFoundTicketException;
 
     Ticket getById(Long id) throws NotFountTicketException;
 
@@ -22,10 +22,10 @@ public interface TicketService {
 
     Set<Ticket> getAllByCustomerId(Long customerId);
 
-    void deleteById(Long id);
+    void deleteById(Long id) throws NotFountTicketException;
 
-    void cancelTicket(Long id);
+    void cancelTicket(Long id) throws NotFountTicketException;
 
-    void suspendTicket(Long id);
+    void suspendTicket(Long id) throws NotFountTicketException;
 
 }

@@ -33,10 +33,10 @@ public class CustomerController {
         try {
             customerToReturn = customerService.save(customer);
         } catch (NotValidCustomerException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<UserDto> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         }
 
@@ -56,16 +56,16 @@ public class CustomerController {
         try {
             customerToReturn = customerService.update(customer);
         } catch (NotFoundCustomerException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<UserDto> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         } catch (NotValidCustomerException e) {
-            log.error(Errors.USER.getDscValid(), e);
+            log.error(Errors.CUSTOMER.getDscNotValid(), e);
             ApiResponseDto<UserDto> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.USER.getDscValid()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.CUSTOMER.getDscNotValid()));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         }
 
@@ -83,10 +83,10 @@ public class CustomerController {
         try {
             customerToReturn = customerService.getById(id);
         } catch (NotFoundCustomerException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<UserDto> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         }
 
@@ -104,10 +104,10 @@ public class CustomerController {
         try {
             customerToReturn = customerService.getCurrent();
         } catch (NotFoundCustomerException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<UserDto> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         }
 
@@ -128,7 +128,7 @@ public class CustomerController {
         } else {
             ApiResponseDto<Set<UserDto>> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         }
 
@@ -145,7 +145,7 @@ public class CustomerController {
         } catch (NotFoundCustomerException e) {
             ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         }
         ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
@@ -160,7 +160,7 @@ public class CustomerController {
         } catch (NotFoundCustomerException e) {
             ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         }
 
@@ -177,7 +177,7 @@ public class CustomerController {
         } catch (NotFoundCustomerException e) {
             ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         }
 
@@ -193,7 +193,7 @@ public class CustomerController {
         } catch (NotFoundCustomerException e) {
             ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
         }
 

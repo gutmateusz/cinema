@@ -3,22 +3,19 @@ package pl.gut.mateusz.service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import pl.gut.mateusz.domain.dao.Repertoire;
-import pl.gut.mateusz.exception.NotFoundRepertoireException;
-import pl.gut.mateusz.exception.NotValidCinemaHallException;
-import pl.gut.mateusz.exception.NotValidMovieException;
-import pl.gut.mateusz.exception.NotValidRepertoireException;
+import pl.gut.mateusz.exception.*;
 
 import java.util.Set;
 
 public interface RepertoireService {
 
-    Repertoire save(Repertoire repertoire) throws NotValidRepertoireException, NotValidMovieException, NotValidCinemaHallException;
+    Repertoire save(Repertoire repertoire) throws NotFoundMovieException, NotFoundCinemaHallException, NotFoundRepertoireException;
 
-    Repertoire update(Repertoire repertoire) throws NotValidCinemaHallException;
+    Repertoire update(Repertoire repertoire) throws NotFoundRepertoireException, NotFoundCinemaHallException, NotFoundMovieException;
 
     Repertoire getById(Long id) throws NotFoundRepertoireException;
 
-    void deleteById(Long id);
+    void deleteById(Long id) throws NotFoundRepertoireException;
 
     Page<Repertoire> getRepertoirePageByMovieId(Long movieId, Pageable pageable);
 

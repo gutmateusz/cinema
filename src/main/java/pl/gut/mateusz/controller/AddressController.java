@@ -35,10 +35,10 @@ public class AddressController {
         try {
             addressToReturn = addressService.addUserAddress(address);
         } catch (NotFoundUserException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<AddressDto> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         }
 
@@ -63,10 +63,10 @@ public class AddressController {
             responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CINEMA.getDscExists()));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         } catch (NotValidAddressException e) {
-            log.error(Errors.ADDRESS.getDscValid(), e);
+            log.error(Errors.ADDRESS.getDscNotValid(), e);
             ApiResponseDto<AddressDto> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.ADDRESS.getDscValid()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.ADDRESS.getDscNotValid()));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         }
 
@@ -85,16 +85,16 @@ public class AddressController {
         try {
             addressToReturn = addressService.updateUserAddress(address);
         } catch (NotFoundUserException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<AddressDto> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         } catch (NotValidAddressException e) {
-            log.error(Errors.ADDRESS.getDscValid(), e);
+            log.error(Errors.ADDRESS.getDscNotValid(), e);
             ApiResponseDto<AddressDto> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.ADDRESS.getDscValid()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.ADDRESS.getDscNotValid()));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         } catch (NotFoundAddressException e) {
             log.error(Errors.ADDRESS.getDscExists(), e);
@@ -165,10 +165,10 @@ public class AddressController {
         try {
             addressService.deleteAddressFromUser(addressId);
         } catch (NotFoundUserException e) {
-            log.error(Errors.USER.getDscExists(), e);
+            log.error(Errors.CUSTOMER.getDscExists(), e);
             ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.USER.getDscExists()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         } catch (NotFoundAddressException e) {
             log.error(Errors.ADDRESS.getDscExists(), e);
@@ -189,10 +189,10 @@ public class AddressController {
         try {
             addressService.deleteAddressFromCinema(addressId);
         } catch (NotValidAddressException e) {
-            log.error(Errors.ADDRESS.getDscValid(), e);
+            log.error(Errors.ADDRESS.getDscNotValid(), e);
             ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.ADDRESS.getDscValid()));
+            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.ADDRESS.getDscNotValid()));
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
         } catch (NotFoundAddressException e) {
             log.error(Errors.ADDRESS.getDscExists(), e);

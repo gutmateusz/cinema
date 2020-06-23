@@ -18,7 +18,7 @@ public class PriceMapperImpl implements PriceMapper {
     public PriceDto priceToPriceDto(Price price) {
         return price ==  null ? null :PriceDto.builder()
                 .id(price.getId())
-                .type(price.getType().toString())
+               .type(price.getType())
                 .price(price.getPriceValue().toString())
                 .currency(price.getCurrency().toString())
                 .build();
@@ -28,7 +28,7 @@ public class PriceMapperImpl implements PriceMapper {
     public Price priceDtoToPrice(PriceDto priceDto) {
         return priceDto ==  null ? null : Price.builder()
                 .id(priceDto.getId())
-                .type(PriceType.valueOf(priceDto.getType()))
+               .type(priceDto.getType())
                 .priceValue(new BigDecimal(priceDto.getPrice()))
                 .currency(ForeignCurrency.valueOf(priceDto.getCurrency()))
                 .build();

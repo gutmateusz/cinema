@@ -8,17 +8,12 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.gut.mateusz.domain.dao.CinemaHall;
 import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.domain.dao.Repertoire;
-import pl.gut.mateusz.exception.NotFoundRepertoireException;
-import pl.gut.mateusz.exception.NotValidCinemaHallException;
-import pl.gut.mateusz.exception.NotValidMovieException;
-import pl.gut.mateusz.exception.NotValidRepertoireException;
+import pl.gut.mateusz.exception.*;
 import pl.gut.mateusz.repository.CinemaHallRepository;
 import pl.gut.mateusz.repository.MovieRepository;
 import pl.gut.mateusz.repository.RepertoireRepository;
 import pl.gut.mateusz.service.RepertoireService;
 
-import javax.persistence.EntityExistsException;
-import javax.persistence.EntityNotFoundException;
 import java.util.Optional;
 import java.util.Set;
 
@@ -30,71 +25,17 @@ public class RepertoireServiceImpl implements RepertoireService {
     private final MovieRepository movieRepository;
     private final CinemaHallRepository cinemaHallRepository;
 
-    @Override
     @Transactional
-    public Repertoire save(Repertoire repertoire) throws NotValidRepertoireException, NotValidMovieException, NotValidCinemaHallException {
-        checkRepertoireUsage(repertoire);
-        repertoire.setMovie(getMovie(repertoire.getMovie().getId()));
-        repertoire.setCinemaHall(getCinemaHall(repertoire.getCinemaHall().getId()));
+    @Override
+    public Repertoire save(Repertoire repertoire) throws NotFoundMovieException, NotFoundCinemaHallException, NotFoundRepertoireException {
+        Movie movie = getMovie(repertoire.getMovie().getId());
+        CinemaHall cinemaHall = getCinemaHall(repertoire.getCinemaHall().getId());
+        Repertoire repertoireToSave = checkExistingRepertoire(repertoire);
+
+        repertoireToSave.setMovie(movie);
+        repertoire.setCinemaHall(cinemaHall);
 
         return repertoireRepository.save(repertoire);
-    }
-
-    private void checkRepertoireUsage(Repertoire repertoire) throws NotValidRepertoireException {
-        Optional<Repertoire> optionalRepertoire = repertoireRepository
-                .findByDataTimeStartAndMovie_IdAndCinemaHall_Id(
-                        repertoire.getDataTimeStart(), repertoire.getMovie().getId(), repertoire.getCinemaHall().getId());
-
-        if (optionalRepertoire.isPresent()) {
-            throw new NotValidRepertoireException("Repertoire is already in use");
-        }
-    }
-
-    private Movie getMovie(Long movieId) throws NotValidMovieException {
-        Optional<Movie> optionalMovie = movieRepository.findByIdAndDeleted(movieId, false);
-
-        return optionalMovie
-                .orElseThrow(() -> new NotValidMovieException("Movie does not exist in data base"));
-    }
-
-    private CinemaHall getCinemaHall(Long cinemaHallId) throws NotValidCinemaHallException {
-        Optional<CinemaHall> optionalCinemaHall = cinemaHallRepository.findByIdAndDeleted(cinemaHallId, false);
-
-        return optionalCinemaHall
-                .orElseThrow(() -> new NotValidCinemaHallException("Given cinema hall does not exist in data base"));
-    }
-
-    private void changeMovie(Long movieToUpdateId, Long repertoireId) throws NotValidMovieException {
-        Movie newMovie = getMovie(movieToUpdateId);
-        Optional<Repertoire> optionalRepertoire = repertoireRepository.findByIdAndDeleted(repertoireId, false);
-
-        optionalRepertoire.ifPresent(repertoire -> {
-            repertoire.setMovie(newMovie);
-            repertoireRepository.save(repertoire);
-        });
-    }
-
-    private void changeCinemaHall(Long cinemaHallToUpdateId, Long repertoireId) throws NotValidCinemaHallException {
-        CinemaHall newCinemaHall = getCinemaHall(cinemaHallToUpdateId);
-        Optional<Repertoire> optionalRepertoire = repertoireRepository.findByIdAndDeleted(repertoireId, false);
-
-        optionalRepertoire.ifPresent(repertoire -> {
-            repertoire.setCinemaHall(newCinemaHall);
-            repertoireRepository.save(repertoire);
-        });
-    }
-
-    @Override
-    public Repertoire update(Repertoire repertoire) throws NotValidCinemaHallException {
-        Optional<Repertoire> optionalRepertoire = repertoireRepository.findByIdAndDeleted(repertoire.getId(), false);
-
-        return optionalRepertoire
-                .map(repertoireDb -> {
-                    repertoire.setCreatedBy(repertoireDb.getCreatedBy());
-                    repertoire.setCreatedDate(repertoireDb.getCreatedDate());
-                    return repertoireRepository.save(repertoire);
-                })
-                .orElseThrow(() -> new NotValidCinemaHallException("Repertoire does not exist in database"));
     }
 
     @Override
@@ -102,17 +43,32 @@ public class RepertoireServiceImpl implements RepertoireService {
         Optional<Repertoire> optionalRepertoire = repertoireRepository.findByIdAndDeleted(id, false);
 
         return optionalRepertoire
-                .orElseThrow(() -> new NotFoundRepertoireException("Can not find repertoire"));
+                .orElseThrow(() -> new NotFoundRepertoireException("Repertoire does not exists in database"));
+    }
+
+    @Transactional
+    @Override
+    public Repertoire update(Repertoire repertoire) throws NotFoundRepertoireException, NotFoundCinemaHallException, NotFoundMovieException {
+        Repertoire repertoireToUpdate = getById(repertoire.getId());
+        Movie movie = getMovie(repertoire.getMovie().getId());
+        CinemaHall cinemaHall = getCinemaHall(repertoire.getCinemaHall().getId());
+
+        repertoireToUpdate.setDataTimeStart(repertoire.getDataTimeStart());
+        repertoireToUpdate.setMovie(movie);
+        repertoireToUpdate.setCinemaHall(cinemaHall);
+
+        return repertoireRepository.save(repertoireToUpdate);
     }
 
     @Override
-    public void deleteById(Long id) {
+    public void deleteById(Long id) throws NotFoundRepertoireException {
         Optional<Repertoire> optionalRepertoire = repertoireRepository.findByIdAndDeleted(id, false);
 
-        optionalRepertoire.ifPresent(repertoire -> {
-            repertoire.setDeleted(true);
-            repertoireRepository.save(repertoire);
-        });
+        optionalRepertoire
+                .map(repertoire -> {
+                    repertoire.setDeleted(true);
+                    return repertoireRepository.save(repertoire);
+                }).orElseThrow(() -> new NotFoundRepertoireException("Repertoire does not exists in database"));
     }
 
     @Override
@@ -123,5 +79,33 @@ public class RepertoireServiceImpl implements RepertoireService {
     @Override
     public Set<Repertoire> getAll() {
         return repertoireRepository.getByAndDeleted(false);
+    }
+
+    private Movie getMovie(Long movieId) throws NotFoundMovieException {
+        Optional<Movie> optionalMovie = movieRepository.findByIdAndDeleted(movieId, false);
+
+        return optionalMovie
+                .orElseThrow(() -> new NotFoundMovieException("Movie does not exist in data base"));
+    }
+
+    private Repertoire checkExistingRepertoire(Repertoire repertoire) throws NotFoundRepertoireException {
+        Repertoire repertoireToReturn = null;
+        Optional<Repertoire> optionalRepertoire = repertoireRepository
+                .findByDataTimeStartAndMovie_IdAndCinemaHall_Id(
+                        repertoire.getDataTimeStart(), repertoire.getMovie().getId(), repertoire.getCinemaHall().getId());
+
+        if (optionalRepertoire.isPresent()) {
+            throw new NotFoundRepertoireException("Repertoire already exists in database");
+        } else {
+            repertoireToReturn = repertoire;
+        }
+        return repertoireToReturn;
+    }
+
+    private CinemaHall getCinemaHall(Long cinemaHallId) throws NotFoundCinemaHallException {
+        Optional<CinemaHall> optionalCinemaHall = cinemaHallRepository.findByIdAndDeleted(cinemaHallId, false);
+
+        return optionalCinemaHall
+                .orElseThrow(() -> new NotFoundCinemaHallException("Cinema hall does not exist in data base"));
     }
 }

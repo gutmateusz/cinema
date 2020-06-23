@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import pl.gut.mateusz.domain.currency.ForeignCurrency;
 import pl.gut.mateusz.domain.dao.*;
 import pl.gut.mateusz.domain.enums.PriceType;
+import pl.gut.mateusz.exception.NotFoundPriceException;
 import pl.gut.mateusz.exception.NotFoundRepertoireException;
 import pl.gut.mateusz.exception.PriceNotFoundException;
 import pl.gut.mateusz.repository.*;
@@ -49,9 +50,20 @@ public class PriceServiceImpl implements PriceService {
                     .filter(Objects::nonNull)
                     .collect(Collectors.toSet());
         } else {
-            throw new PriceNotFoundException("Can not find prices for given repertoire");
+            throw new PriceNotFoundException("Repertoire does not exists in database");
         }
         return prices;
+    }
+
+    @Override
+    public void deletePrice(Long id) throws NotFoundPriceException {
+        Optional<Price> optionalPrice = priceRepository.findByIdAndDeleted(id, false);
+
+        optionalPrice
+                .map(price -> {
+                    price.setDeleted(true);
+                    return priceRepository.save(price);
+                }).orElseThrow(() -> new NotFoundPriceException("Price does not exists in database"));
     }
 
     private Price getLoyaltyCardDiscount(Price price) {
@@ -87,16 +99,6 @@ public class PriceServiceImpl implements PriceService {
         Optional<Repertoire> optionalRepertoire = repertoireRepository.findByIdAndDeleted(repertoireId, false);
 
         return optionalRepertoire
-                .orElseThrow(() -> new NotFoundRepertoireException("Repertoire does not exist in data base"));
-    }
-
-    @Override
-    public void deletePrice(Long id) {
-        Optional<Price> optionalPrice = priceRepository.findByIdAndDeleted(id, false);
-
-        optionalPrice.ifPresent(price -> {
-            price.setDeleted(true);
-            priceRepository.save(price);
-        });
+                .orElseThrow(() -> new NotFoundRepertoireException("Repertoire does not exist in database"));
     }
 }

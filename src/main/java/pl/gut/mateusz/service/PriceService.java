@@ -2,6 +2,7 @@ package pl.gut.mateusz.service;
 
 import pl.gut.mateusz.domain.currency.ForeignCurrency;
 import pl.gut.mateusz.domain.dao.Price;
+import pl.gut.mateusz.exception.NotFoundPriceException;
 import pl.gut.mateusz.exception.NotFoundRepertoireException;
 import pl.gut.mateusz.exception.PriceNotFoundException;
 
@@ -13,6 +14,6 @@ public interface PriceService {
 
     Set<Price> getPrices(ForeignCurrency currency, Long repertoireId) throws PriceNotFoundException, NotFoundRepertoireException;
 
-    void deletePrice(Long id);
+    void deletePrice(Long id) throws NotFoundPriceException;
 }
 
