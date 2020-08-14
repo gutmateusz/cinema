@@ -13,7 +13,7 @@ public interface CinemaRepository extends JpaRepository<Cinema, Long> {
 
     Optional<Cinema> findByIdAndDeleted(String id, boolean deleted);
 
-    Page<Cinema> findByAndDeleted(boolean deleted, Pageable pageable);
+    Page<Cinema> findByAddress_CityAndDeleted(String city, boolean deleted, Pageable pageable);
 
     Optional<Cinema> findByNameAndAddress_CityAndAddress_StreetAndAddress_Number(String name, String city, String street,
                                                                                  Integer number);

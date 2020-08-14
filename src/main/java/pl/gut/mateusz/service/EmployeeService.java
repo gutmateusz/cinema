@@ -4,22 +4,17 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import pl.gut.mateusz.domain.dao.Employee;
 import pl.gut.mateusz.exception.NotFoundCinemaException;
-import pl.gut.mateusz.exception.NotFoundCustomerException;
 import pl.gut.mateusz.exception.NotFoundEmployeeException;
 import pl.gut.mateusz.exception.NotValidEmployeeException;
 
-import java.util.List;
-import java.util.Set;
-
 public interface EmployeeService {
+    Employee save(Employee employee) throws NotValidEmployeeException, NotFoundCinemaException;
 
-    Employee save(Employee employee) throws NotFoundCinemaException, NotValidEmployeeException;
-
-    Employee update(Employee employee) throws NotFoundEmployeeException;
+    Employee update(Employee employee) throws NotFoundEmployeeException, NotValidEmployeeException, NotFoundCinemaException;
 
     Employee getById(Long id) throws NotFoundEmployeeException;
 
-    Set<Employee> getEmployeeList();
+    Page<Employee> getEmployeesByCinema(Long cinemaId, Pageable pageable);
 
     Page<Employee> getEmployeePage(Pageable pageable);
 

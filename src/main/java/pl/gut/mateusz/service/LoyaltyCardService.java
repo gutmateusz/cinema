@@ -5,10 +5,10 @@ import org.springframework.data.domain.Pageable;
 import pl.gut.mateusz.domain.dao.LoyaltyCard;
 import pl.gut.mateusz.exception.NotFoundCustomerException;
 import pl.gut.mateusz.exception.NotFoundLoyaltyCardException;
+import pl.gut.mateusz.exception.NotValidLoyaltyCardException;
 
 public interface LoyaltyCardService {
-
-    LoyaltyCard save(LoyaltyCard loyaltyCard) throws NotFoundCustomerException, NotFoundLoyaltyCardException;
+    LoyaltyCard save(LoyaltyCard loyaltyCard) throws NotFoundCustomerException, NotValidLoyaltyCardException;
 
     LoyaltyCard getById(Long id) throws NotFoundLoyaltyCardException;
 

@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import pl.gut.mateusz.domain.dao.Ticket;
 import pl.gut.mateusz.domain.dao.User;
 import pl.gut.mateusz.repository.TicketRepository;
 import pl.gut.mateusz.repository.UserRepository;
@@ -33,7 +34,7 @@ public class SecurityServiceImpl implements SecurityService {
     @Override
     public boolean hasAccessToUser(Long userId) {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<User> user = userRepository.findByEmailAndDeleted( email, false);
+        Optional<User> user = userRepository.findByEmailAndDeleted(email, false);
 
         return user.isPresent() && user.get().getId().equals(userId);
     }
@@ -50,5 +51,14 @@ public class SecurityServiceImpl implements SecurityService {
                 .anyMatch(authorities -> roleList.contains(authorities.getAuthority()));
     }
 
+    @Override
+    public boolean hasAccessToTicket(Long ticketId) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Optional<User> user = userRepository.findByEmailAndDeleted(auth.getName(), false);
 
+        Optional<Ticket> optionalTicket = ticketRepository.findByIdAndDeleted(ticketId, false);
+
+        return optionalTicket.isPresent() && user.isPresent()
+                && optionalTicket.get().getCustomer().getId().equals(user.get().getId());
+    }
 }

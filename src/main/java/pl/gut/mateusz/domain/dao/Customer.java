@@ -16,9 +16,11 @@ import java.util.Set;
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
 @EntityListeners(AuditingEntityListener.class)
-public class Customer  extends User{
+public class Customer extends User {
     @Transient
     private Long age;
+
+    private boolean agreedWithPolicy;
 
     @EqualsAndHashCode.Exclude
     @ToString.Exclude
@@ -27,6 +29,6 @@ public class Customer  extends User{
 
     @EqualsAndHashCode.Exclude
     @ToString.Exclude
-    @OneToOne(mappedBy = "customer")
-    private LoyaltyCard loyaltyCard;
+    @OneToMany(mappedBy = "customer")
+    private Set<LoyaltyCard> loyaltyCard;
 }

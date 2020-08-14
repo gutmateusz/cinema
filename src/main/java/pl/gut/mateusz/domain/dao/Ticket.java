@@ -22,7 +22,7 @@ public class Ticket extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private TicketStatus ticketStatus;
-        
+
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.DETACH, CascadeType.MERGE, CascadeType.REFRESH})
     private Price price;
 

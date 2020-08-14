@@ -1,7 +1,6 @@
 package pl.gut.mateusz.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.gut.mateusz.domain.dao.Cinema;
@@ -14,19 +13,20 @@ import pl.gut.mateusz.service.CinemaHallService;
 import java.util.Optional;
 import java.util.Set;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CinemaHallServiceImpl implements CinemaHallService {
 
+    public static final String CINEMA_HALL_DOES_NOT_EXIST_IN_DATABASE = "Cinema hall does not exist in database";
+    public static final String CINEMA_HALL_ALREADY_EXISTS_IN_DATABASE = "Cinema hall already exists in database";
     private final CinemaHallRepository cinemaHallRepository;
     private final CinemaRepository cinemaRepository;
 
-    @Override
     @Transactional
+    @Override
     public CinemaHall save(CinemaHall cinemaHall) throws NotValidCinemaHallException, NotFoundCinemaException {
         Cinema cinema = getCinema(cinemaHall.getCinema().getId());
-        CinemaHall cinemaHallToReturn = getCinemaHallForAdd(cinemaHall);
+        CinemaHall cinemaHallToReturn = resolveOrdGetCinemaHall(cinemaHall);
         cinemaHallToReturn.setCinema(cinema);
 
         return cinemaHallRepository.save(cinemaHallToReturn);
@@ -37,27 +37,26 @@ public class CinemaHallServiceImpl implements CinemaHallService {
         Optional<CinemaHall> optionalCinemaHall = cinemaHallRepository.findByIdAndDeleted(id, false);
 
         return optionalCinemaHall
-                .orElseThrow(() -> new NotFoundCinemaHallException("Cinema hall does not exist in database"));
+                .orElseThrow(() -> new NotFoundCinemaHallException(CINEMA_HALL_DOES_NOT_EXIST_IN_DATABASE));
     }
 
+    @Transactional
     @Override
-    public CinemaHall update(CinemaHall cinemaHall) throws NotValidCinemaHallException {
-        Optional<CinemaHall> optionalCinemaHall = cinemaHallRepository.findByIdAndDeleted(cinemaHall.getId(), false);
+    public CinemaHall update(CinemaHall cinemaHall) throws NotValidCinemaHallException, NotFoundCinemaException, NotFoundCinemaHallException {
+        CinemaHall cinemaHallDb = getById(cinemaHall.getId());
+        CinemaHall cinemaHallToUpdate = resolveOrdGetCinemaHall(cinemaHall);
+        Cinema cinema = getCinema(cinemaHall.getCinema().getId());
+        cinemaHallToUpdate.setCinema(cinema);
 
-        return optionalCinemaHall
-                .map(cinemaHallDb -> {
-                    cinemaHall.setCreatedBy(cinemaHallDb.getCreatedBy());
-                    cinemaHall.setCreatedDate(cinemaHallDb.getCreatedDate());
+        cinemaHallToUpdate.setId(cinemaHallDb.getId());
+        cinemaHallToUpdate.setCreatedDate(cinemaHallDb.getCreatedDate());
 
-                    return cinemaHallRepository.save(cinemaHall);
-                })
-                .orElseThrow(() -> new NotValidCinemaHallException("Cinema hall does not exist in database"));
+        return cinemaHallRepository.save(cinemaHallToUpdate);
     }
 
     @Override
     public void deleteCinemaHallFromCinema(Long cinemaHallId) throws NotFoundCinemaHallException {
         CinemaHall cinemaHall = getById(cinemaHallId);
-
         deleteCinemaFromCinemaHall(cinemaHall);
 
         cinemaHallRepository.save(cinemaHall);
@@ -65,7 +64,7 @@ public class CinemaHallServiceImpl implements CinemaHallService {
 
     @Override
     public Set<CinemaHall> getByCinemaId(Long cinemaId) {
-      return cinemaHallRepository.findByDeletedAndCinema_Id(false, cinemaId);
+        return cinemaHallRepository.findByDeletedAndCinema_Id(false, cinemaId);
     }
 
 
@@ -73,22 +72,23 @@ public class CinemaHallServiceImpl implements CinemaHallService {
         Optional<Cinema> optionalCinema = cinemaRepository.findByIdAndDeleted(cinemaId, false);
 
         return optionalCinema
-                .orElseThrow(() -> new NotFoundCinemaException("Cinema does not exist in database"));
+                .orElseThrow(() -> new NotFoundCinemaException(CinemaHallServiceImpl.CINEMA_HALL_DOES_NOT_EXIST_IN_DATABASE));
     }
 
-    private CinemaHall getCinemaHallForAdd(CinemaHall cinemaHall) throws NotValidCinemaHallException {
+    private CinemaHall resolveOrdGetCinemaHall(CinemaHall cinemaHall) throws NotValidCinemaHallException {
         CinemaHall cinemaHallToReturn;
         Optional<CinemaHall> optionalCinemaHall = cinemaHallRepository
                 .findByNameAndWidthAndHeightAndCinema_Id(cinemaHall.getName(), cinemaHall.getWidth(),
                         cinemaHall.getHeight(), cinemaHall.getCinema().getId());
 
         if (optionalCinemaHall.isPresent()) {
-            CinemaHall cinemaHallDB = optionalCinemaHall.get();
+            cinemaHallToReturn = optionalCinemaHall.get();
 
-            if (!cinemaHallDB.isDeleted()) {
-                throw new NotValidCinemaHallException("Cinema hall is already use");
+            if (cinemaHallToReturn.isDeleted()) {
+                cinemaHallToReturn.setDeleted(false);
+            } else {
+                throw new NotValidCinemaHallException(CINEMA_HALL_ALREADY_EXISTS_IN_DATABASE);
             }
-            cinemaHallToReturn = cinemaHallDB;
 
         } else {
             cinemaHallToReturn = buildCinemaHall(cinemaHall);

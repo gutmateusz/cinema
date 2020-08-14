@@ -33,11 +33,9 @@ public class AddressDto extends BaseEntityDto {
     @NotBlank(message = "country can not be blank")
     private String country;
 
-
     private AddressType type;
 
-    private Long userId;
-
+    @Positive(message = "cinema id must be positive")
     private Long cinemaId;
 
 }

@@ -12,29 +12,40 @@ import pl.gut.mateusz.mapper.CinemaMapper;
 @RequiredArgsConstructor
 public class CinemaMapperImpl implements CinemaMapper {
 
-
     private final AddressMapper addressMapper;
 
     @Override
     public CinemaDto cinemaToCinemaDto(Cinema cinema) {
-        return cinema == null ? null : CinemaDto.builder()
-                .id(cinema.getId())
-                .name(cinema.getName())
-                .address(addressMapper.addressToAddressDto(cinema.getAddress()))
-                .build();
+        if (cinema == null) {
+            return null;
+        } else {
+            return CinemaDto.builder()
+                    .id(cinema.getId())
+                    .name(cinema.getName())
+                    .address(addressMapper.addressToAddressDto(cinema.getAddress()))
+                    .build();
+        }
     }
 
     @Override
     public Cinema cinemaDtoToCinema(CinemaDto cinemaDto) {
-        return cinemaDto == null ? null : Cinema.builder()
-                .id(cinemaDto.getId())
-                .name(cinemaDto.getName())
-                .address(addressMapper.addressDtoToAddress(cinemaDto.getAddress()))
-                .build();
+        if (cinemaDto == null) {
+            return null;
+        } else {
+            return Cinema.builder()
+                    .id(cinemaDto.getId())
+                    .name(cinemaDto.getName())
+                    .address(addressMapper.addressDtoToAddress(cinemaDto.getAddress()))
+                    .build();
+        }
     }
 
     @Override
     public Page<CinemaDto> pageCinemaToPageCinemaDto(Page<Cinema> page) {
-        return page == null ? null : page.map(this::cinemaToCinemaDto);
+        if (page == null) {
+            return null;
+        } else {
+            return page.map(this::cinemaToCinemaDto);
+        }
     }
 }

@@ -4,35 +4,34 @@ package pl.gut.mateusz.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dao.LoyaltyCard;
 import pl.gut.mateusz.exception.NotFoundCustomerException;
 import pl.gut.mateusz.exception.NotFoundLoyaltyCardException;
+import pl.gut.mateusz.exception.NotValidLoyaltyCardException;
 import pl.gut.mateusz.repository.CustomerRepository;
 import pl.gut.mateusz.repository.LoyaltyCardRepository;
 import pl.gut.mateusz.service.LoyaltyCardService;
 
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
 public class LoyaltyCardServiceImpl implements LoyaltyCardService {
 
+    public static final String LOYALTY_CARD_DOES_NOT_EXIST_IN_DATABASE = "Loyalty card does not exist in database";
     private final LoyaltyCardRepository loyaltyCardRepository;
     private final CustomerRepository customerRepository;
 
     @Transactional
     @Override
-    public LoyaltyCard save(LoyaltyCard loyaltyCard) throws NotFoundCustomerException, NotFoundLoyaltyCardException {
-        Customer customer = getCustomerFromDB(loyaltyCard.getCustomer().getId());
+    public LoyaltyCard save(LoyaltyCard loyaltyCard) throws NotFoundCustomerException, NotValidLoyaltyCardException {
         LoyaltyCard loyaltyCardToSave = getLoyaltyCardToReturn(loyaltyCard);
-        getBasicCardData(loyaltyCardToSave);
+        Customer customer = getCustomerFromDB(loyaltyCard.getCustomer().getId());
         loyaltyCardToSave.setCustomer(customer);
 
         return loyaltyCardRepository.save(loyaltyCardToSave);
@@ -43,7 +42,7 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
         Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository.findByIdAndDeleted(id, false);
 
         return optionalLoyaltyCard
-                .orElseThrow(() -> new NotFoundLoyaltyCardException("Loyalty card does not exist in database"));
+                .orElseThrow(() -> new NotFoundLoyaltyCardException(LOYALTY_CARD_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     @Override
@@ -56,12 +55,10 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
 
     @Override
     public void deleteById(Long id) throws NotFoundLoyaltyCardException {
-        Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository.findByIdAndDeleted(id, false);
+        LoyaltyCard loyaltyCard = getById(id);
+        loyaltyCard.setDeleted(true);
 
-        optionalLoyaltyCard.map(loyaltyCard -> {
-            loyaltyCard.setDeleted(true);
-            return loyaltyCardRepository.save(loyaltyCard);
-        }).orElseThrow(() -> new NotFoundLoyaltyCardException("Loyalty card does not exists in database"));
+        loyaltyCardRepository.save(loyaltyCard);
     }
 
     @Override
@@ -73,38 +70,27 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
         Optional<Customer> optionalCustomer = customerRepository.findByIdAndDeleted(customerId, false);
 
         return optionalCustomer
-                .orElseThrow(() -> new NotFoundCustomerException("Customer does not exist in database"));
+                .orElseThrow(() -> new NotFoundCustomerException(CustomerServiceImpl.CUSTOMER_DOES_NOT_EXIST_IN_DATABASE));
     }
 
-    private LoyaltyCard getLoyaltyCardToReturn(LoyaltyCard loyaltyCard) throws NotFoundLoyaltyCardException {
-        LoyaltyCard loyaltyCardToReturn = new LoyaltyCard();
-        if (loyaltyCard.getCustomer().getId() != null) {
-            checkLoyaltyCardInDB(loyaltyCard.getCustomer().getId());
+    private LoyaltyCard getLoyaltyCardToReturn(LoyaltyCard loyaltyCard) throws NotValidLoyaltyCardException {
+        LoyaltyCard loyaltyCardToReturn;
+
+        Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository
+                .findByCustomer_IdAndDeleted(loyaltyCard.getCustomer().getId(), false);
+
+        if (optionalLoyaltyCard.isPresent()) {
+            throw new NotValidLoyaltyCardException("Customer already has an active loyalty card");
         } else {
-            loyaltyCardToReturn = loyaltyCard;
+            loyaltyCardToReturn = grantBasicProperties(loyaltyCard);
         }
         return loyaltyCardToReturn;
     }
 
-    private void checkLoyaltyCardInDB(Long id) throws NotFoundLoyaltyCardException {
-        Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository
-                .findByCustomer_IdAndDeleted(id, false);
-
-        if (optionalLoyaltyCard.isPresent()) {
-            throw new NotFoundLoyaltyCardException("Customer has already loyalty card");
-        }
-    }
-
-    private void getBasicCardData(LoyaltyCard loyaltyCard) {
+    private LoyaltyCard grantBasicProperties(LoyaltyCard loyaltyCard) {
         loyaltyCard.setExpirationDate(LocalDate.now().plusYears(1));
         loyaltyCard.setDiscount(new BigDecimal("0.02"));
-    }
 
-    private Customer getCustomer() throws NotFoundCustomerException {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<Customer> optionalCustomer = customerRepository.findByEmailAndDeleted(email, false);
-
-        return optionalCustomer
-                .orElseThrow(() -> new NotFoundCustomerException("Customer does not exist in data base"));
+        return loyaltyCard;
     }
 }

@@ -2,7 +2,6 @@ package pl.gut.mateusz.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -11,7 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dao.Employee;
 import pl.gut.mateusz.exception.NotFoundCinemaException;
-import pl.gut.mateusz.exception.NotFoundCustomerException;
 import pl.gut.mateusz.exception.NotFoundEmployeeException;
 import pl.gut.mateusz.exception.NotValidEmployeeException;
 import pl.gut.mateusz.repository.CinemaRepository;
@@ -25,6 +23,8 @@ import java.util.*;
 @RequiredArgsConstructor
 public class EmployeeServiceImpl implements EmployeeService {
 
+    public static final String EMPLOYEE_DOES_NOT_EXIST_IN_DATABASE = "Employee does not exist in database";
+    public static final String EMPLOYEE_ALREADY_EXISTS_IN_DATABASE = "Employee already exists in database";
     private final EmployeeRepository employeeRepository;
     private final CinemaRepository cinemaRepository;
     private final PasswordEncoder passwordEncoder;
@@ -32,7 +32,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Transactional
     @Override
-    public Employee save(Employee employee) throws NotFoundCinemaException, NotValidEmployeeException {
+    public Employee save(Employee employee) throws NotValidEmployeeException, NotFoundCinemaException {
         Cinema cinema = getCinemaForAdd(employee.getCinema().getId());
         Employee employeeToSave = resolveOrGetEmployee(employee);
         employeeToSave.setCinema(cinema);
@@ -45,126 +45,100 @@ public class EmployeeServiceImpl implements EmployeeService {
         Optional<Employee> optionalEmployee = employeeRepository.findByIdAndDeleted(id, false);
 
         return optionalEmployee
-                .orElseThrow(() -> new NotFoundEmployeeException("Employee does not exist in database"));
+                .orElseThrow(() -> new NotFoundEmployeeException(EMPLOYEE_DOES_NOT_EXIST_IN_DATABASE));
+    }
+
+    @Transactional
+    @Override
+    public Employee update(Employee employee) throws NotFoundEmployeeException, NotValidEmployeeException, NotFoundCinemaException {
+        Employee employeeFromDb = getById(employee.getId());
+        Employee employeeToUpdate = resolveOrGetEmployee(employee);
+        Cinema cinema = getCinemaForAdd(employee.getCinema().getId());
+
+        employeeToUpdate.setCinema(cinema);
+        employeeToUpdate.setId(employeeFromDb.getId());
+        employeeToUpdate.setCreatedDate(employeeFromDb.getCreatedDate());
+
+        return employeeRepository.save(employeeToUpdate);
     }
 
     @Override
-    public Employee update(Employee employee) throws NotFoundEmployeeException {
-        Employee employeeToReturn = getById(employee.getId());
-
-        employeeToReturn.setName(employee.getName());
-        employee.setSurname(employeeToReturn.getSurname());
-        employee.setEmail(employee.getEmail());
-        employee.setBirthDate(employee.getBirthDate());
-
-        return employeeRepository.save(employeeToReturn);
-    }
-
-    @Override
-    public Set<Employee> getEmployeeList() {
-        return employeeRepository.findByAndDeleted(false);
+    public Page<Employee> getEmployeesByCinema(Long cinemaId, Pageable pageable) {
+        return employeeRepository.findByCinema_IdAndDeleted(cinemaId, false, pageable);
     }
 
     @Override
     public Page<Employee> getEmployeePage(Pageable pageable) {
-        Page<Employee> all = employeeRepository.findByAndDeleted(false, pageable);
-
-        return new PageImpl<>(all.getContent(), all.getPageable(), all.getTotalElements());
+        return employeeRepository.findByAndDeleted(false, pageable);
     }
 
     @Override
     public void changePassword(String password) throws NotFoundEmployeeException {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        Optional<Employee> optionalEmployee = employeeRepository.findByEmailAndDeleted(email, false);
+        Employee employee = getEmployeeFromContext();
 
-        optionalEmployee
-                .map(employee -> {
-                    employee.setPassword(passwordEncoder.encode(password));
-                    return employeeRepository.save(employee);
-                }).orElseThrow(() -> new NotFoundEmployeeException("Employee does not exist in database"));
+        employee.setPassword(passwordEncoder.encode(password));
+        employeeRepository.save(employee);
     }
+
 
     @Override
     public void deleteById(Long id) throws NotFoundEmployeeException {
-        Optional<Employee> optionalEmployee = employeeRepository.findByIdAndDeleted(id, false);
+        Employee employee = getById(id);
 
-        optionalEmployee
-                .map(employee -> {
-                    employee.setDeleted(true);
-                    return employeeRepository.save(employee);
-                }).orElseThrow(() -> new NotFoundEmployeeException("Employee does not exist in database"));
+        employee.setDeleted(true);
+        employeeRepository.save(employee);
     }
 
     @Override
     public void activateByManager(Long id) throws NotFoundEmployeeException {
-        Optional<Employee> optionalEmployee = employeeRepository.findByIdAndDeleted(id, false);
+        Employee employee = getById(id);
+        employee.setBlocked(false);
+        employee.setActivatedByManager(true);
 
-        optionalEmployee
-                .map(employee -> {
-                    employee.setBlocked(false);
-                    employee.setActivatedByManager(true);
-                    return employeeRepository.save(employee);
-                }).orElseThrow(() -> new NotFoundEmployeeException("Employee does not exist in database"));
+        employeeRepository.save(employee);
     }
 
     @Override
     public void deactivate(Long id) throws NotFoundEmployeeException {
-        Optional<Employee> optionalEmployee = employeeRepository.findByIdAndDeleted(id, false);
+        Employee employee = getById(id);
+        employee.setBlocked(true);
+        employee.setActivatedByManager(false);
 
-        optionalEmployee
-                .map(employee -> {
-                    employee.setBlocked(true);
-                    employee.setActivatedByManager(false);
-                    return employeeRepository.save(employee);
-                }).orElseThrow(() -> new NotFoundEmployeeException("Employee does not exist in database"));
+        employeeRepository.save(employee);
     }
 
-    @Transactional
     @Override
     public void grantEmployee(Long id) throws NotFoundEmployeeException {
-        Optional<Employee> optionalEmployee = employeeRepository.findByIdAndDeleted(id, false);
+        Employee employee = getById(id);
+        employee.getRoles().clear();
+        roleRepository.findByName("ROLE_EMPLOYEE").ifPresent(role -> employee.getRoles().add(role));
 
-        optionalEmployee
-                .map(employee -> {
-                    roleRepository.findByName("ROLE_SELLER").ifPresent(role -> employee.getRoles().remove(role));
-                    roleRepository.findByName("ROLE_MANAGER").ifPresent(role -> employee.getRoles().remove(role));
-                    roleRepository.findByName("ROLE_EMPLOYEE").ifPresent(role -> employee.getRoles().add(role));
-
-                    return employeeRepository.save(employee);
-                }).orElseThrow(() -> new NotFoundEmployeeException("Employee does not exist in database"));
+        employeeRepository.save(employee);
     }
 
-    @Transactional
     @Override
     public void grantSeller(Long id) throws NotFoundEmployeeException {
-        Optional<Employee> optionalEmployee = employeeRepository.findByIdAndDeleted(id, false);
+        Employee employee = getById(id);
+        employee.getRoles().clear();
+        roleRepository.findByName("ROLE_SELLER").ifPresent(role -> employee.getRoles().add(role));
 
-        optionalEmployee
-                .map(employee -> {
-                    roleRepository.findByName("ROLE_EMPLOYEE").ifPresent(role -> employee.getRoles().remove(role));
-                    roleRepository.findByName("ROLE_SELLER").ifPresent(role -> employee.getRoles().add(role));
-                    return employeeRepository.save(employee);
-                }).orElseThrow(() -> new NotFoundEmployeeException("Employee does not exist in database"));
+        employeeRepository.save(employee);
     }
 
-    @Transactional
     @Override
     public void grantManager(Long id) throws NotFoundEmployeeException {
-        Optional<Employee> optionalEmployee = employeeRepository.findByIdAndDeleted(id, false);
+        Employee employee = getById(id);
+        employee.getRoles().clear();
+        roleRepository.findByName("ROLE_MANAGER").ifPresent(role -> employee.getRoles().add(role));
 
-        optionalEmployee
-                .map(employee -> {
-                    roleRepository.findByName("ROLE_EMPLOYEE").ifPresent(role -> employee.getRoles().remove(role));
-                    roleRepository.findByName("ROLE_MANAGER").ifPresent(role -> employee.getRoles().add(role));
-                    return employeeRepository.save(employee);
-                }).orElseThrow(() -> new NotFoundEmployeeException("Employee does not exist in database"));
+        employeeRepository.save(employee);
     }
 
     private Cinema getCinemaForAdd(Long cinemaId) throws NotFoundCinemaException {
         Optional<Cinema> optionalCinema = cinemaRepository.findByIdAndDeleted(cinemaId, false);
 
         return optionalCinema
-                .orElseThrow(() -> new NotFoundCinemaException("Cinema does not exists in database"));
+                .orElseThrow(() -> new NotFoundCinemaException(CustomerServiceImpl.CUSTOMER_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     private Employee resolveOrGetEmployee(Employee employee) throws NotValidEmployeeException {
@@ -178,15 +152,15 @@ public class EmployeeServiceImpl implements EmployeeService {
             if (employeeToReturn.isDeleted()) {
                 employeeToReturn.setDeleted(false);
             } else {
-                throw new NotValidEmployeeException("Employee already exists in database");
+                throw new NotValidEmployeeException(EMPLOYEE_ALREADY_EXISTS_IN_DATABASE);
             }
         } else {
-            employeeToReturn = setEmployeeRole(employee);
+            employeeToReturn = grantEmployeeRole(employee);
         }
-        return activateEmployee(employeeToReturn);
+        return getActivationForEmployee(employeeToReturn);
     }
 
-    private Employee setEmployeeRole(Employee employee) {
+    private Employee grantEmployeeRole(Employee employee) {
         roleRepository
                 .findByName("ROLE_EMPLOYEE")
                 .ifPresent(role -> employee.setRoles(Collections.singleton(role)));
@@ -194,11 +168,19 @@ public class EmployeeServiceImpl implements EmployeeService {
         return employee;
     }
 
-    private Employee activateEmployee(Employee employee) {
+    private Employee getActivationForEmployee(Employee employee) {
         employee.setActivatedByManager(false);
         employee.setActivationCode(UUID.randomUUID().toString());
         employee.setPassword(passwordEncoder.encode(employee.getPassword()));
 
         return employee;
+    }
+
+    private Employee getEmployeeFromContext() throws NotFoundEmployeeException {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Optional<Employee> optionalEmployee = employeeRepository.findByEmailAndDeleted(email, false);
+
+        return optionalEmployee
+                .orElseThrow(() -> new NotFoundEmployeeException(EMPLOYEE_DOES_NOT_EXIST_IN_DATABASE));
     }
 }

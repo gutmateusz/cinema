@@ -7,8 +7,7 @@ import pl.gut.mateusz.exception.NotFoundCinemaException;
 import pl.gut.mateusz.exception.NotValidCinemaException;
 
 public interface CinemaService {
-
-    Cinema save(Cinema cinema) throws NotFoundCinemaException;
+    Cinema save(Cinema cinema) throws NotValidCinemaException;
 
     Cinema update(Cinema cinema) throws NotValidCinemaException, NotFoundCinemaException;
 
@@ -16,5 +15,5 @@ public interface CinemaService {
 
     void deleteById(Long id) throws NotFoundCinemaException;
 
-    Page<Cinema> getCinemaPage(Pageable pageable);
+    Page<Cinema> getCinemaPage(String city, Pageable pageable);
 }

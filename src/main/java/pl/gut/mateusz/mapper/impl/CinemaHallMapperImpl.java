@@ -14,31 +14,43 @@ public class CinemaHallMapperImpl implements CinemaHallMapper {
 
     @Override
     public CinemaHallDto cinemaHallToCinemaHallDto(CinemaHall cinemaHall) {
-        return cinemaHall == null ? null : CinemaHallDto.builder()
-                .id(cinemaHall.getId())
-                .name(cinemaHall.getName())
-                .width(cinemaHall.getWidth())
-                .height(cinemaHall.getHeight())
-                .cinemaId(cinemaHall.getCinema().getId())
-                .build();
+        if (cinemaHall == null) {
+            return null;
+        } else {
+            return CinemaHallDto.builder()
+                    .id(cinemaHall.getId())
+                    .name(cinemaHall.getName())
+                    .width(cinemaHall.getWidth())
+                    .height(cinemaHall.getHeight())
+                    .cinemaId(cinemaHall.getCinema().getId())
+                    .build();
+        }
     }
 
     @Override
     public CinemaHall cinemaHallDtoToCinemaHall(CinemaHallDto cinemaHallDto) {
-        return cinemaHallDto == null ? null : CinemaHall.builder()
-                .id(cinemaHallDto.getId())
-                .name(cinemaHallDto.getName())
-                .width(cinemaHallDto.getWidth())
-                .height(cinemaHallDto.getHeight())
-                .cinema(Cinema.builder().id(cinemaHallDto.getCinemaId()).build())
-                .build();
+        if (cinemaHallDto == null) {
+            return null;
+        } else {
+            return CinemaHall.builder()
+                    .id(cinemaHallDto.getId())
+                    .name(cinemaHallDto.getName())
+                    .width(cinemaHallDto.getWidth())
+                    .height(cinemaHallDto.getHeight())
+                    .cinema(Cinema.builder().id(cinemaHallDto.getCinemaId()).build())
+                    .build();
+        }
     }
 
     @Override
     public Set<CinemaHallDto> setCinemaHallToSetCinemaHallDto(Set<CinemaHall> cinemaHalls) {
-        return cinemaHalls == null ? null : cinemaHalls
-                .stream()
-                .map(this::cinemaHallToCinemaHallDto)
-                .collect(Collectors.toSet());
+        if (cinemaHalls == null) {
+            return null;
+        } else {
+            return cinemaHalls
+                    .stream()
+                    .map(this::cinemaHallToCinemaHallDto)
+                    .collect(Collectors.toSet());
+        }
     }
 }

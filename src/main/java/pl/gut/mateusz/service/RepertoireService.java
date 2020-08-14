@@ -9,9 +9,9 @@ import java.util.Set;
 
 public interface RepertoireService {
 
-    Repertoire save(Repertoire repertoire) throws NotFoundMovieException, NotFoundCinemaHallException, NotFoundRepertoireException;
+    Repertoire save(Repertoire repertoire) throws NotValidRepertoireException, NotFoundCinemaHallException, NotFoundMovieException;
 
-    Repertoire update(Repertoire repertoire) throws NotFoundRepertoireException, NotFoundCinemaHallException, NotFoundMovieException;
+    Repertoire update(Repertoire repertoire) throws NotFoundCinemaHallException, NotFoundMovieException, NotValidRepertoireException, NotFoundRepertoireException;
 
     Repertoire getById(Long id) throws NotFoundRepertoireException;
 

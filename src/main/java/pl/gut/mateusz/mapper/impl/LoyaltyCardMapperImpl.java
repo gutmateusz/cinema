@@ -14,27 +14,38 @@ public class LoyaltyCardMapperImpl implements LoyaltyCardMapper {
 
     @Override
     public LoyaltyCardDto LoyaltyCardToLoyaltyCardDto(LoyaltyCard loyaltyCard) {
-        return loyaltyCard == null ? null : LoyaltyCardDto.builder()
-                .id(loyaltyCard.getId())
-                .expirationDate(loyaltyCard.getExpirationDate().toString())
-                .discount(loyaltyCard.getDiscount())
-                .customerId(loyaltyCard.getCustomer().getId())
-                .build();
+        if (loyaltyCard == null) {
+            return null;
+        } else {
+            return LoyaltyCardDto.builder()
+                    .id(loyaltyCard.getId())
+                    .expirationDate(loyaltyCard.getExpirationDate().toString())
+                    .discount(loyaltyCard.getDiscount())
+                    .customerId(loyaltyCard.getCustomer().getId())
+                    .build();
+        }
     }
 
     @Override
     public LoyaltyCard loyaltyCardDtoToLoyaltyCard(LoyaltyCardDto loyaltyCardDto) {
-        return loyaltyCardDto == null ? null : LoyaltyCard.builder()
-                .id(loyaltyCardDto.getId())
-                .expirationDate(loyaltyCardDto.getExpirationDate() == null ? null : LocalDate.parse(loyaltyCardDto.getExpirationDate()))
-                .discount(loyaltyCardDto.getDiscount())
-                .customer(Customer.builder().id(loyaltyCardDto.getCustomerId()).build())
-                .build();
+        if (loyaltyCardDto == null) {
+            return null;
+        } else {
+            return LoyaltyCard.builder()
+                    .id(loyaltyCardDto.getId())
+                    .expirationDate(LocalDate.parse(loyaltyCardDto.getExpirationDate()))
+                    .discount(loyaltyCardDto.getDiscount())
+                    .customer(Customer.builder().id(loyaltyCardDto.getCustomerId()).build())
+                    .build();
+        }
     }
 
     @Override
     public Page<LoyaltyCardDto> pageLoyaltyCardToPageLoyaltyCardDto(Page<LoyaltyCard> page) {
-        return page == null ? null : page
-                .map(this::LoyaltyCardToLoyaltyCardDto);
+        if (page == null) {
+            return null;
+        } else {
+            return page.map(this::LoyaltyCardToLoyaltyCardDto);
+        }
     }
 }

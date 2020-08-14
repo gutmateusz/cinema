@@ -9,10 +9,9 @@ import pl.gut.mateusz.exception.PriceNotFoundException;
 import java.util.Set;
 
 public interface PriceService {
-
     Price savePrice(Price price);
 
-    Set<Price> getPrices(ForeignCurrency currency, Long repertoireId) throws PriceNotFoundException, NotFoundRepertoireException;
+    Set<Price> getPrices(ForeignCurrency currency, Long repertoireId) throws NotFoundRepertoireException, PriceNotFoundException;
 
     void deletePrice(Long id) throws NotFoundPriceException;
 }

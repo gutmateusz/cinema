@@ -9,10 +9,9 @@ import pl.gut.mateusz.exception.NotValidMovieException;
 import java.util.Set;
 
 public interface MovieService {
+    Movie save(Movie movie) throws NotValidMovieException;
 
-    Movie save(Movie movie) throws NotFoundMovieException;
-
-    Movie update(Movie movie) throws NotFoundMovieException;
+    Movie update(Movie movie) throws NotValidMovieException, NotFoundMovieException;
 
     Movie getById(Long id) throws NotFoundMovieException;
 

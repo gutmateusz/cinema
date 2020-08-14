@@ -6,36 +6,24 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.exception.NotFoundMovieException;
+import pl.gut.mateusz.exception.NotValidMovieException;
 import pl.gut.mateusz.repository.MovieRepository;
 import pl.gut.mateusz.service.MovieService;
 
 import java.util.Optional;
 import java.util.Set;
 
-
 @Service
 @RequiredArgsConstructor
 public class MovieServiceImpl implements MovieService {
 
+    public static final String MOVIE_DOES_NOT_EXIST_IN_DATABASE = "Movie does not exist in database";
+    public static final String MOVIE_ALREADY_EXISTS_IN_DATABASE = "Movie already exists in database";
     private final MovieRepository movieRepository;
 
     @Override
-    public Movie save(Movie movie) throws NotFoundMovieException {
-        Movie movieToSave;
-        Optional<Movie> optionalMovie = movieRepository.findByTitleAndDurationAndReleaseDateAndGenre(
-                movie.getTitle(), movie.getDuration(), movie.getReleaseDate(), movie.getGenre());
-
-        if (optionalMovie.isPresent()) {
-            movieToSave = optionalMovie.get();
-            if (optionalMovie.get().isDeleted()) {
-                movie.setDeleted(false);
-            } else {
-                throw new NotFoundMovieException("Movie already exists in database");
-            }
-        } else {
-            movieToSave = movie;
-        }
-        return movieRepository.save(movieToSave);
+    public Movie save(Movie movie) throws NotValidMovieException {
+        return resolveOrGetMovie(movie);
     }
 
     @Override
@@ -43,30 +31,26 @@ public class MovieServiceImpl implements MovieService {
         Optional<Movie> optionalMovie = movieRepository.findByIdAndDeleted(id, false);
 
         return optionalMovie
-                .orElseThrow(() -> new NotFoundMovieException("Movie does not exist in database"));
+                .orElseThrow(() -> new NotFoundMovieException(MOVIE_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     @Override
-    public Movie update(Movie movie) throws NotFoundMovieException {
-        Movie movieToUpdate = getById(movie.getId());
-        movieToUpdate.setTitle(movie.getTitle());
-        movieToUpdate.setDescription(movie.getDescription());
-        movieToUpdate.setDuration(movie.getDuration());
-        movieToUpdate.setReleaseDate(movie.getReleaseDate());
-        movieToUpdate.setPrice(movie.getPrice());
-        movieToUpdate.setGenre(movie.getGenre());
+    public Movie update(Movie movie) throws NotValidMovieException, NotFoundMovieException {
+        Movie movieFromDb = getById(movie.getId());
+        Movie movieToUpdate = resolveOrGetMovie(movie);
 
-        return movieRepository.save(movieToUpdate);
+        movieToUpdate.setId(movieFromDb.getId());
+        movieToUpdate.setCreatedDate(movieFromDb.getCreatedDate());
+
+        return movieRepository.save(movieFromDb);
     }
 
     @Override
     public void deleteById(Long id) throws NotFoundMovieException {
-        Optional<Movie> optionalMovie = movieRepository.findByIdAndDeleted(id, false);
+        Movie movie = getById(id);
+        movie.setDeleted(true);
 
-        optionalMovie.map(movie -> {
-            movie.setDeleted(true);
-            return movieRepository.save(movie);
-        }).orElseThrow(() -> new NotFoundMovieException("Movie does not exists in database"));
+        movieRepository.save(movie);
     }
 
     @Override
@@ -77,5 +61,25 @@ public class MovieServiceImpl implements MovieService {
     @Override
     public Set<Movie> getAllMovies() {
         return movieRepository.findByAndDeleted(false);
+    }
+
+    private Movie resolveOrGetMovie(Movie movie) throws NotValidMovieException {
+        Movie movieToReturn;
+
+        Optional<Movie> optionalMovie = movieRepository.findByTitleAndDurationAndReleaseDateAndGenre(
+                movie.getTitle(), movie.getDuration(), movie.getReleaseDate(), movie.getGenre());
+
+        if (optionalMovie.isPresent()) {
+            movieToReturn = optionalMovie.get();
+            if (movieToReturn.isDeleted()) {
+                movieToReturn.setDeleted(false);
+            } else {
+                throw new NotValidMovieException(MOVIE_ALREADY_EXISTS_IN_DATABASE);
+            }
+        } else {
+            movieToReturn = movie;
+        }
+
+        return movieToReturn;
     }
 }

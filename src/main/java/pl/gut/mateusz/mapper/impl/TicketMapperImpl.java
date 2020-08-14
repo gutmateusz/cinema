@@ -19,47 +19,104 @@ public class TicketMapperImpl implements TicketMapper {
 
     @Override
     public TicketDto ticketToTicketDto(Ticket ticket) {
-        return ticket == null ? null : TicketDto.builder()
-                .id(ticket.getId())
-                .rowNo(ticket.getRowNo())
-                .columnNo(ticket.getColumnNo())
-                .price(ticket.getPrice() == null ? null : priceMapper.priceToPriceDto(ticket.getPrice()) )
-                .customerId(ticket.getCustomer() == null ? null : ticket.getCustomer().getId())
-                .employeeId(ticket.getEmployee() == null ? null : ticket.getEmployee().getId())
-                .repertoireId(ticket.getRepertoire().getId())
-                .build();
+        if (ticket == null) {
+            return null;
+        } else {
+            return TicketDto.builder()
+                    .id(ticket.getId())
+                    .rowNo(ticket.getRowNo())
+                    .columnNo(ticket.getColumnNo())
+                    .price(priceMapper.priceToPriceDto(ticket.getPrice()))
+                    .customerId(getCustomerId(ticket.getCustomer().getId()))
+                    .employeeId(getEmployeeId(ticket.getEmployee().getId()))
+                    .repertoireId(getRepertoireId(ticket.getRepertoire().getId()))
+                    .build();
+        }
     }
 
     @Override
     public Ticket ticketDtoToTicket(TicketDto ticketDto) {
-        return ticketDto == null ? null : Ticket.builder()
-                .id(ticketDto.getId())
-                .rowNo(ticketDto.getRowNo())
-                .columnNo(ticketDto.getColumnNo())
-               .price(ticketDto.getPrice() == null ? null : priceMapper.priceDtoToPrice(ticketDto.getPrice()))
-                .customer(Customer.builder().id(ticketDto.getCustomerId()).build())
-                .employee(ticketDto.getEmployeeId() == null ? null : Employee
-                        .builder()
-                        .id(ticketDto.getEmployeeId())
-                        .build())
-                .repertoire(ticketDto.getRepertoireId() == null ? null : Repertoire
-                        .builder()
-                        .id(ticketDto.getRepertoireId())
-                        .build())
-                .build();
+        if (ticketDto == null) {
+            return null;
+        } else {
+            return Ticket.builder()
+                    .id(ticketDto.getId())
+                    .rowNo(ticketDto.getRowNo())
+                    .columnNo(ticketDto.getColumnNo())
+                    .price(priceMapper.priceDtoToPrice(ticketDto.getPrice()))
+                    .customer(getCustomer(ticketDto.getCustomerId()))
+                    .employee(getEmployee(ticketDto.getEmployeeId()))
+                    .repertoire(getRepertoire(ticketDto.getRepertoireId()))
+                    .build();
+        }
     }
 
     @Override
     public Set<TicketDto> listTicketToListTicketDto(Set<Ticket> tickets) {
-        return tickets == null ? null : tickets
-                .stream()
-                .map(this::ticketToTicketDto)
-                .collect(Collectors.toSet());
+        if (tickets == null) {
+            return null;
+        } else {
+            return tickets
+                    .stream()
+                    .map(this::ticketToTicketDto)
+                    .collect(Collectors.toSet());
+        }
     }
 
     @Override
     public Page<TicketDto> pageTicketToPageTicketDto(Page<Ticket> tickets) {
-        return tickets == null ? null : tickets
-                .map(this::ticketToTicketDto);
+        if (tickets == null) {
+            return null;
+        } else {
+            return tickets.map(this::ticketToTicketDto);
+        }
+    }
+
+    private Long getCustomerId(Long id) {
+        if (id == null) {
+            return null;
+        } else {
+            return id;
+        }
+    }
+
+    private Customer getCustomer(Long id) {
+        if (id == null) {
+            return null;
+        } else {
+            return Customer.builder().id(id).build();
+        }
+    }
+
+    private Long getEmployeeId(Long id) {
+        if (id == null) {
+            return null;
+        } else {
+            return id;
+        }
+    }
+
+    private Employee getEmployee(Long id) {
+        if (id == null) {
+            return null;
+        } else {
+            return Employee.builder().id(id).build();
+        }
+    }
+
+    private Long getRepertoireId(Long id) {
+        if (id == null) {
+            return null;
+        } else {
+            return id;
+        }
+    }
+
+    private Repertoire getRepertoire(Long id) {
+        if (id == null) {
+            return null;
+        } else {
+            return Repertoire.builder().id(id).build();
+        }
     }
 }

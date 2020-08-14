@@ -6,19 +6,22 @@ import pl.gut.mateusz.exception.NotFoundCinemaException;
 import pl.gut.mateusz.exception.NotFoundUserException;
 import pl.gut.mateusz.exception.NotValidAddressException;
 
-public interface AddressService {
+import java.util.Set;
 
+public interface AddressService {
     Address addUserAddress(Address address) throws NotFoundUserException;
 
     Address addCinemaAddress(Address address) throws NotFoundCinemaException, NotValidAddressException;
 
-    Address updateUserAddress(Address address) throws NotFoundUserException, NotValidAddressException, NotFoundAddressException;
+    Address updateUserAddress(Address address) throws NotFoundUserException, NotFoundAddressException;
 
     Address updateCinemaAddress(Address address) throws NotFoundCinemaException, NotFoundAddressException;
 
-    Address getById(Long id) throws NotFoundAddressException;
+    Address getAddressByCinemaId(Long cinemaId) throws NotFoundAddressException;
 
-    void deleteAddressFromUser(Long addressId) throws NotFoundUserException, NotFoundAddressException;
+    Set<Address> getAddressesByUserId(Long userId);
 
-    void deleteAddressFromCinema(Long addressId) throws NotValidAddressException, NotFoundAddressException, NotFoundCinemaException;
+    void deleteAddressFromUser(Long addressId) throws NotFoundAddressException, NotFoundUserException;
+
+    void deleteAddressFromCinema(Long addressId) throws NotFoundAddressException, NotFoundCinemaException, NotValidAddressException;
 }

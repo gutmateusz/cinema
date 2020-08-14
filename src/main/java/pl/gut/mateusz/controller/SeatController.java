@@ -2,13 +2,10 @@ package pl.gut.mateusz.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dto.ApiResponseDto;
-import pl.gut.mateusz.domain.dto.RepertoireDto;
 import pl.gut.mateusz.domain.dto.SeatDto;
+import pl.gut.mateusz.mapper.apiresponse.ApiResponseMapperNotificator;
 import pl.gut.mateusz.service.SeatService;
 
 import java.util.Set;
@@ -20,12 +17,10 @@ public class SeatController {
 
     private final SeatService seatService;
 
-    @GetMapping("/{repertoireId}")
-    public ResponseEntity<ApiResponseDto<Set<SeatDto>>> getTakenSeatByRepertoireId(@PathVariable Long repertoireId){
-       Set<SeatDto> seats = seatService.takenSeats(repertoireId);
+    @GetMapping("/repertories")
+    public ResponseEntity<ApiResponseDto<Set<SeatDto>>> getTakenSeatByRepertoireId(@RequestParam Long repertoireId) {
+        Set<SeatDto> seats = seatService.takenSeats(repertoireId);
 
-        ApiResponseDto<Set<SeatDto>> responseDto = new ApiResponseDto<>();
-        responseDto.setContent(seats);
-        return ResponseEntity.ok(responseDto);
+        return ApiResponseMapperNotificator.responseEntity(seats);
     }
 }

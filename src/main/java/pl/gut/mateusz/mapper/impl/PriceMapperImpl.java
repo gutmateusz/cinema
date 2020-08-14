@@ -4,7 +4,6 @@ import org.springframework.stereotype.Component;
 import pl.gut.mateusz.domain.currency.ForeignCurrency;
 import pl.gut.mateusz.domain.dao.Price;
 import pl.gut.mateusz.domain.dto.PriceDto;
-import pl.gut.mateusz.domain.enums.PriceType;
 import pl.gut.mateusz.mapper.PriceMapper;
 
 import java.math.BigDecimal;
@@ -16,37 +15,55 @@ public class PriceMapperImpl implements PriceMapper {
 
     @Override
     public PriceDto priceToPriceDto(Price price) {
-        return price ==  null ? null :PriceDto.builder()
-                .id(price.getId())
-               .type(price.getType())
-                .price(price.getPriceValue().toString())
-                .currency(price.getCurrency().toString())
-                .build();
+        if (price == null) {
+            return null;
+        } else {
+            return PriceDto.builder()
+                    .id(price.getId())
+                    .pricePln(price.getPricePln().toString())
+                    .type(price.getType())
+                    .price(price.getPriceValue().toString())
+                    .currency(price.getCurrency().toString())
+                    .build();
+        }
     }
 
     @Override
     public Price priceDtoToPrice(PriceDto priceDto) {
-        return priceDto ==  null ? null : Price.builder()
-                .id(priceDto.getId())
-               .type(priceDto.getType())
-                .priceValue(new BigDecimal(priceDto.getPrice()))
-                .currency(ForeignCurrency.valueOf(priceDto.getCurrency()))
-                .build();
+        if (priceDto == null) {
+            return null;
+        } else {
+            return Price.builder()
+                    .id(priceDto.getId())
+                    .pricePln(new BigDecimal(priceDto.getPricePln()))
+                    .type(priceDto.getType())
+                    .priceValue(new BigDecimal(priceDto.getPrice()))
+                    .currency(ForeignCurrency.valueOf(priceDto.getCurrency()))
+                    .build();
+        }
     }
 
     @Override
     public Set<PriceDto> setPriceToSetPriceDto(Set<Price> prices) {
-        return prices ==  null ? null : prices
-                .stream()
-                .map(this::priceToPriceDto)
-                .collect(Collectors.toSet());
+        if (prices == null) {
+            return null;
+        } else {
+            return prices
+                    .stream()
+                    .map(this::priceToPriceDto)
+                    .collect(Collectors.toSet());
+        }
     }
 
     @Override
     public Set<Price> setPricesDtoToSetPrice(Set<PriceDto> prices) {
-        return prices == null ? null: prices
-                .stream()
-                .map(this::priceDtoToPrice)
-                .collect(Collectors.toSet());
+        if (prices == null) {
+            return null;
+        } else {
+            return prices
+                    .stream()
+                    .map(this::priceDtoToPrice)
+                    .collect(Collectors.toSet());
+        }
     }
 }

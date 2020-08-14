@@ -1,7 +1,6 @@
 package pl.gut.mateusz.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -17,37 +16,44 @@ import pl.gut.mateusz.service.TicketService;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
-import java.util.Set;
 
-@Slf4j
+
 @Service
 @RequiredArgsConstructor
 public class TicketServiceImpl implements TicketService {
 
+    public static final String TICKET_DOES_NOT_EXIST_IN_DATABASE = "Ticket does not exist in database";
     private final TicketRepository ticketRepository;
     private final CustomerRepository customerRepository;
     private final EmployeeRepository employeeRepository;
     private final RepertoireRepository repertoireRepository;
     private final PriceRepository priceRepository;
+    private final CinemaHallRepository cinemaHallRepository;
 
 
-    @Override
     @Transactional
-    public Ticket buyByInternet(Ticket ticket) throws NotFoundTicketException, NotFoundCustomerException, NotFoundRepertoireException {
-        Customer customer = getLoggedCustomer();
-        Ticket ticketToReturn = initializeTicket(ticket);
-        ticket.setCustomer(customer);
+    @Override
+    public Ticket buyByInternet(Ticket ticket) throws NotValidTicketException, NotFoundCustomerException, NotValidCinemaHallException, NotFoundRepertoireException {
+        checkExistingTicketAndSeat(ticket);
 
-        return ticketRepository.save(ticketToReturn);
+        Customer customer = getLoggedCustomer();
+        Ticket ticketToSave = getTicketDetails(ticket);
+
+        ticketToSave.setCustomer(customer);
+
+        return ticketRepository.save(ticketToSave);
     }
 
-    @Override
     @Transactional
-    public Ticket buyOnSite(Ticket ticket) throws NotFoundTicketException, NotFoundCustomerException, NotFoundRepertoireException, NotFoundEmployeeException {
+    @Override
+    public Ticket buyOnSite(Ticket ticket) throws NotValidCinemaHallException, NotFoundRepertoireException, NotFoundEmployeeException, NotFoundCustomerException, NotValidTicketException {
+        checkExistingTicketAndSeat(ticket);
+
+        Ticket ticketToReturn;
         Customer customer = getCustomerById(ticket.getCustomer().getId());
         Employee seller = getLoggedSeller();
-        Ticket ticketToReturn = initializeTicket(ticket);
 
+        ticketToReturn = getTicketDetails(ticket);
         ticketToReturn.setCustomer(customer);
         ticketToReturn.setEmployee(seller);
 
@@ -59,73 +65,75 @@ public class TicketServiceImpl implements TicketService {
         Optional<Ticket> optionalTicket = ticketRepository.findByIdAndDeleted(id, false);
 
         return optionalTicket
-                .orElseThrow(() -> new NotFountTicketException("Ticket does not exists in database"));
+                .orElseThrow(() -> new NotFountTicketException(TICKET_DOES_NOT_EXIST_IN_DATABASE));
     }
 
-    @Override
+
     @Transactional
-    public Ticket update(Ticket ticket) throws NotFoundTicketException {
-        Optional<Ticket> optionalTicket = ticketRepository.findByIdAndDeleted(ticket.getId(), false);
+    @Override
+    public Ticket update(Ticket ticket) throws NotValidTicketException, NotValidCinemaHallException, NotFountTicketException {
+        Ticket ticketFromDb = getById(ticket.getId());
 
-        return optionalTicket
-                .map(ticketDb -> {
-                    if (!ticketDb.getRowNo().equals(ticket.getRowNo()) || !ticketDb.getColumnNo().equals(ticket.getColumnNo())) {
-                        try {
-                            checkExistingTicketAndSeat(ticket);
-                        } catch (NotFoundTicketException e) {
-                            log.error("", e);
-                        }
-                    }
-                    return ticketRepository.save(ticket);
-                })
-                .orElseThrow(() -> new NotFoundTicketException("Ticket does not exist in database"));
+        if (!ticketFromDb.getColumnNo().equals(ticket.getColumnNo()) && !ticketFromDb.getRowNo().equals(ticket.getRowNo())) {
+            checkCinemaHallSize(ticket.getRepertoire().getCinemaHall().getId(), ticket.getRowNo(), ticket.getColumnNo());
+            checkExistingTicketAndSeat(ticket);
+        }
+        ticket.setId(ticketFromDb.getId());
+        ticket.setCreatedDate(ticketFromDb.getCreatedDate());
+
+        if (ticketFromDb.getEmployee() != null) {
+            ticket.setEmployee(ticketFromDb.getEmployee());
+        }
+
+        ticket.setId(ticketFromDb.getId());
+        ticket.setCreatedDate(ticketFromDb.getCreatedDate());
+
+        return ticketRepository.save(ticket);
     }
+
 
     @Override
     public Page<Ticket> getPageByCustomerId(Long customerId, Pageable pageable) {
         return ticketRepository.findByCustomer_Id(customerId, pageable);
     }
 
-    @Override
-    public Set<Ticket> getAllByCustomerId(Long customerId) {
-        return ticketRepository.findByCustomer_Id(customerId);
-    }
 
     @Override
     public void deleteById(Long id) throws NotFountTicketException {
-        Optional<Ticket> optionalTicket = ticketRepository.findByIdAndDeleted(id, false);
+        Ticket ticket = getById(id);
+        ticket.setDeleted(true);
 
-        optionalTicket
-                .map(ticket -> {
-                    ticket.setDeleted(true);
-                    return ticketRepository.save(ticket);
-                }).orElseThrow(() -> new NotFountTicketException("Ticket does not exists in database"));
+        ticketRepository.save(ticket);
     }
 
     @Override
-    public void cancelTicket(Long id) throws NotFountTicketException {
-        Optional<Ticket> ticketOptional = ticketRepository.findByIdAndDeleted(id, false);
+    public void cancelTicket(Long id) throws NotValidTicketException, NotFountTicketException {
+        Ticket ticket = getById(id);
 
-        ticketOptional
-                .filter(ticket -> ChronoUnit.HOURS.between(LocalDateTime.now(), ticket.getRepertoire().getDataTimeStart()) >= 8
-                        && ticket.getTicketStatus().equals(TicketStatus.ORDERED))
-                .map(ticket -> {
-                    ticket.setTicketStatus(TicketStatus.CANCELED);
-                    return ticketRepository.save(ticket);
-                }).orElseThrow(() -> new NotFountTicketException("Ticket does not exists in database"));
+
+        if (ChronoUnit.HOURS.between(LocalDateTime.now(), ticket.getRepertoire().getDataTimeStart()) >= 8
+                && ticket.getTicketStatus().equals(TicketStatus.ORDERED)) {
+            ticket.setTicketStatus(TicketStatus.CANCELED);
+        } else {
+            throw new NotValidTicketException("Too late to cancel ticket");
+        }
+
+        ticketRepository.save(ticket);
     }
 
     @Override
-    public void suspendTicket(Long id) throws NotFountTicketException {
-        Optional<Ticket> ticketOptional = ticketRepository.findByIdAndDeleted(id, false);
+    public void suspendTicket(Long id) throws NotValidTicketException, NotFountTicketException {
+        Ticket ticket = getById(id);
 
-        ticketOptional
-                .filter(ticket -> ChronoUnit.HOURS.between(LocalDateTime.now(), ticket.getRepertoire().getDataTimeStart()) >= 8
-                        && ticket.getTicketStatus().equals(TicketStatus.ORDERED))
-                .map(ticket -> {
-                    ticket.setTicketStatus(TicketStatus.SUSPENDED);
-                    return ticketRepository.save(ticket);
-                }).orElseThrow(() -> new NotFountTicketException("Ticket does not exists in database"));
+
+        if (ChronoUnit.HOURS.between(LocalDateTime.now(), ticket.getRepertoire().getDataTimeStart()) >= 8
+                && ticket.getTicketStatus().equals(TicketStatus.ORDERED)) {
+            ticket.setTicketStatus(TicketStatus.SUSPENDED);
+        } else {
+            throw new NotValidTicketException("Too late to cancel ticket");
+        }
+
+        ticketRepository.save(ticket);
     }
 
     private Customer getLoggedCustomer() throws NotFoundCustomerException {
@@ -133,7 +141,7 @@ public class TicketServiceImpl implements TicketService {
         Optional<Customer> optionalCustomer = customerRepository.findByEmailAndDeleted(email, false);
 
         return optionalCustomer
-                .orElseThrow(() -> new NotFoundCustomerException("Customer does not exist"));
+                .orElseThrow(() -> new NotFoundCustomerException(TicketServiceImpl.TICKET_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     private Employee getLoggedSeller() throws NotFoundEmployeeException {
@@ -141,23 +149,22 @@ public class TicketServiceImpl implements TicketService {
         Optional<Employee> optionalEmployee = employeeRepository.findByEmailAndDeleted(email, false);
 
         return optionalEmployee
-                .orElseThrow(() -> new NotFoundEmployeeException("Employee can not order ticket"));
+                .orElseThrow(() -> new NotFoundEmployeeException(EmployeeServiceImpl.EMPLOYEE_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     private Customer getCustomerById(Long customerId) throws NotFoundCustomerException {
         Optional<Customer> optionalCustomer = customerRepository.findByIdAndDeleted(customerId, false);
 
         if (optionalCustomer.isEmpty()) {
-            throw new NotFoundCustomerException("Customer does not exist in database");
+            throw new NotFoundCustomerException(CustomerServiceImpl.CUSTOMER_DOES_NOT_EXIST_IN_DATABASE);
         }
         return optionalCustomer.get();
     }
 
-    private Ticket initializeTicket(Ticket ticket) throws NotFoundRepertoireException, NotFoundTicketException {
+    private Ticket getTicketDetails(Ticket ticket) throws NotValidCinemaHallException, NotFoundRepertoireException {
         Price price = getPrice(ticket.getPrice());
-        Repertoire repertoire = getRepertoire(ticket.getRepertoire().getId());
-
-        checkExistingTicketAndSeat(ticket);
+        Repertoire repertoire = getRepertoire(ticket.getRepertoire().getId(), ticket.getRowNo(), ticket.getColumnNo());
+        checkCinemaHallSize(repertoire.getCinemaHall().getId(), ticket.getRowNo(), ticket.getColumnNo());
 
         ticket.setPrice(price);
         ticket.setRepertoire(repertoire);
@@ -165,17 +172,13 @@ public class TicketServiceImpl implements TicketService {
         return ticket;
     }
 
-    private Ticket checkExistingTicketAndSeat(Ticket ticket) throws NotFoundTicketException {
-        Ticket ticketToReturn;
+    private void checkExistingTicketAndSeat(Ticket ticket) throws NotValidTicketException {
         Optional<Ticket> optionalTicket = ticketRepository
                 .findByRepertoire_IdAndRowNoAndColumnNo(ticket.getRepertoire().getId(), ticket.getRowNo(), ticket.getColumnNo());
 
-        if (optionalTicket.isEmpty()) {
-            ticketToReturn = ticket;
-        } else {
-            throw new NotFoundTicketException("Ticket already exists in database");
+        if (!optionalTicket.isEmpty()) {
+            throw new NotValidTicketException("Given seat is already in use");
         }
-        return ticketToReturn;
     }
 
     private Price getPrice(Price price) {
@@ -184,13 +187,32 @@ public class TicketServiceImpl implements TicketService {
                         price.getType(), price.getCurrency());
 
         return optionalPrice
-                .orElseGet(() -> priceRepository.save(price));
+                .orElseGet(() -> price);
     }
 
-    private Repertoire getRepertoire(Long repertoireId) throws NotFoundRepertoireException {
+    private Repertoire getRepertoire(Long repertoireId, Integer rowNo, Integer colNo) throws NotFoundRepertoireException, NotValidCinemaHallException {
+        Repertoire repertoireToReturn;
         Optional<Repertoire> optionalRepertoire = repertoireRepository.findByIdAndDeleted(repertoireId, false);
 
-        return optionalRepertoire
-                .orElseThrow(() -> new NotFoundRepertoireException("Repertoire does not exist in database"));
+        if (optionalRepertoire.isPresent()) {
+            repertoireToReturn = optionalRepertoire.get();
+            checkCinemaHallSize(repertoireToReturn.getCinemaHall().getId(), rowNo, colNo);
+        } else {
+            throw new NotFoundRepertoireException(RepertoireServiceImpl.REPERTOIRE_DOES_NOT_EXIST_IN_DATABASE);
+        }
+
+        return repertoireToReturn;
+    }
+
+    private void checkCinemaHallSize(Long cinemaHallId, Integer rowNO, Integer columnNo) throws NotValidCinemaHallException {
+        Optional<CinemaHall> optionalCinemaHall = cinemaHallRepository.findByIdAndDeleted(cinemaHallId, false);
+
+        if (optionalCinemaHall.isPresent()) {
+            CinemaHall cinemaHall = optionalCinemaHall.get();
+
+            if (cinemaHall.getWidth().compareTo(rowNO) < 0 || cinemaHall.getHeight().compareTo(columnNo) < 0) {
+                throw new NotValidCinemaHallException("Size of the cinema hall is lower than requested");
+            }
+        }
     }
 }

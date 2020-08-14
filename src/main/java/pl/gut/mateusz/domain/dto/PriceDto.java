@@ -16,6 +16,8 @@ public class PriceDto extends BaseEntityDto {
     @NotBlank(message = "price can not be blank")
     private String price;
 
+    @NotBlank(message = "price in PLN can not be blank")
+    private String pricePln;
 
     private PriceType type;
 

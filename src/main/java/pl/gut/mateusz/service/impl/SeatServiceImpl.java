@@ -7,7 +7,6 @@ import pl.gut.mateusz.domain.dto.SeatDto;
 import pl.gut.mateusz.repository.TicketRepository;
 import pl.gut.mateusz.service.SeatService;
 
-
 import java.util.Set;
 import java.util.stream.Collectors;
 

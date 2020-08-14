@@ -1,22 +1,23 @@
 package pl.gut.mateusz.controller;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dto.*;
-import pl.gut.mateusz.domain.enums.Errors;
+import pl.gut.mateusz.exception.NotAgreedCustomerException;
 import pl.gut.mateusz.exception.NotFoundCustomerException;
+import pl.gut.mateusz.exception.NotValidAgeUserException;
 import pl.gut.mateusz.exception.NotValidCustomerException;
 import pl.gut.mateusz.mapper.CustomerMapper;
+import pl.gut.mateusz.mapper.apiresponse.ApiResponseMapperNotificator;
 import pl.gut.mateusz.service.CustomerService;
 
 import javax.validation.Valid;
 import java.util.Set;
 
-@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/customers")
@@ -28,129 +29,105 @@ public class CustomerController {
     @PostMapping
     public ResponseEntity<ApiResponseDto<UserDto>> saveCustomer(@RequestBody @Valid UserDto userDto) {
         Customer customer = customerMapper.userDtoToCustomer(userDto);
-        Customer customerToReturn = null;
+        Customer customerToReturn;
 
         try {
             customerToReturn = customerService.save(customer);
-        } catch (NotValidCustomerException e) {
-            log.error(Errors.CUSTOMER.getDscExists(), e);
-            ApiResponseDto<UserDto> responseDto = new ApiResponseDto<>();
-
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.CUSTOMER.getDscExists()));
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
+        } catch (NotValidAgeUserException | NotValidCustomerException | NotAgreedCustomerException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
         }
 
         UserDto dto = customerMapper.customerToUserDto(customerToReturn);
-        ApiResponseDto<UserDto> responseDto = new ApiResponseDto<>();
-        responseDto.setContent(dto);
-        return ResponseEntity.ok(responseDto);
+        return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    // @PreAuthorize("@securityServiceImpl.hasAccessToUser(#userDto.id) || hasAnyRole('SELLER','ADMIN')")
+    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#userDto.id)")
     @PutMapping
     public ResponseEntity<ApiResponseDto<UserDto>> updateCustomer(@RequestBody @Valid UserDto userDto) {
         Customer customer = customerMapper.userDtoToCustomer(userDto);
-        Customer customerToReturn = null;
-
+        Customer customerToReturn;
 
         try {
             customerToReturn = customerService.update(customer);
+        } catch (NotValidCustomerException | NotValidAgeUserException | NotAgreedCustomerException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
         } catch (NotFoundCustomerException e) {
-            log.error(Errors.CUSTOMER.getDscExists(), e);
-            ApiResponseDto<UserDto> responseDto = new ApiResponseDto<>();
-
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
-        } catch (NotValidCustomerException e) {
-            log.error(Errors.CUSTOMER.getDscNotValid(), e);
-            ApiResponseDto<UserDto> responseDto = new ApiResponseDto<>();
-
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00002, Errors.CUSTOMER.getDscNotValid()));
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(responseDto);
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
         UserDto dto = customerMapper.customerToUserDto(customerToReturn);
-        ApiResponseDto<UserDto> responseDto = new ApiResponseDto<>();
-        responseDto.setContent(dto);
-        return ResponseEntity.ok(responseDto);
+        return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    // @PreAuthorize("@securityServiceImpl.hasAccessToUser(#id) || hasAnyRole('SELLER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
+    @PutMapping("/site")
+    public ResponseEntity<ApiResponseDto<UserDto>> updateCustomerOnSIte(@RequestBody @Valid UserDto userDto) {
+        Customer customer = customerMapper.userDtoToCustomer(userDto);
+        Customer customerToReturn;
+
+        try {
+            customerToReturn = customerService.updateOnSite(customer);
+        } catch (NotValidCustomerException | NotAgreedCustomerException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
+        } catch (NotFoundCustomerException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+        }
+
+        UserDto dto = customerMapper.customerToUserDto(customerToReturn);
+        return ApiResponseMapperNotificator.responseEntity(dto);
+    }
+
+    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#id) || hasAnyRole('SELLER', 'ADMIN')")
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponseDto<UserDto>> getCustomerById(@PathVariable Long id) {
-        Customer customerToReturn = null;
+        Customer customerToReturn;
 
         try {
             customerToReturn = customerService.getById(id);
         } catch (NotFoundCustomerException e) {
-            log.error(Errors.CUSTOMER.getDscExists(), e);
-            ApiResponseDto<UserDto> responseDto = new ApiResponseDto<>();
-
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
         UserDto dto = customerMapper.customerToUserDto(customerToReturn);
-        ApiResponseDto<UserDto> responseDto = new ApiResponseDto<>();
-        responseDto.setContent(dto);
-        return ResponseEntity.ok(responseDto);
+        return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    // @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/current")
-    public ResponseEntity<ApiResponseDto<UserDto>> getCurrentCustomer()  {
-        Customer customerToReturn = null;
+    public ResponseEntity<ApiResponseDto<UserDto>> getCurrentCustomer() {
+        Customer customerToReturn;
 
         try {
             customerToReturn = customerService.getCurrent();
         } catch (NotFoundCustomerException e) {
-            log.error(Errors.CUSTOMER.getDscExists(), e);
-            ApiResponseDto<UserDto> responseDto = new ApiResponseDto<>();
-
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
         UserDto dto = customerMapper.customerToUserDto(customerToReturn);
-        ApiResponseDto<UserDto> responseDto = new ApiResponseDto<>();
-        responseDto.setContent(dto);
-        return ResponseEntity.ok(responseDto);
+        return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    // @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/all")
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping
     public ResponseEntity<ApiResponseDto<Set<UserDto>>> getAllCustomers() {
-        Set<UserDto> customerToReturn = null;
         Set<Customer> customers = customerService.getAllCustomers();
+        Set<UserDto> customerToReturn;
 
-        if (customers != null) {
-            customerToReturn = customerMapper.setCustomerToSetUserDto(customers);
-        } else {
-            ApiResponseDto<Set<UserDto>> responseDto = new ApiResponseDto<>();
+        customerToReturn = customerMapper.setCustomerToSetUserDto(customers);
 
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
-        }
-
-        ApiResponseDto<Set<UserDto>> responseDto = new ApiResponseDto<>();
-        responseDto.setContent(customerToReturn);
-        return ResponseEntity.ok(responseDto);
+        return ApiResponseMapperNotificator.responseEntity(customerToReturn);
     }
 
-    //  @PreAuthorize("@securityServiceImpl.hasAccessToUser(#id) || hasAnyRole('SELLER', 'ADMIN')")
+    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#id) || hasAnyRole('SELLER', 'ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponseDto<Boolean>> deleteCustomer(@PathVariable Long id) {
         try {
             customerService.deleteById(id);
         } catch (NotFoundCustomerException e) {
-            ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
-
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
-        ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
-        responseDto.setContent(Boolean.TRUE);
-        return ResponseEntity.ok(responseDto);
+
+        return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
     @PutMapping("/activation/{code}")
@@ -158,54 +135,32 @@ public class CustomerController {
         try {
             customerService.activate(code);
         } catch (NotFoundCustomerException e) {
-            ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
-
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
-        ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
-        responseDto.setContent(Boolean.TRUE);
-        return ResponseEntity.ok(responseDto);
+        return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    // @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/blocking/{id}")
-    public ResponseEntity<ApiResponseDto<Boolean>> blockCustomer(@PathVariable Long id)  {
+    public ResponseEntity<ApiResponseDto<Boolean>> blockCustomer(@PathVariable Long id) {
         try {
             customerService.block(id);
         } catch (NotFoundCustomerException e) {
-            ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
-
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
-        ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
-        responseDto.setContent(Boolean.TRUE);
-        return ResponseEntity.ok(responseDto);
+        return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
     @PutMapping("/password")
     public ResponseEntity<ApiResponseDto<Boolean>> resetPassword(@RequestParam String password) {
         try {
-            customerService.changePassword(password);
+            customerService.changeCustomerPassword(password);
         } catch (NotFoundCustomerException e) {
-            ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
-
-            responseDto.setError(getErrorDto(ApiErrorCodeEnum.API_ERROR_CODE_00001, Errors.CUSTOMER.getDscExists()));
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(responseDto);
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
-        ApiResponseDto<Boolean> responseDto = new ApiResponseDto<>();
-        responseDto.setContent(Boolean.TRUE);
-        return ResponseEntity.ok(responseDto);
-    }
-
-    private ApiErrorDto getErrorDto(ApiErrorCodeEnum apiErrorCode, String msg) {
-        return ApiErrorDto.builder()
-                .apiErrorCode(apiErrorCode)
-                .msg(msg)
-                .build();
+        return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 }

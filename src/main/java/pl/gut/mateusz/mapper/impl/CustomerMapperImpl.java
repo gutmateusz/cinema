@@ -1,5 +1,6 @@
 package pl.gut.mateusz.mapper.impl;
 
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dto.UserDto;
@@ -14,33 +15,56 @@ public class CustomerMapperImpl implements CustomerMapper {
 
     @Override
     public UserDto customerToUserDto(Customer customer) {
-        return customer ==  null ? null :UserDto.builder()
-                .id(customer.getId())
-                .name(customer.getName())
-                .surname(customer.getSurname())
-                .password(customer.getPassword())
-                .email(customer.getEmail())
-                .birthDate(customer.getBirthDate().toString())
-                .build();
+        if (customer == null) {
+            return null;
+        } else {
+            return UserDto.builder()
+                    .id(customer.getId())
+                    .name(customer.getName())
+                    .surname(customer.getSurname())
+                    .password(customer.getPassword())
+                    .email(customer.getEmail())
+                    .birthDate(customer.getBirthDate().toString())
+                    .agreedWithPolicy(customer.isAgreedWithPolicy())
+                    .build();
+        }
     }
 
     @Override
     public Customer userDtoToCustomer(UserDto userDto) {
-        return userDto ==  null ? null : Customer.builder()
-                .id(userDto.getId())
-                .name(userDto.getName())
-                .surname(userDto.getSurname())
-                .password(userDto.getPassword())
-                .email(userDto.getEmail())
-                .birthDate(LocalDate.parse(userDto.getBirthDate()))
-                .build();
+        if (userDto == null) {
+            return null;
+        } else {
+            return Customer.builder()
+                    .id(userDto.getId())
+                    .name(userDto.getName())
+                    .surname(userDto.getSurname())
+                    .password(userDto.getPassword())
+                    .email(userDto.getEmail())
+                    .birthDate(LocalDate.parse(userDto.getBirthDate()))
+                    .agreedWithPolicy(userDto.isAgreedWithPolicy())
+                    .build();
+        }
     }
 
     @Override
     public Set<UserDto> setCustomerToSetUserDto(Set<Customer> customers) {
-        return customers ==  null ? null: customers
-                .stream()
-                .map(this::customerToUserDto)
-                .collect(Collectors.toSet());
+        if (customers == null) {
+            return null;
+        } else {
+            return customers
+                    .stream()
+                    .map(this::customerToUserDto)
+                    .collect(Collectors.toSet());
+        }
+    }
+
+    @Override
+    public Page<UserDto> pageCustomerToPageUserDto(Page<Customer> customers) {
+        if (customers == null) {
+            return null;
+        } else {
+            return customers.map(this::customerToUserDto);
+        }
     }
 }

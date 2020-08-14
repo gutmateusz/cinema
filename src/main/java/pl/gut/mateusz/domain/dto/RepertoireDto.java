@@ -17,11 +17,11 @@ public class RepertoireDto extends BaseEntityDto {
     @NotBlank(message = "price can not be blank")
     private String dateTimeStart;
 
-    private Set<PriceDto> prices;
-
     @Positive(message = "movie id must be positive")
     private Long movieId;
 
     @Positive(message = "cinema id must be positive")
     private Long cinemaHallId;
+
+    private Set<PriceDto> prices;
 }

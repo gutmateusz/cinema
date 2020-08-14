@@ -7,7 +7,6 @@ import pl.gut.mateusz.domain.dao.LoyaltyCard;
 import pl.gut.mateusz.repository.LoyaltyCardRepository;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Set;
 
 @Component

@@ -16,41 +16,73 @@ public class EmployeeMapperImpl implements EmployeeMapper {
 
     @Override
     public EmployeeDto employeeToEmployeeDto(Employee employee) {
-        return employee == null ? null : EmployeeDto.builder()
-                .id(employee.getId())
-                .name(employee.getName())
-                .surname(employee.getSurname())
-                .password(employee.getPassword())
-                .email(employee.getEmail())
-                .birthDate(employee.getBirthDate().toString())
-                .cinemaId(employee.getCinema().getId() == null ? null : employee.getCinema().getId())
-                .build();
+        if (employee == null) {
+            return null;
+        } else {
+            return EmployeeDto.builder()
+                    .id(employee.getId())
+                    .name(employee.getName())
+                    .surname(employee.getSurname())
+                    .password(employee.getPassword())
+                    .email(employee.getEmail())
+                    .birthDate(employee.getBirthDate().toString())
+                    .cinemaId(getMappedCinemaId(employee.getCinema().getId()))
+                    .build();
+        }
     }
 
     @Override
     public Employee employeeDtoToEmployee(EmployeeDto employeeDto) {
-        return employeeDto == null ? null : Employee.builder()
-                .id(employeeDto.getId())
-                .name(employeeDto.getName())
-                .surname(employeeDto.getSurname())
-                .password(employeeDto.getPassword())
-                .email(employeeDto.getEmail())
-                .birthDate(LocalDate.parse(employeeDto.getBirthDate()))
-                .cinema(employeeDto.getCinemaId() == null ? null : Cinema.builder().id(employeeDto.getCinemaId()).build())
-                .build();
+        if (employeeDto == null) {
+            return null;
+        } else {
+            return Employee.builder()
+                    .id(employeeDto.getId())
+                    .name(employeeDto.getName())
+                    .surname(employeeDto.getSurname())
+                    .password(employeeDto.getPassword())
+                    .email(employeeDto.getEmail())
+                    .birthDate(LocalDate.parse(employeeDto.getBirthDate()))
+                    .cinema(getMappedCinema(employeeDto.getCinemaId()))
+                    .build();
+        }
     }
 
     @Override
     public Set<EmployeeDto> setEmployeeToSetEmployeeDto(Set<Employee> employees) {
-        return employees == null ? null : employees
-                .stream()
-                .map(this::employeeToEmployeeDto)
-                .collect(Collectors.toSet());
+        if (employees == null) {
+            return null;
+        } else {
+            return employees
+                    .stream()
+                    .map(this::employeeToEmployeeDto)
+                    .collect(Collectors.toSet());
+        }
     }
 
     @Override
     public Page<EmployeeDto> pageEmployeeToPageEmployeeDto(Page<Employee> employees) {
-        return employees == null ? null : employees
-                .map(this::employeeToEmployeeDto);
+        if (employees == null) {
+            return null;
+        } else {
+            return employees
+                    .map(this::employeeToEmployeeDto);
+        }
+    }
+
+    private Long getMappedCinemaId(Long id) {
+        if (id == null) {
+            return null;
+        } else {
+            return id;
+        }
+    }
+
+    private Cinema getMappedCinema(Long id) {
+        if (id == null) {
+            return null;
+        } else {
+            return Cinema.builder().id(id).build();
+        }
     }
 }

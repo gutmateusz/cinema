@@ -30,5 +30,8 @@ public class MovieDto extends BaseEntityDto {
     @NotBlank(message = "release date can not be blank")
     private String releaseDate;
 
+    @NotBlank(message = "movie url can not be blank")
+    private String movieUrl;
+
     private Genre genre;
 }

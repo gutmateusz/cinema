@@ -1,5 +1,6 @@
 package pl.gut.mateusz.domain.dao;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -19,7 +20,7 @@ import java.util.Set;
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
 @EntityListeners(AuditingEntityListener.class)
-public class Movie extends BaseEntity{
+public class Movie extends BaseEntity {
     private String title;
 
     private String description;
@@ -36,5 +37,6 @@ public class Movie extends BaseEntity{
     @EqualsAndHashCode.Exclude
     @ToString.Exclude
     @OneToMany(mappedBy = "movie")
+    @JsonIgnore
     private Set<Repertoire> repertoires = new HashSet<>();
 }

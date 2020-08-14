@@ -36,7 +36,8 @@ public class JWTAuthorizationFilter extends BasicAuthenticationFilter {
             return;
         }
 
-        Claims claims = Jwts.parser().setSigningKey(secretKey).parseClaimsJws(token.replace("Bearer ", "")).getBody();
+        Claims claims = Jwts.parser().setSigningKey(secretKey).parseClaimsJws(token.replace("Bearer ",
+                "")).getBody();
         String authorities = claims.get("authorities", String.class);
         List<SimpleGrantedAuthority> authorityList = new ArrayList<>();
 
@@ -49,12 +50,14 @@ public class JWTAuthorizationFilter extends BasicAuthenticationFilter {
         String subject = claims.getSubject();
 
         if (subject != null && !subject.isEmpty()) {
-            SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(subject, null, authorityList));
+            SecurityContextHolder.getContext()
+                    .setAuthentication(new UsernamePasswordAuthenticationToken(subject, null, authorityList));
             chain.doFilter(request, response);
 
         } else {
             SecurityContextHolder.getContext().setAuthentication(null);
             response.setStatus(401);
+
         }
     }
 }

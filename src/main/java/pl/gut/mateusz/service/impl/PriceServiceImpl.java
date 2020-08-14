@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class PriceServiceImpl implements PriceService {
 
+    public static final String PRICE_DOES_NOT_EXIST_IN_DATABASE = "Price does not exist in database";
     private final PriceRepository priceRepository;
     private final CustomerRepository customerRepository;
     private final LoyaltyCardRepository loyaltyCardRepository;
@@ -37,15 +38,16 @@ public class PriceServiceImpl implements PriceService {
     }
 
     @Override
-    public Set<Price> getPrices(ForeignCurrency currency, Long repertoireId) throws PriceNotFoundException, NotFoundRepertoireException {
+    public Set<Price> getPrices(ForeignCurrency currency, Long repertoireId) throws NotFoundRepertoireException, PriceNotFoundException {
         Repertoire repertoire = getRepertoire(repertoireId);
         Optional<Movie> optionalMovie = movieRepository.findByIdAndDeleted(repertoire.getMovie().getId(), false);
         Set<Price> prices;
 
         if (optionalMovie.isPresent()) {
             prices = Arrays.stream(PriceType.values())
-                    .map(type -> new Price(countPLNPrice(optionalMovie.get().getPrice(), type.getDiscount()), countPrice(optionalMovie.get()
-                            .getPrice(), currency, type.getDiscount()), null, type, currency))
+                    .map(type -> new Price(countPLNPrice(optionalMovie.get().getPrice(), type.getDiscount()),
+                            countPrice(optionalMovie.get().getPrice(),
+                                    currency, type.getDiscount()), null, type, currency))
                     .map(this::getLoyaltyCardDiscount)
                     .filter(Objects::nonNull)
                     .collect(Collectors.toSet());
@@ -57,13 +59,10 @@ public class PriceServiceImpl implements PriceService {
 
     @Override
     public void deletePrice(Long id) throws NotFoundPriceException {
-        Optional<Price> optionalPrice = priceRepository.findByIdAndDeleted(id, false);
+        Price price = getPrice(id);
+        price.setDeleted(true);
 
-        optionalPrice
-                .map(price -> {
-                    price.setDeleted(true);
-                    return priceRepository.save(price);
-                }).orElseThrow(() -> new NotFoundPriceException("Price does not exists in database"));
+        priceRepository.save(price);
     }
 
     private Price getLoyaltyCardDiscount(Price price) {
@@ -99,6 +98,13 @@ public class PriceServiceImpl implements PriceService {
         Optional<Repertoire> optionalRepertoire = repertoireRepository.findByIdAndDeleted(repertoireId, false);
 
         return optionalRepertoire
-                .orElseThrow(() -> new NotFoundRepertoireException("Repertoire does not exist in database"));
+                .orElseThrow(() -> new NotFoundRepertoireException(PRICE_DOES_NOT_EXIST_IN_DATABASE));
+    }
+
+    private Price getPrice(Long id) throws NotFoundPriceException {
+        Optional<Price> optionalPrice = priceRepository.findByIdAndDeleted(id, false);
+
+        return optionalPrice
+                .orElseThrow(() -> new NotFoundPriceException(PRICE_DOES_NOT_EXIST_IN_DATABASE));
     }
 }

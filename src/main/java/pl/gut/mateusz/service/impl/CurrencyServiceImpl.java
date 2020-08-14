@@ -19,6 +19,21 @@ public class CurrencyServiceImpl implements CurrencyService {
 
     private final RestTemplate restTemplate;
 
+    @Override
+    public CurrencyDto getCurrency(ForeignCurrency currency) {
+        CurrencyDto currencyToReturn = new CurrencyDto();
+
+        if (currency.getShortName().equals("pl")) {
+            currencyToReturn.setName("PL");
+            currencyToReturn.setValue(BigDecimal.ONE);
+        } else {
+            String url = "http://api.nbp.pl/api/exchangerates/rates/c/" + currency + "/" + getExchangeDate() + "/?format=json";
+            ExchangeRate exchangeRate = restTemplate.getForObject(url, ExchangeRate.class);
+            currencyToReturn = new CurrencyDto(exchangeRate.getCode(), new BigDecimal(exchangeRate.getRates().get(0).getBid()));
+        }
+        return currencyToReturn;
+    }
+
     private LocalDate getExchangeDate() {
         LocalTime firstCondition = LocalTime.of(0, 0, 0);
         LocalTime secondCondition = LocalTime.of(8, 16, 0);
@@ -47,20 +62,5 @@ public class CurrencyServiceImpl implements CurrencyService {
             }
         }
         return dateNow.minusDays(daysCounter);
-    }
-
-    @Override
-    public CurrencyDto getCurrency(ForeignCurrency currency) {
-        CurrencyDto currencyToReturn = new CurrencyDto();
-
-        if (currency.getShortName().equals("pl")) {
-            currencyToReturn.setName("PL");
-            currencyToReturn.setValue(BigDecimal.ONE);
-        } else {
-            String url = "http://api.nbp.pl/api/exchangerates/rates/c/" + currency + "/" + getExchangeDate() + "/?format=json";
-            ExchangeRate exchangeRate = restTemplate.getForObject(url, ExchangeRate.class);
-            currencyToReturn = new CurrencyDto(exchangeRate.getCode(), new BigDecimal(exchangeRate.getRates().get(0).getBid()));
-        }
-        return currencyToReturn;
     }
 }

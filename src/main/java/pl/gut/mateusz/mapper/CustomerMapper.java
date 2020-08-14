@@ -1,5 +1,6 @@
 package pl.gut.mateusz.mapper;
 
+import org.springframework.data.domain.Page;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dto.UserDto;
 
@@ -12,4 +13,6 @@ public interface CustomerMapper {
     Customer userDtoToCustomer(UserDto userDto);
 
     Set<UserDto> setCustomerToSetUserDto(Set<Customer> customers);
+
+    Page<UserDto> pageCustomerToPageUserDto(Page<Customer> customers);
 }
