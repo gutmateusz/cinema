@@ -35,5 +35,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             "ORDER BY amount DESC ")
     List<MovieMonthsStatistics> getSortedTickets(LocalDateTime dateFrom, LocalDateTime dateTo);
 
+    List<Ticket> findByCustomer_IdAndDeleted(Long customerId, boolean deleted);
+
 
 }
