@@ -14,7 +14,7 @@ public class UserDto extends BaseEntityDto {
     @NotBlank(message = "name can not be blank")
     private String name;
 
-    @NotBlank(message = "surname can not be blank")
+   // @NotBlank(message = "surname can not be blank")
     private String surname;
 
     @NotBlank(message = "password can not be blank")

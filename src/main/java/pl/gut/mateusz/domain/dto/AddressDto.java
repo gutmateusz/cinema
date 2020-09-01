@@ -35,7 +35,6 @@ public class AddressDto extends BaseEntityDto {
 
     private AddressType type;
 
-    @Positive(message = "cinema id must be positive")
     private Long cinemaId;
 
 }

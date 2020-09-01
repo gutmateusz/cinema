@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
 public class LoyaltyCardDto extends BaseEntityDto {
-    @NotBlank(message = "expration date can not be blank")
+    @NotBlank(message = "expiration date can not be blank")
     private String expirationDate;
 
     private BigDecimal discount;
