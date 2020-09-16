@@ -60,7 +60,6 @@ public class CinemaServiceImpl implements CinemaService {
         return cinemaRepository.findByAddress_CityAndDeleted(city, false, pageable);
     }
 
-
     private Cinema resolveOrGetCinema(Cinema cinema) throws NotValidCinemaException {
         Cinema cinemaToReturn;
         Optional<Cinema> optionalCinema = cinemaRepository

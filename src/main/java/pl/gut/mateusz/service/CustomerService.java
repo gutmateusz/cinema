@@ -12,17 +12,20 @@ import pl.gut.mateusz.exception.NotValidCustomerException;
 import java.util.Set;
 
 public interface CustomerService {
+
     @CachePut(cacheNames = "customer", key = "#result.id")
     Customer save(Customer customer) throws NotValidAgeUserException, NotValidCustomerException, NotAgreedCustomerException;
 
     @CachePut(cacheNames = "customer", key = "#result.id")
     Customer update(Customer customer) throws NotValidCustomerException, NotFoundCustomerException, NotValidAgeUserException, NotAgreedCustomerException;
 
+    @CachePut(cacheNames = "customer", key = "#result.id")
     Customer updateOnSite(Customer customer) throws NotValidCustomerException, NotFoundCustomerException, NotAgreedCustomerException;
 
     @Cacheable(cacheNames = "customer", key = "#id")
     Customer getById(Long id) throws NotFoundCustomerException;
 
+    @Cacheable(cacheNames = "customer", key = "#id")
     Customer getCurrent() throws NotFoundCustomerException;
 
     Set<Customer> getAllCustomers();

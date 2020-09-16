@@ -18,19 +18,19 @@ import java.util.Set;
 @EqualsAndHashCode(callSuper = true)
 @EntityListeners(AuditingEntityListener.class)
 public class User extends BaseEntity {
-    private String name;
+    protected String name;
 
-    private String surname;
+    protected String surname;
 
-    private String password;
+    protected String password;
 
-    private String email;
+    protected String email;
 
-    private LocalDate birthDate;
+    protected LocalDate birthDate;
 
     private boolean blocked;
 
-    private String activationCode;
+    protected String activationCode;
 
     @ManyToMany(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.DETACH, CascadeType.MERGE, CascadeType.REFRESH})
     private Set<Role> roles = new HashSet<>();
