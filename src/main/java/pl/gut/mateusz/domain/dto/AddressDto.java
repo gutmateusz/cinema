@@ -1,7 +1,6 @@
 package pl.gut.mateusz.domain.dto;
 
 import lombok.*;
-import lombok.experimental.SuperBuilder;
 import pl.gut.mateusz.domain.enums.AddressType;
 
 import javax.validation.constraints.NotBlank;
@@ -11,10 +10,10 @@ import javax.validation.constraints.Positive;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@SuperBuilder
-@ToString(callSuper = true)
-@EqualsAndHashCode(callSuper = true)
-public class AddressDto extends BaseEntityDto {
+@Builder
+public class AddressDto  {
+    private Long id;
+
     @NotBlank(message = "street can not be blank")
     private String street;
 

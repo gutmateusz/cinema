@@ -1,7 +1,6 @@
 package pl.gut.mateusz.domain.dto;
 
 import lombok.*;
-import lombok.experimental.SuperBuilder;
 import pl.gut.mateusz.domain.enums.PriceType;
 
 import javax.validation.constraints.NotBlank;
@@ -9,10 +8,10 @@ import javax.validation.constraints.NotBlank;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@SuperBuilder
-@ToString(callSuper = true)
-@EqualsAndHashCode(callSuper = true)
-public class PriceDto extends BaseEntityDto {
+@Builder
+public class PriceDto  {
+    private Long id;
+
     @NotBlank(message = "price can not be blank")
     private String price;
 

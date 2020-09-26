@@ -1,4 +1,4 @@
-package pl.gut.mateusz.domain.moreign.api.movies;
+package pl.gut.mateusz.domain.foreign_api_movies;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;

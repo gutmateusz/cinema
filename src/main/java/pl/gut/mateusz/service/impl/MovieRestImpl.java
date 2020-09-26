@@ -3,7 +3,7 @@ package pl.gut.mateusz.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import pl.gut.mateusz.domain.moreign.api.movies.MovieApi;
+import pl.gut.mateusz.domain.foreign_api_movies.MovieApi;
 import pl.gut.mateusz.service.MovieRest;
 
 @Service

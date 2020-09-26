@@ -10,9 +10,9 @@ import javax.validation.constraints.NotBlank;
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
-@ToString(callSuper = true)
-@EqualsAndHashCode(callSuper = true)
-public class UserDto extends BaseEntityDto {
+public class UserDto  {
+    private Long id;
+
     @NotBlank(message = "name can not be blank")
     private String name;
 

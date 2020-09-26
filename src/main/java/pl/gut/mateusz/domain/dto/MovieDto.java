@@ -2,7 +2,6 @@ package pl.gut.mateusz.domain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
-import lombok.experimental.SuperBuilder;
 import pl.gut.mateusz.domain.enums.Genre;
 
 import javax.validation.constraints.NotBlank;
@@ -12,10 +11,10 @@ import javax.validation.constraints.Positive;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@SuperBuilder
-@ToString(callSuper = true)
-@EqualsAndHashCode(callSuper = true)
-public class MovieDto extends BaseEntityDto {
+@Builder
+public class MovieDto {
+    private Long id;
+
     @NotBlank(message = "title can not be blank")
     private String title;
 

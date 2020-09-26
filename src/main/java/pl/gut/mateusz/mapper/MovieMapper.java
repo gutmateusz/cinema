@@ -3,7 +3,7 @@ package pl.gut.mateusz.mapper;
 import org.springframework.data.domain.Page;
 import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.domain.dto.MovieDto;
-import pl.gut.mateusz.domain.moreign.api.movies.MovieApi;
+import pl.gut.mateusz.domain.foreign_api_movies.MovieApi;
 
 import java.util.Set;
 

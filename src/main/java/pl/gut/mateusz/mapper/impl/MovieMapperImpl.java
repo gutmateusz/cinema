@@ -4,7 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.domain.dto.MovieDto;
-import pl.gut.mateusz.domain.moreign.api.movies.MovieApi;
+import pl.gut.mateusz.domain.foreign_api_movies.MovieApi;
 import pl.gut.mateusz.mapper.MovieMapper;
 
 import java.math.BigDecimal;

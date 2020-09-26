@@ -1,7 +1,6 @@
 package pl.gut.mateusz.domain.dto;
 
 import lombok.*;
-import lombok.experimental.SuperBuilder;
 import pl.gut.mateusz.domain.enums.TicketStatus;
 
 import javax.validation.constraints.Positive;
@@ -9,10 +8,10 @@ import javax.validation.constraints.Positive;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@SuperBuilder
-@ToString(callSuper = true)
-@EqualsAndHashCode(callSuper = true)
-public class TicketDto extends BaseEntityDto {
+@Builder
+public class TicketDto  {
+    private Long id;
+
     @Positive(message = "row number must be positive")
     private Integer rowNo;
 
