@@ -6,6 +6,7 @@ import pl.gut.mateusz.domain.dao.CinemaHall;
 import pl.gut.mateusz.domain.dto.CinemaHallDto;
 import pl.gut.mateusz.mapper.CinemaHallMapper;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -45,7 +46,7 @@ public class CinemaHallMapperImpl implements CinemaHallMapper {
     @Override
     public Set<CinemaHallDto> setCinemaHallToSetCinemaHallDto(Set<CinemaHall> cinemaHalls) {
         if (cinemaHalls == null) {
-            return null;
+            return new HashSet<>();
         } else {
             return cinemaHalls
                     .stream()

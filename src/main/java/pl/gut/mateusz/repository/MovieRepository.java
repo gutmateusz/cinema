@@ -28,6 +28,9 @@ public interface MovieRepository extends JpaRepository<Movie, Long> {
     @Query("FROM Movie WHERE id = ?1 AND deleted = 0")
     Movie findByIdNotDeleted(Long id);
 
+    @Query("SELECT m FROM Movie m WHERE m.title LIKE ?1% AND m.deleted = ?2")
+    Set<Movie> getByTitleForAutoComplete(String title, boolean deleted);
+
     @Query("select m.genre as genre, sum(p.pricePln) as price " +
             "FROM Movie m " +
             "JOIN m.repertoires r " +

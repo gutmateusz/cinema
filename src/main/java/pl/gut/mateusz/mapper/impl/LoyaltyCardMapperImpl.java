@@ -13,7 +13,7 @@ import java.time.LocalDate;
 public class LoyaltyCardMapperImpl implements LoyaltyCardMapper {
 
     @Override
-    public LoyaltyCardDto LoyaltyCardToLoyaltyCardDto(LoyaltyCard loyaltyCard) {
+    public LoyaltyCardDto loyaltyCardToLoyaltyCardDto(LoyaltyCard loyaltyCard) {
         if (loyaltyCard == null) {
             return null;
         } else {
@@ -21,7 +21,7 @@ public class LoyaltyCardMapperImpl implements LoyaltyCardMapper {
                     .id(loyaltyCard.getId())
                     .expirationDate(loyaltyCard.getExpirationDate().toString())
                     .discount(loyaltyCard.getDiscount())
-                    .customerId(loyaltyCard.getCustomer().getId())
+                    .customerId(customerToCustomerId(loyaltyCard.getCustomer()))
                     .build();
         }
     }
@@ -35,7 +35,7 @@ public class LoyaltyCardMapperImpl implements LoyaltyCardMapper {
                     .id(loyaltyCardDto.getId())
                     .expirationDate(LocalDate.parse(loyaltyCardDto.getExpirationDate()))
                     .discount(loyaltyCardDto.getDiscount())
-                    .customer(Customer.builder().id(loyaltyCardDto.getCustomerId()).build())
+                    .customer(customerIdToCustomer(loyaltyCardDto.getCustomerId()))
                     .build();
         }
     }
@@ -45,7 +45,23 @@ public class LoyaltyCardMapperImpl implements LoyaltyCardMapper {
         if (page == null) {
             return null;
         } else {
-            return page.map(this::LoyaltyCardToLoyaltyCardDto);
+            return page.map(this::loyaltyCardToLoyaltyCardDto);
+        }
+    }
+
+    private Long customerToCustomerId(Customer customer) {
+        if (customer == null) {
+            return null;
+        } else {
+            return customer.getId();
+        }
+    }
+
+    private Customer customerIdToCustomer(Long customerId){
+        if (customerId == null){
+            return null;
+        }else {
+            return Customer.builder().id(customerId).build();
         }
     }
 }

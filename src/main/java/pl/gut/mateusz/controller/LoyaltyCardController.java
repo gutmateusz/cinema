@@ -40,7 +40,7 @@ public class LoyaltyCardController {
                     HttpStatus.BAD_REQUEST);
         }
 
-        LoyaltyCardDto dto = loyaltyCardMapper.LoyaltyCardToLoyaltyCardDto(loyaltyCardToReturn);
+        LoyaltyCardDto dto = loyaltyCardMapper.loyaltyCardToLoyaltyCardDto(loyaltyCardToReturn);
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
@@ -56,7 +56,7 @@ public class LoyaltyCardController {
                     HttpStatus.NOT_FOUND);
         }
 
-        LoyaltyCardDto dto = loyaltyCardMapper.LoyaltyCardToLoyaltyCardDto(loyaltyCardToReturn);
+        LoyaltyCardDto dto = loyaltyCardMapper.loyaltyCardToLoyaltyCardDto(loyaltyCardToReturn);
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 

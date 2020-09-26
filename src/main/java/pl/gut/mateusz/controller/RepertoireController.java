@@ -3,6 +3,7 @@ package pl.gut.mateusz.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,6 +16,7 @@ import pl.gut.mateusz.mapper.apiresponse.ApiResponseMapperNotificator;
 import pl.gut.mateusz.service.RepertoireService;
 
 import javax.validation.Valid;
+import java.time.LocalDate;
 import java.util.Set;
 
 @RestController
@@ -26,7 +28,7 @@ public class RepertoireController {
     private final RepertoireMapper repertoireMapper;
 
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    //  @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping
     public ResponseEntity<ApiResponseDto<RepertoireDto>> saveRepertoire(@RequestBody @Valid RepertoireDto repertoireDto) {
         Repertoire repertoire = repertoireMapper.repertoireDtoToRepertoire(repertoireDto);
@@ -46,7 +48,7 @@ public class RepertoireController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+  //  @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping
     public ResponseEntity<ApiResponseDto<RepertoireDto>> updateRepertoire(@RequestBody @Valid RepertoireDto repertoireDto) {
         Repertoire repertoire = repertoireMapper.repertoireDtoToRepertoire(repertoireDto);
@@ -108,11 +110,16 @@ public class RepertoireController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @GetMapping
-    public ResponseEntity<ApiResponseDto<Set<RepertoireDto>>> getRepertoires() {
-        Set<Repertoire> repertoireSet = repertoireService.getAll();
 
+    @GetMapping("/day")
+    public ResponseEntity<ApiResponseDto<Set<RepertoireDto>>> getRepertoiresByMovieIdAndDate(@RequestParam Long movieId,
+                                                                                             @RequestParam @DateTimeFormat(
+                                                                                                     iso = DateTimeFormat.ISO.DATE)
+                                                                                                     LocalDate dateStart) {
+        Set<Repertoire> repertoireSet = repertoireService.getByMovieIdAndDataTimeStartAndDeleted(movieId, dateStart);
+        System.out.println(repertoireSet);
         Set<RepertoireDto> dto = repertoireMapper.setRepertoireToSetRepertoireDto(repertoireSet);
         return ApiResponseMapperNotificator.responseEntity(dto);
+
     }
 }

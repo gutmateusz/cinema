@@ -9,7 +9,7 @@ import pl.gut.mateusz.mapper.MovieMapper;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -26,8 +26,10 @@ public class MovieMapperImpl implements MovieMapper {
                     .title(movie.getTitle())
                     .description(movie.getDescription())
                     .duration(movie.getDuration())
-                    .releaseDate(movie.getReleaseDate().toString())
                     .price(movie.getPrice().toString())
+                    .releaseDate(movie.getReleaseDate().toString())
+                    .movieUrl(movie.getMovieUrl())
+                    .posterUrl(movie.getPosterUrl())
                     .genre(movie.getGenre())
                     .build();
         }
@@ -43,8 +45,10 @@ public class MovieMapperImpl implements MovieMapper {
                     .title(movieDto.getTitle())
                     .description(movieDto.getDescription())
                     .duration(movieDto.getDuration())
-                    .releaseDate(LocalDate.parse(movieDto.getReleaseDate()))
                     .price(new BigDecimal(movieDto.getPrice()))
+                    .releaseDate(LocalDate.parse(movieDto.getReleaseDate()))
+                    .movieUrl(movieDto.getMovieUrl())
+                    .posterUrl(movieDto.getPosterUrl())
                     .genre(movieDto.getGenre())
                     .build();
         }
@@ -62,7 +66,7 @@ public class MovieMapperImpl implements MovieMapper {
     @Override
     public Set<MovieDto> setMovieToSetMovieDto(Set<Movie> movies) {
         if (movies == null) {
-            return null;
+            return new HashSet<>();
         } else {
             return movies
                     .stream()

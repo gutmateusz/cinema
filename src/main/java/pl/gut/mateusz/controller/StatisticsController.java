@@ -84,7 +84,12 @@ public class StatisticsController {
             @RequestParam Integer page, @RequestParam Integer size) {
         Page<Movie> movies;
 
-        movies = statisticsService.getProfitableMovies(dateFrom, dateTo, PageRequest.of(page, size));
+        try {
+            movies = statisticsService.getProfitableMovies(dateFrom, dateTo, PageRequest.of(page, size));
+        } catch (NotFoundStatisticsException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
+                    HttpStatus.NOT_FOUND);
+        }
 
         Page<MovieDto> dto = movieMapper.pageMovieToPageMovieDto(movies);
         return ApiResponseMapperNotificator.responseEntity(dto);

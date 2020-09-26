@@ -18,5 +18,9 @@ public interface RepertoireRepository extends JpaRepository<Repertoire, Long> {
 
     Page<Repertoire> findByMovie_IdAndDeleted(Long movieId, boolean deleted, Pageable pageable);
 
-    Set<Repertoire> getByAndDeleted(boolean deleted);
+    Set<Repertoire> findByMovie_IdAndDataTimeStartAfterAndDataTimeStartBeforeAndDeleted(Long movieId,
+                                                                                        LocalDateTime startDate,
+                                                                                        LocalDateTime endDate,
+                                                                                        boolean deleted
+                                                                                        );
 }

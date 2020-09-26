@@ -7,6 +7,7 @@ import pl.gut.mateusz.domain.dto.PriceDto;
 import pl.gut.mateusz.mapper.PriceMapper;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -46,7 +47,7 @@ public class PriceMapperImpl implements PriceMapper {
     @Override
     public Set<PriceDto> setPriceToSetPriceDto(Set<Price> prices) {
         if (prices == null) {
-            return null;
+            return new HashSet<>();
         } else {
             return prices
                     .stream()
@@ -58,7 +59,7 @@ public class PriceMapperImpl implements PriceMapper {
     @Override
     public Set<Price> setPricesDtoToSetPrice(Set<PriceDto> prices) {
         if (prices == null) {
-            return null;
+            return new HashSet<>();
         } else {
             return prices
                     .stream()

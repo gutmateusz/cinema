@@ -23,7 +23,10 @@ public class MovieServiceImpl implements MovieService {
 
     @Override
     public Movie save(Movie movie) throws NotValidMovieException {
-        return resolveOrGetMovie(movie);
+        Movie movieToSave = resolveOrGetMovie(movie);
+        addUrlPosterAndDescription(movie, movieToSave);
+
+        return movieRepository.save(movieToSave);
     }
 
     @Override
@@ -39,10 +42,16 @@ public class MovieServiceImpl implements MovieService {
         Movie movieFromDb = getById(movie.getId());
         Movie movieToUpdate = resolveOrGetMovie(movie);
 
+        addUrlPosterAndDescription(movie, movieToUpdate);
         movieToUpdate.setId(movieFromDb.getId());
         movieToUpdate.setCreatedDate(movieFromDb.getCreatedDate());
 
-        return movieRepository.save(movieFromDb);
+        return movieRepository.save(movieToUpdate);
+    }
+
+    @Override
+    public Page<Movie> getPage(Pageable pageable) {
+        return movieRepository.findByAndDeleted(false, pageable);
     }
 
     @Override
@@ -54,13 +63,13 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
-    public Page<Movie> getPage(Pageable pageable) {
-        return movieRepository.findByAndDeleted(false, pageable);
+    public Set<Movie> getAllMovies() {
+        return movieRepository.findByAndDeleted(false);
     }
 
     @Override
-    public Set<Movie> getAllMovies() {
-        return movieRepository.findByAndDeleted(false);
+    public Set<Movie> getMoviesByTitle(String title) {
+        return movieRepository.getByTitleForAutoComplete(title, false);
     }
 
     private Movie resolveOrGetMovie(Movie movie) throws NotValidMovieException {
@@ -71,8 +80,9 @@ public class MovieServiceImpl implements MovieService {
 
         if (optionalMovie.isPresent()) {
             movieToReturn = optionalMovie.get();
-            if (movieToReturn.isDeleted()) {
+            if (movieToReturn.isDeleted() || movieToReturn.getId().equals(movie.getId())) {
                 movieToReturn.setDeleted(false);
+
             } else {
                 throw new NotValidMovieException(MOVIE_ALREADY_EXISTS_IN_DATABASE);
             }
@@ -81,5 +91,11 @@ public class MovieServiceImpl implements MovieService {
         }
 
         return movieToReturn;
+    }
+
+    private void addUrlPosterAndDescription(Movie movie, Movie movieToSave) {
+        movieToSave.setMovieUrl(movie.getMovieUrl());
+        movieToSave.setPosterUrl(movie.getPosterUrl());
+        movieToSave.setDescription(movie.getDescription());
     }
 }

@@ -22,4 +22,6 @@ public interface AddressRepository extends JpaRepository<Address, Long> {
             "WHERE u.id = ?1 " +
             "AND u.deleted = ?2 ")
     Set<Address> findByUserId(Long userId, boolean deleted);
+
+    Optional<Address> findByIdAndDeleted(Long addressId, boolean deleted);
 }

@@ -8,6 +8,7 @@ import pl.gut.mateusz.domain.dto.EmployeeDto;
 import pl.gut.mateusz.mapper.EmployeeMapper;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -26,7 +27,7 @@ public class EmployeeMapperImpl implements EmployeeMapper {
                     .password(employee.getPassword())
                     .email(employee.getEmail())
                     .birthDate(employee.getBirthDate().toString())
-                    .cinemaId(getMappedCinemaId(employee.getCinema().getId()))
+                    .cinemaId(cinema2CinemaId(employee.getCinema()))
                     .build();
         }
     }
@@ -43,7 +44,7 @@ public class EmployeeMapperImpl implements EmployeeMapper {
                     .password(employeeDto.getPassword())
                     .email(employeeDto.getEmail())
                     .birthDate(LocalDate.parse(employeeDto.getBirthDate()))
-                    .cinema(getMappedCinema(employeeDto.getCinemaId()))
+                    .cinema(cinemaId2Cinema(employeeDto.getCinemaId()))
                     .build();
         }
     }
@@ -51,7 +52,7 @@ public class EmployeeMapperImpl implements EmployeeMapper {
     @Override
     public Set<EmployeeDto> setEmployeeToSetEmployeeDto(Set<Employee> employees) {
         if (employees == null) {
-            return null;
+            return new HashSet<>();
         } else {
             return employees
                     .stream()
@@ -70,15 +71,15 @@ public class EmployeeMapperImpl implements EmployeeMapper {
         }
     }
 
-    private Long getMappedCinemaId(Long id) {
-        if (id == null) {
+    private Long cinema2CinemaId(Cinema cinema) {
+        if (cinema == null) {
             return null;
         } else {
-            return id;
+            return cinema.getId();
         }
     }
 
-    private Cinema getMappedCinema(Long id) {
+    private Cinema cinemaId2Cinema(Long id) {
         if (id == null) {
             return null;
         } else {

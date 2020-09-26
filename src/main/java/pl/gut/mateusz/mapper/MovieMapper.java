@@ -5,7 +5,6 @@ import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.domain.dto.MovieDto;
 import pl.gut.mateusz.domain.moreign.api.movies.MovieApi;
 
-import java.util.List;
 import java.util.Set;
 
 public interface MovieMapper {

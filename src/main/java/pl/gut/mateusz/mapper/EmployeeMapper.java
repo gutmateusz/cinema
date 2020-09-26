@@ -4,7 +4,6 @@ import org.springframework.data.domain.Page;
 import pl.gut.mateusz.domain.dao.Employee;
 import pl.gut.mateusz.domain.dto.EmployeeDto;
 
-import java.util.List;
 import java.util.Set;
 
 public interface EmployeeMapper {

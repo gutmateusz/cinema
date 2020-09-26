@@ -34,7 +34,8 @@ public class CustomerController {
         try {
             customerToReturn = customerService.save(customer);
         } catch (NotValidAgeUserException | NotValidCustomerException | NotAgreedCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
         }
 
         UserDto dto = customerMapper.customerToUserDto(customerToReturn);
@@ -50,9 +51,11 @@ public class CustomerController {
         try {
             customerToReturn = customerService.update(customer);
         } catch (NotValidCustomerException | NotValidAgeUserException | NotAgreedCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
         } catch (NotFoundCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
         UserDto dto = customerMapper.customerToUserDto(customerToReturn);
@@ -68,9 +71,11 @@ public class CustomerController {
         try {
             customerToReturn = customerService.updateOnSite(customer);
         } catch (NotValidCustomerException | NotAgreedCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
         } catch (NotFoundCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
         UserDto dto = customerMapper.customerToUserDto(customerToReturn);
@@ -85,7 +90,8 @@ public class CustomerController {
         try {
             customerToReturn = customerService.getById(id);
         } catch (NotFoundCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
         UserDto dto = customerMapper.customerToUserDto(customerToReturn);
@@ -100,7 +106,8 @@ public class CustomerController {
         try {
             customerToReturn = customerService.getCurrent();
         } catch (NotFoundCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
         UserDto dto = customerMapper.customerToUserDto(customerToReturn);
@@ -124,7 +131,8 @@ public class CustomerController {
         try {
             customerService.deleteById(id);
         } catch (NotFoundCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
@@ -135,7 +143,8 @@ public class CustomerController {
         try {
             customerService.activate(code);
         } catch (NotFoundCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
@@ -147,7 +156,8 @@ public class CustomerController {
         try {
             customerService.block(id);
         } catch (NotFoundCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
@@ -158,7 +168,8 @@ public class CustomerController {
         try {
             customerService.changeCustomerPassword(password);
         } catch (NotFoundCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);

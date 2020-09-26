@@ -8,6 +8,7 @@ import pl.gut.mateusz.domain.dto.TicketDto;
 import pl.gut.mateusz.mapper.PriceMapper;
 import pl.gut.mateusz.mapper.TicketMapper;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -27,9 +28,9 @@ public class TicketMapperImpl implements TicketMapper {
                     .rowNo(ticket.getRowNo())
                     .columnNo(ticket.getColumnNo())
                     .price(priceMapper.priceToPriceDto(ticket.getPrice()))
-                    .customerId(getCustomerId(ticket.getCustomer().getId()))
-                    .employeeId(getEmployeeId(ticket.getEmployee().getId()))
-                    .repertoireId(getRepertoireId(ticket.getRepertoire().getId()))
+                    .customerId(customer2CustomerId(ticket.getCustomer()))
+                    .employeeId(employee2EmployeeId(ticket.getEmployee()))
+                    .repertoireId(repertoire2RepertoireId(ticket.getRepertoire()))
                     .build();
         }
     }
@@ -44,9 +45,9 @@ public class TicketMapperImpl implements TicketMapper {
                     .rowNo(ticketDto.getRowNo())
                     .columnNo(ticketDto.getColumnNo())
                     .price(priceMapper.priceDtoToPrice(ticketDto.getPrice()))
-                    .customer(getCustomer(ticketDto.getCustomerId()))
-                    .employee(getEmployee(ticketDto.getEmployeeId()))
-                    .repertoire(getRepertoire(ticketDto.getRepertoireId()))
+                    .customer(customerId2Customer(ticketDto.getCustomerId()))
+                    .employee(employee2EmployeeId(ticketDto.getEmployeeId()))
+                    .repertoire(repertoireId2Repertoire(ticketDto.getRepertoireId()))
                     .build();
         }
     }
@@ -54,7 +55,7 @@ public class TicketMapperImpl implements TicketMapper {
     @Override
     public Set<TicketDto> listTicketToListTicketDto(Set<Ticket> tickets) {
         if (tickets == null) {
-            return null;
+            return new HashSet<>();
         } else {
             return tickets
                     .stream()
@@ -72,15 +73,15 @@ public class TicketMapperImpl implements TicketMapper {
         }
     }
 
-    private Long getCustomerId(Long id) {
-        if (id == null) {
+    private Long customer2CustomerId(Customer customer) {
+        if (customer == null) {
             return null;
         } else {
-            return id;
+            return customer.getId();
         }
     }
 
-    private Customer getCustomer(Long id) {
+    private Customer customerId2Customer(Long id) {
         if (id == null) {
             return null;
         } else {
@@ -88,15 +89,15 @@ public class TicketMapperImpl implements TicketMapper {
         }
     }
 
-    private Long getEmployeeId(Long id) {
-        if (id == null) {
+    private Long employee2EmployeeId(Employee employee) {
+        if (employee == null) {
             return null;
         } else {
-            return id;
+            return employee.getId();
         }
     }
 
-    private Employee getEmployee(Long id) {
+    private Employee employee2EmployeeId(Long id) {
         if (id == null) {
             return null;
         } else {
@@ -104,15 +105,15 @@ public class TicketMapperImpl implements TicketMapper {
         }
     }
 
-    private Long getRepertoireId(Long id) {
-        if (id == null) {
+    private Long repertoire2RepertoireId(Repertoire repertoire) {
+        if (repertoire == null) {
             return null;
         } else {
-            return id;
+            return repertoire.getId();
         }
     }
 
-    private Repertoire getRepertoire(Long id) {
+    private Repertoire repertoireId2Repertoire(Long id) {
         if (id == null) {
             return null;
         } else {

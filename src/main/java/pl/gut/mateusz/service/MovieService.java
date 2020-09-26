@@ -27,4 +27,6 @@ public interface MovieService {
     Page<Movie> getPage(Pageable pageable);
 
     Set<Movie> getAllMovies();
+
+    Set<Movie> getMoviesByTitle(String title);
 }

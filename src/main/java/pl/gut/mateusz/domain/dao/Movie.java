@@ -30,13 +30,20 @@ import java.util.Set;
 public class Movie extends BaseEntity implements IdentifiedDataSerializable {
     private String title;
 
+    @Lob
     private String description;
 
     private Integer duration;
 
+    private BigDecimal price;
+
     private LocalDate releaseDate;
 
-    private BigDecimal price;
+    @Lob
+    private String movieUrl;
+
+    @Lob
+    private String posterUrl;
 
     @Enumerated(EnumType.STRING)
     private Genre genre;
@@ -63,8 +70,10 @@ public class Movie extends BaseEntity implements IdentifiedDataSerializable {
         out.writeUTF(title);
         out.writeUTF(description);
         out.writeInt(duration);
-        out.writeObject(releaseDate);
         out.writeObject(price);
+        out.writeObject(releaseDate);
+        out.writeUTF(movieUrl);
+        out.writeUTF(posterUrl);
         out.writeObject(genre);
     }
 
@@ -74,8 +83,10 @@ public class Movie extends BaseEntity implements IdentifiedDataSerializable {
         title = in.readUTF();
         description = in.readUTF();
         duration = in.readInt();
-        releaseDate = in.readObject();
         price = in.readObject();
+        releaseDate = in.readObject();
+        movieUrl = in.readUTF();
+        posterUrl = in.readUTF();
         genre = in.readObject();
 
     }

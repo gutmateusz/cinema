@@ -11,6 +11,7 @@ import pl.gut.mateusz.repository.CinemaRepository;
 import pl.gut.mateusz.service.CinemaService;
 
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -58,6 +59,11 @@ public class CinemaServiceImpl implements CinemaService {
     @Override
     public Page<Cinema> getCinemaPage(String city, Pageable pageable) {
         return cinemaRepository.findByAddress_CityAndDeleted(city, false, pageable);
+    }
+
+    @Override
+    public Set<Cinema> findByCity(String city) {
+        return cinemaRepository.findByAddress_CityAndDeleted(city, false);
     }
 
     private Cinema resolveOrGetCinema(Cinema cinema) throws NotValidCinemaException {

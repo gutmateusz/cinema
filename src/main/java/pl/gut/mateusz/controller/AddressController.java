@@ -35,6 +35,8 @@ public class AddressController {
         try {
             addressToReturn = addressService.addUserAddress(address);
         } catch (NotFoundUserException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003, HttpStatus.BAD_REQUEST);
+        } catch (NotValidAddressException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
 
         }
@@ -69,7 +71,7 @@ public class AddressController {
 
         try {
             addressToReturn = addressService.updateUserAddress(address);
-        } catch (NotFoundUserException e) {
+        } catch (NotFoundUserException | NotValidAddressException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
         } catch (NotFoundAddressException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
@@ -87,7 +89,7 @@ public class AddressController {
 
         try {
             addressToReturn = addressService.updateCinemaAddress(address);
-        } catch (NotFoundCinemaException e) {
+        } catch (NotFoundCinemaException | NotValidAddressException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
         } catch (NotFoundAddressException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);

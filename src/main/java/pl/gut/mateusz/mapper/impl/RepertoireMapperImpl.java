@@ -10,6 +10,7 @@ import pl.gut.mateusz.mapper.RepertoireMapper;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -19,31 +20,29 @@ public class RepertoireMapperImpl implements RepertoireMapper {
 
     @Override
     public RepertoireDto repertoireToRepertoireDto(Repertoire repertoire) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         if (repertoire == null) {
             return null;
         } else {
             return RepertoireDto.builder()
                     .id(repertoire.getId())
-                    .dateTimeStart(repertoire.getDataTimeStart().toString())
-                    .cinemaHallId(getCinemaHallId(repertoire.getCinemaHall().getId()))
-                    .movieId(getMovieId(repertoire.getMovie().getId()))
+                    .dateTimeStart(repertoire.getDataTimeStart().format(formatter))
+                    .cinemaHallId(cinemaHall2CinemaHallId(repertoire.getCinemaHall()))
+                    .movieId(movie2MovieId(repertoire.getMovie()))
                     .build();
         }
-
     }
 
     @Override
     public Repertoire repertoireDtoToRepertoire(RepertoireDto repertoireDto) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
         if (repertoireDto == null) {
             return null;
         } else {
             return Repertoire.builder()
                     .id(repertoireDto.getId())
-                    .dataTimeStart(LocalDateTime.parse(repertoireDto.getDateTimeStart(), formatter))
-                    .cinemaHall(getCinemaHall(repertoireDto.getCinemaHallId()))
-                    .movie(getMovie(repertoireDto.getCinemaHallId()))
+                    .dataTimeStart(LocalDateTime.parse(repertoireDto.getDateTimeStart()))
+                    .cinemaHall(cinemaHallId2CinemaHall(repertoireDto.getCinemaHallId()))
+                    .movie(movieIdToMovie(repertoireDto.getCinemaHallId()))
                     .build();
         }
     }
@@ -60,25 +59,24 @@ public class RepertoireMapperImpl implements RepertoireMapper {
     @Override
     public Set<RepertoireDto> setRepertoireToSetRepertoireDto(Set<Repertoire> repertoires) {
         if (repertoires == null) {
-            return null;
+            return new HashSet<>();
         } else {
             return repertoires
                     .stream()
                     .map(this::repertoireToRepertoireDto)
                     .collect(Collectors.toSet());
-
         }
     }
 
-    private Long getCinemaHallId(Long id) {
-        if (id == null) {
+    private Long cinemaHall2CinemaHallId(CinemaHall cinemaHall) {
+        if (cinemaHall == null) {
             return null;
         } else {
-            return id;
+            return cinemaHall.getId();
         }
     }
 
-    private CinemaHall getCinemaHall(Long id) {
+    private CinemaHall cinemaHallId2CinemaHall(Long id) {
         if (id == null) {
             return null;
         } else {
@@ -86,15 +84,15 @@ public class RepertoireMapperImpl implements RepertoireMapper {
         }
     }
 
-    private Long getMovieId(Long id) {
-        if (id == null) {
+    private Long movie2MovieId(Movie movie) {
+        if (movie == null) {
             return null;
         } else {
-            return id;
+            return movie.getId();
         }
     }
 
-    private Movie getMovie(Long id) {
+    private Movie movieIdToMovie(Long id) {
         if (id == null) {
             return null;
         } else {

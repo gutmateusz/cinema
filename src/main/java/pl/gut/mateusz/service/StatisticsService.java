@@ -19,7 +19,7 @@ public interface StatisticsService {
 
     List<MovieMonthsStatistics> getTicketAccordingMonthsDesc(LocalDate dateFrom, LocalDate dateTo);
 
-    Page<Movie> getProfitableMovies(LocalDate dateFrom, LocalDate dateTo, Pageable pageable);
+    Page<Movie> getProfitableMovies(LocalDate dateFrom, LocalDate dateTo, Pageable pageable) throws NotFoundStatisticsException;
 
     List<Movie> getSortedPremiersDate(LocalDate dateFrom, LocalDate dateTo);
 }

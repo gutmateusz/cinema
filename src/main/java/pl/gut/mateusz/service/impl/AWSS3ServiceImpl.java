@@ -31,7 +31,7 @@ public class AWSS3ServiceImpl implements AWSS3Service {
             final File file = convertMultiPartFileToFile(multipartFile);
             uploadFileToS3Bucket(bucketName, file);
 
-            file.delete();  // To remove the file locally created in the project folder.
+            file.delete();
         } catch (final AmazonServiceException ex) {
 
         }

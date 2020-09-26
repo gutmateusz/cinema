@@ -2,6 +2,7 @@ package pl.gut.mateusz.domain.dto;
 
 import lombok.*;
 import lombok.experimental.SuperBuilder;
+import pl.gut.mateusz.domain.enums.TicketStatus;
 
 import javax.validation.constraints.Positive;
 
@@ -27,4 +28,6 @@ public class TicketDto extends BaseEntityDto {
 
     @Positive(message = "repertoire id must be positive")
     private Long repertoireId;
+
+    private TicketStatus ticketStatus;
 }

@@ -6,6 +6,8 @@ import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.exception.NotFoundCinemaException;
 import pl.gut.mateusz.exception.NotValidCinemaException;
 
+import java.util.Set;
+
 public interface CinemaService {
     Cinema save(Cinema cinema) throws NotValidCinemaException;
 
@@ -16,4 +18,6 @@ public interface CinemaService {
     void deleteById(Long id) throws NotFoundCinemaException;
 
     Page<Cinema> getCinemaPage(String city, Pageable pageable);
+
+    Set<Cinema>findByCity(String city);
 }

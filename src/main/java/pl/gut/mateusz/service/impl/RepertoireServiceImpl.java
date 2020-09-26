@@ -14,6 +14,8 @@ import pl.gut.mateusz.repository.MovieRepository;
 import pl.gut.mateusz.repository.RepertoireRepository;
 import pl.gut.mateusz.service.RepertoireService;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.Optional;
 import java.util.Set;
 
@@ -78,8 +80,9 @@ public class RepertoireServiceImpl implements RepertoireService {
     }
 
     @Override
-    public Set<Repertoire> getAll() {
-        return repertoireRepository.getByAndDeleted(false);
+    public Set<Repertoire> getByMovieIdAndDataTimeStartAndDeleted(Long movieId, LocalDate startDate) {
+        return repertoireRepository.findByMovie_IdAndDataTimeStartAfterAndDataTimeStartBeforeAndDeleted(movieId,
+                startDate.atStartOfDay(), startDate.atTime(LocalTime.MAX), false);
     }
 
     private Movie getMovie(Long movieId) throws NotFoundMovieException {

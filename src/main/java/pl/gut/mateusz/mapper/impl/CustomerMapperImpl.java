@@ -7,6 +7,7 @@ import pl.gut.mateusz.domain.dto.UserDto;
 import pl.gut.mateusz.mapper.CustomerMapper;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -50,7 +51,7 @@ public class CustomerMapperImpl implements CustomerMapper {
     @Override
     public Set<UserDto> setCustomerToSetUserDto(Set<Customer> customers) {
         if (customers == null) {
-            return null;
+            return new HashSet<>();
         } else {
             return customers
                     .stream()

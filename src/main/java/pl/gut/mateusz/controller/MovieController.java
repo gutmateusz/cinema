@@ -74,7 +74,7 @@ public class MovieController {
                     HttpStatus.BAD_REQUEST);
         } catch (NotFoundMovieException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+                    HttpStatus.BAD_REQUEST);
         }
 
         MovieDto dto = movieMapper.movieToMovieDto(movieToReturn);
@@ -120,5 +120,13 @@ public class MovieController {
         movieResponse = movieMapper.movieApiToMovieDto(movieApi);
 
         return ApiResponseMapperNotificator.responseEntity(movieResponse);
+    }
+
+    @GetMapping("/autocomplete")
+    public ResponseEntity<ApiResponseDto<Set<MovieDto>>> getMoviesForAutocomplete(@RequestParam String title) {
+       Set<Movie> movies = movieService.getMoviesByTitle(title);
+
+        Set<MovieDto> dto = movieMapper.setMovieToSetMovieDto(movies);
+        return ApiResponseMapperNotificator.responseEntity(dto);
     }
 }

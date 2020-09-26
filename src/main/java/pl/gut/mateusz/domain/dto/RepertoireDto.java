@@ -1,5 +1,6 @@
 package pl.gut.mateusz.domain.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -14,6 +15,7 @@ import java.util.Set;
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
 public class RepertoireDto extends BaseEntityDto {
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @NotBlank(message = "price can not be blank")
     private String dateTimeStart;
 

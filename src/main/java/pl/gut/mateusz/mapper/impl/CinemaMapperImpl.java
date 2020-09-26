@@ -8,6 +8,10 @@ import pl.gut.mateusz.domain.dto.CinemaDto;
 import pl.gut.mateusz.mapper.AddressMapper;
 import pl.gut.mateusz.mapper.CinemaMapper;
 
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 @Component
 @RequiredArgsConstructor
 public class CinemaMapperImpl implements CinemaMapper {
@@ -46,6 +50,17 @@ public class CinemaMapperImpl implements CinemaMapper {
             return null;
         } else {
             return page.map(this::cinemaToCinemaDto);
+        }
+    }
+
+    @Override
+    public Set<CinemaDto> setCinemaToSetCinemaDto(Set<Cinema> cinemas) {
+        if (cinemas == null) {
+            return new HashSet<>();
+        } else {
+            return cinemas.stream()
+                    .map(this::cinemaToCinemaDto)
+                    .collect(Collectors.toSet());
         }
     }
 }

@@ -16,6 +16,7 @@ import pl.gut.mateusz.mapper.apiresponse.ApiResponseMapperNotificator;
 import pl.gut.mateusz.service.CinemaService;
 
 import javax.validation.Valid;
+import java.util.Set;
 
 
 @RequiredArgsConstructor
@@ -100,6 +101,14 @@ public class CinemaController {
         Page<Cinema> cinemaPage = cinemaService.getCinemaPage(city, PageRequest.of(page, size));
 
         Page<CinemaDto> dto = cinemaMapper.pageCinemaToPageCinemaDto(cinemaPage);
+        return ApiResponseMapperNotificator.responseEntity(dto);
+    }
+
+    @GetMapping("/city")
+    public ResponseEntity<ApiResponseDto<Set<CinemaDto>>> getByCity(@RequestParam String city) {
+        Set<Cinema> cinemas = cinemaService.findByCity(city);
+
+        Set<CinemaDto> dto = cinemaMapper.setCinemaToSetCinemaDto(cinemas);
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 }

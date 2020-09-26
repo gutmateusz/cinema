@@ -7,6 +7,7 @@ import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dto.AddressDto;
 import pl.gut.mateusz.mapper.AddressMapper;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -30,7 +31,7 @@ public class AddressMapperImpl implements AddressMapper {
                     .city(address.getCity())
                     .country(address.getCountry())
                     .type(address.getType())
-                    .cinemaId(resolveCinemaId(address.getCinema()))
+                    .cinemaId(cinema2CinemaId(address.getCinema()))
                     .build();
         }
     }
@@ -50,7 +51,7 @@ public class AddressMapperImpl implements AddressMapper {
                     .city(addressDto.getCity())
                     .country(addressDto.getCountry())
                     .type(addressDto.getType())
-                    .cinema(resolveCinema(addressDto.getCinemaId()))
+                    .cinema(cinemaId2Cinema(addressDto.getCinemaId()))
                     .build();
         }
     }
@@ -58,7 +59,7 @@ public class AddressMapperImpl implements AddressMapper {
     @Override
     public Set<AddressDto> setAddressToSetAddressDto(Set<Address> addresses) {
         if (addresses == null) {
-            return null;
+            return new HashSet<>();
         } else {
             return addresses
                     .stream()
@@ -67,7 +68,7 @@ public class AddressMapperImpl implements AddressMapper {
         }
     }
 
-    private Cinema resolveCinema(Long id) {
+    private Cinema cinemaId2Cinema(Long id) {
         if (id == null) {
             return null;
         } else {
@@ -75,7 +76,7 @@ public class AddressMapperImpl implements AddressMapper {
         }
     }
 
-    private Long resolveCinemaId(Cinema cinema) {
+    private Long cinema2CinemaId(Cinema cinema) {
         if (cinema == null || cinema.getId() == null) {
             return null;
         } else {
