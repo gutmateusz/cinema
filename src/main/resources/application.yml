@@ -10,8 +10,11 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+  batch:
+    initialize-schema: always
 
-aws.access_key_id:
-aws.secret_access_key:
-aws.s3.bucket:
+aws:
+  access_key_id:
+  secret_access_key:
+  s3.bucket:
 

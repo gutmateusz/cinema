@@ -24,7 +24,7 @@ public class AWSS3Config {
         final BasicAWSCredentials basicAWSCredentials = new BasicAWSCredentials(accessKeyId, secretAccessKey);
         return AmazonS3ClientBuilder
                 .standard()
-                .withRegion(Regions.AP_NORTHEAST_1)
+                .withRegion(Regions.EU_WEST_3)
                 .withCredentials(new AWSStaticCredentialsProvider(basicAWSCredentials))
                 .build();
     }

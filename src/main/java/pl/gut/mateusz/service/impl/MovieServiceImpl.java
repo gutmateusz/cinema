@@ -1,15 +1,24 @@
 package pl.gut.mateusz.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.batch.core.JobParameters;
+import org.springframework.batch.core.JobParametersBuilder;
+import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import pl.gut.mateusz.config.MovieCsvBatchConfig;
 import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.exception.NotFoundMovieException;
 import pl.gut.mateusz.exception.NotValidMovieException;
 import pl.gut.mateusz.repository.MovieRepository;
 import pl.gut.mateusz.service.MovieService;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 import java.util.Set;
 
@@ -20,6 +29,9 @@ public class MovieServiceImpl implements MovieService {
     public static final String MOVIE_DOES_NOT_EXIST_IN_DATABASE = "Movie does not exist in database";
     public static final String MOVIE_ALREADY_EXISTS_IN_DATABASE = "Movie already exists in database";
     private final MovieRepository movieRepository;
+    private final MovieCsvBatchConfig movieCsvBatchConfig;
+    private final JobLauncher jobLauncher;
+
 
     @Override
     public Movie save(Movie movie) throws NotValidMovieException {
@@ -70,6 +82,19 @@ public class MovieServiceImpl implements MovieService {
     @Override
     public Set<Movie> getMoviesByTitle(String title) {
         return movieRepository.getByTitleForAutoComplete(title, false);
+    }
+
+    @Override
+    public void addMovieBatchProcessor(MultipartFile file) {
+        Path path = Paths.get("C:\\firstFileName\\secondFileName\\thirdFileName\\", file.getOriginalFilename());
+        try {
+            Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
+            JobParameters jobID = new JobParametersBuilder().addString("JobID", String.valueOf(System.currentTimeMillis())).toJobParameters();
+
+            jobLauncher.run(movieCsvBatchConfig.csvMovieJob(path.toString()), jobID);
+
+        } catch (Exception e) {
+        }
     }
 
     private Movie resolveOrGetMovie(Movie movie) throws NotValidMovieException {

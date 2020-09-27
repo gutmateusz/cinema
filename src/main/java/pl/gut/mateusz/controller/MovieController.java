@@ -6,6 +6,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.domain.dto.*;
 import pl.gut.mateusz.domain.foreign_api_movies.MovieApi;
@@ -60,7 +61,7 @@ public class MovieController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-   // @PreAuthorize("hasRole('ROLE_ADMIN')")
+    // @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping
     public ResponseEntity<ApiResponseDto<MovieDto>> updateMovie(@RequestBody @Valid MovieDto movieDto) {
         Movie movie = movieMapper.movieDtoToMovie(movieDto);
@@ -80,7 +81,7 @@ public class MovieController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-   // @PreAuthorize("hasRole('ROLE_ADMIN')")
+    // @PreAuthorize("hasRole('ROLE_ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponseDto<Boolean>> deleteMovieById(@PathVariable Long id) {
         try {
@@ -102,7 +103,7 @@ public class MovieController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-   @GetMapping("/all")
+    @GetMapping("/all")
     public ResponseEntity<ApiResponseDto<Set<MovieDto>>> getAllMovies() {
         Set<Movie> movieDtos = movieService.getAllMovies();
 
@@ -110,7 +111,7 @@ public class MovieController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-  //  @PreAuthorize("hasRole('ROLE_ADMIN')")
+    //  @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/foreign")
     public ResponseEntity<ApiResponseDto<MovieDto>> loadMovieFromForeignApi(@RequestParam String title) {
         MovieDto movieResponse;
@@ -123,9 +124,14 @@ public class MovieController {
 
     @GetMapping("/autocomplete")
     public ResponseEntity<ApiResponseDto<Set<MovieDto>>> getMoviesForAutocomplete(@RequestParam String title) {
-       Set<Movie> movies = movieService.getMoviesByTitle(title);
+        Set<Movie> movies = movieService.getMoviesByTitle(title);
 
         Set<MovieDto> dto = movieMapper.setMovieToSetMovieDto(movies);
         return ApiResponseMapperNotificator.responseEntity(dto);
+    }
+
+    @PostMapping("/batch")
+    public void batchUserCsvProcessor(@RequestParam MultipartFile file) {
+        movieService.addMovieBatchProcessor(file);
     }
 }

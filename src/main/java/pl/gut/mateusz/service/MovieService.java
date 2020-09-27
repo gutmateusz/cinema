@@ -5,6 +5,7 @@ import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
 import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.exception.NotFoundMovieException;
 import pl.gut.mateusz.exception.NotValidMovieException;
@@ -29,4 +30,6 @@ public interface MovieService {
     Set<Movie> getAllMovies();
 
     Set<Movie> getMoviesByTitle(String title);
+
+    void addMovieBatchProcessor(MultipartFile file);
 }
