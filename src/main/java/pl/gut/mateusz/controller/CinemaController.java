@@ -104,7 +104,7 @@ public class CinemaController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @GetMapping("/city")
+    @GetMapping("/cities")
     public ResponseEntity<ApiResponseDto<Set<CinemaDto>>> getByCity(@RequestParam String city) {
         Set<Cinema> cinemas = cinemaService.findByCity(city);
 

@@ -1,9 +1,8 @@
 package pl.gut.mateusz.service;
 
-import pl.gut.mateusz.domain.dto.SeatDto;
-
-import java.util.Set;
+import pl.gut.mateusz.domain.dto.SeatResponseDto;
+import pl.gut.mateusz.exception.NotFoundRepertoireException;
 
 public interface SeatService {
-    Set<SeatDto> takenSeats(Long repertoireId);
+    SeatResponseDto takenSeats(Long repertoireId) throws NotFoundRepertoireException;
 }

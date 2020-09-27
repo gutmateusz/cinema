@@ -19,6 +19,8 @@ import pl.gut.mateusz.service.EmployeeService;
 
 import java.util.*;
 
+import static pl.gut.mateusz.service.impl.CustomerServiceImpl.CUSTOMER_DOES_NOT_EXIST_IN_DATABASE;
+
 @Service
 @RequiredArgsConstructor
 public class EmployeeServiceImpl implements EmployeeService {
@@ -138,7 +140,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         Optional<Cinema> optionalCinema = cinemaRepository.findByIdAndDeleted(cinemaId, false);
 
         return optionalCinema
-                .orElseThrow(() -> new NotFoundCinemaException(CustomerServiceImpl.CUSTOMER_DOES_NOT_EXIST_IN_DATABASE));
+                .orElseThrow(() -> new NotFoundCinemaException(CUSTOMER_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     private Employee resolveOrGetEmployee(Employee employee) throws NotValidEmployeeException {

@@ -17,6 +17,9 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
+import static pl.gut.mateusz.service.impl.EmployeeServiceImpl.EMPLOYEE_DOES_NOT_EXIST_IN_DATABASE;
+import static pl.gut.mateusz.service.impl.RepertoireServiceImpl.REPERTOIRE_DOES_NOT_EXIST_IN_DATABASE;
+
 
 @Service
 @RequiredArgsConstructor
@@ -141,7 +144,7 @@ public class TicketServiceImpl implements TicketService {
         Optional<Customer> optionalCustomer = customerRepository.findByEmailAndDeleted(email, false);
 
         return optionalCustomer
-                .orElseThrow(() -> new NotFoundCustomerException(TicketServiceImpl.TICKET_DOES_NOT_EXIST_IN_DATABASE));
+                .orElseThrow(() -> new NotFoundCustomerException(TICKET_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     private Employee getLoggedSeller() throws NotFoundEmployeeException {
@@ -149,7 +152,7 @@ public class TicketServiceImpl implements TicketService {
         Optional<Employee> optionalEmployee = employeeRepository.findByEmailAndDeleted(email, false);
 
         return optionalEmployee
-                .orElseThrow(() -> new NotFoundEmployeeException(EmployeeServiceImpl.EMPLOYEE_DOES_NOT_EXIST_IN_DATABASE));
+                .orElseThrow(() -> new NotFoundEmployeeException(EMPLOYEE_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     private Customer getCustomerById(Long customerId) throws NotFoundCustomerException {
@@ -198,7 +201,7 @@ public class TicketServiceImpl implements TicketService {
             repertoireToReturn = optionalRepertoire.get();
             checkCinemaHallSize(repertoireToReturn.getCinemaHall().getId(), rowNo, colNo);
         } else {
-            throw new NotFoundRepertoireException(RepertoireServiceImpl.REPERTOIRE_DOES_NOT_EXIST_IN_DATABASE);
+            throw new NotFoundRepertoireException(REPERTOIRE_DOES_NOT_EXIST_IN_DATABASE);
         }
 
         return repertoireToReturn;

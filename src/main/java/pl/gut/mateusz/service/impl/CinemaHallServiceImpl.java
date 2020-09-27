@@ -72,7 +72,7 @@ public class CinemaHallServiceImpl implements CinemaHallService {
         Optional<Cinema> optionalCinema = cinemaRepository.findByIdAndDeleted(cinemaId, false);
 
         return optionalCinema
-                .orElseThrow(() -> new NotFoundCinemaException(CinemaHallServiceImpl.CINEMA_HALL_DOES_NOT_EXIST_IN_DATABASE));
+                .orElseThrow(() -> new NotFoundCinemaException(CINEMA_HALL_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     private CinemaHall resolveOrdGetCinemaHall(CinemaHall cinemaHall) throws NotValidCinemaHallException {

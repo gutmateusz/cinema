@@ -1,7 +1,6 @@
 package pl.gut.mateusz.file.strategy;
 
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import pl.gut.mateusz.file.model.FileType;
 import pl.gut.mateusz.repository.TicketRepository;

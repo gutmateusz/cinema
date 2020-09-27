@@ -37,7 +37,7 @@ public class StatisticsController {
     private final MovieMapper movieMapper;
 
 
-    @PreAuthorize("@securityServiceImpl.hasOwnAccessOrContains('ROLE_ADMIN','ROLE_MANAGER')")
+ //   @PreAuthorize("@securityServiceImpl.hasOwnAccessOrContains('ROLE_ADMIN','ROLE_MANAGER')")
     @GetMapping("/customers")
     public ResponseEntity<ApiResponseDto<Page<UserDto>>> getProfitableCustomers(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
@@ -58,7 +58,7 @@ public class StatisticsController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasOwnAccessOrContains('ROLE_ADMIN','ROLE_MANAGER')")
+  //  @PreAuthorize("@securityServiceImpl.hasOwnAccessOrContains('ROLE_ADMIN','ROLE_MANAGER')")
     @GetMapping("/genres")
     public ResponseEntity<ApiResponseDto<List<MovieGenreStatistics>>> getProfitableGenres(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
@@ -76,7 +76,7 @@ public class StatisticsController {
         return ApiResponseMapperNotificator.responseEntity(genres);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasOwnAccessOrContains('ROLE_ADMIN','ROLE_MANAGER')")
+   // @PreAuthorize("@securityServiceImpl.hasOwnAccessOrContains('ROLE_ADMIN','ROLE_MANAGER')")
     @GetMapping("/movies")
     public ResponseEntity<ApiResponseDto<Page<MovieDto>>> getMostProfitableMovies(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
@@ -95,7 +95,7 @@ public class StatisticsController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasOwnAccessOrContains('ROLE_ADMIN','ROLE_MANAGER')")
+   // @PreAuthorize("@securityServiceImpl.hasOwnAccessOrContains('ROLE_ADMIN','ROLE_MANAGER')")
     @GetMapping("/months")
     public ResponseEntity<ApiResponseDto<List<MovieMonthsStatistics>>> getTicketAccordingMonthsDesc(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
@@ -105,7 +105,7 @@ public class StatisticsController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasOwnAccessOrContains('ROLE_ADMIN','ROLE_MANAGER')")
+  //  @PreAuthorize("@securityServiceImpl.hasOwnAccessOrContains('ROLE_ADMIN','ROLE_MANAGER')")
     @GetMapping("/premiers")
     public ResponseEntity<ApiResponseDto<List<Movie>>> getSortedPremiersDate(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,

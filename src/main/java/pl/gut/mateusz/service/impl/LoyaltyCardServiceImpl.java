@@ -19,6 +19,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 
+import static pl.gut.mateusz.service.impl.CustomerServiceImpl.CUSTOMER_DOES_NOT_EXIST_IN_DATABASE;
+
 @Service
 @RequiredArgsConstructor
 public class LoyaltyCardServiceImpl implements LoyaltyCardService {
@@ -70,7 +72,7 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
         Optional<Customer> optionalCustomer = customerRepository.findByIdAndDeleted(customerId, false);
 
         return optionalCustomer
-                .orElseThrow(() -> new NotFoundCustomerException(CustomerServiceImpl.CUSTOMER_DOES_NOT_EXIST_IN_DATABASE));
+                .orElseThrow(() -> new NotFoundCustomerException(CUSTOMER_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     private LoyaltyCard getLoyaltyCardToReturn(LoyaltyCard loyaltyCard) throws NotValidLoyaltyCardException {

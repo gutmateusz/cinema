@@ -10,6 +10,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import pl.gut.mateusz.domain.enums.Genre;
+import javax.persistence.Lob;
 
 import javax.persistence.*;
 import java.io.IOException;

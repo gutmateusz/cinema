@@ -19,6 +19,9 @@ import java.time.LocalTime;
 import java.util.Optional;
 import java.util.Set;
 
+import static pl.gut.mateusz.service.impl.CinemaHallServiceImpl.CINEMA_HALL_DOES_NOT_EXIST_IN_DATABASE;
+import static pl.gut.mateusz.service.impl.MovieServiceImpl.MOVIE_DOES_NOT_EXIST_IN_DATABASE;
+
 @Service
 @RequiredArgsConstructor
 public class RepertoireServiceImpl implements RepertoireService {
@@ -89,7 +92,7 @@ public class RepertoireServiceImpl implements RepertoireService {
         Optional<Movie> optionalMovie = movieRepository.findByIdAndDeleted(movieId, false);
 
         return optionalMovie
-                .orElseThrow(() -> new NotFoundMovieException(MovieServiceImpl.MOVIE_DOES_NOT_EXIST_IN_DATABASE));
+                .orElseThrow(() -> new NotFoundMovieException(MOVIE_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     private Repertoire getOrResolve(Repertoire repertoire) throws NotValidRepertoireException {
@@ -118,6 +121,6 @@ public class RepertoireServiceImpl implements RepertoireService {
         Optional<CinemaHall> optionalCinemaHall = cinemaHallRepository.findByIdAndDeleted(cinemaHallId, false);
 
         return optionalCinemaHall
-                .orElseThrow(() -> new NotFoundCinemaHallException(CinemaHallServiceImpl.CINEMA_HALL_DOES_NOT_EXIST_IN_DATABASE));
+                .orElseThrow(() -> new NotFoundCinemaHallException(CINEMA_HALL_DOES_NOT_EXIST_IN_DATABASE));
     }
 }
