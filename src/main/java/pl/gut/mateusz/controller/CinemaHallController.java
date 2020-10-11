@@ -1,6 +1,8 @@
 package pl.gut.mateusz.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -47,13 +49,13 @@ public class CinemaHallController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping
-    public ResponseEntity<ApiResponseDto<CinemaHallDto>> updateCinemaHall(@RequestBody @Valid CinemaHallDto cinemaHallDto) {
+    @PutMapping("/{cinemaHallId}")
+    public ResponseEntity<ApiResponseDto<CinemaHallDto>> updateCinemaHall(@PathVariable Long cinemaHallId, @RequestBody @Valid CinemaHallDto cinemaHallDto) {
         CinemaHall cinemaHall = cinemaHallMapper.cinemaHallDtoToCinemaHall(cinemaHallDto);
         CinemaHall cinemaHallToReturn;
 
         try {
-            cinemaHallToReturn = cinemaHallService.update(cinemaHall);
+            cinemaHallToReturn = cinemaHallService.update(cinemaHallId, cinemaHall);
         } catch (NotValidCinemaHallException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
         } catch (NotFoundCinemaException e) {
@@ -67,12 +69,12 @@ public class CinemaHallController {
     }
 
     @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<CinemaHallDto>> getCinemaHallById(@PathVariable Long id) {
+    @GetMapping("/{cinemaHallId}")
+    public ResponseEntity<ApiResponseDto<CinemaHallDto>> getCinemaHallById(@PathVariable Long cinemaHallId) {
         CinemaHall cinemaHallToReturn;
 
         try {
-            cinemaHallToReturn = cinemaHallService.getById(id);
+            cinemaHallToReturn = cinemaHallService.getById(cinemaHallId);
         } catch (NotFoundCinemaHallException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
@@ -82,10 +84,10 @@ public class CinemaHallController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<Boolean>> deleteCinemaHallById(@PathVariable Long id) {
+    @DeleteMapping("/{cinemaHallId}")
+    public ResponseEntity<ApiResponseDto<Boolean>> deleteCinemaHallById(@PathVariable Long cinemaHallId) {
         try {
-            cinemaHallService.deleteCinemaHallFromCinema(id);
+            cinemaHallService.deleteCinemaHallFromCinema(cinemaHallId);
         } catch (NotFoundCinemaHallException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
@@ -97,6 +99,16 @@ public class CinemaHallController {
     public ResponseEntity<ApiResponseDto<Set<CinemaHallDto>>> getCinemaHallsByCinemaId(@PathVariable Long cinemaId) {
         Set<CinemaHall> cinemaHalls = cinemaHallService.getByCinemaId(cinemaId);
         Set<CinemaHallDto> dto = cinemaHallMapper.setCinemaHallToSetCinemaHallDto(cinemaHalls);
+
+        return ApiResponseMapperNotificator.responseEntity(dto);
+    }
+
+    @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
+    @GetMapping("/page/cinemas/{cinemaId}")
+    public ResponseEntity<ApiResponseDto<Page<CinemaHallDto>>> getPageCinemaHallByCinemaId(@PathVariable Long cinemaId, @RequestParam Integer page,
+                                                                                           @RequestParam Integer size) {
+        Page<CinemaHall> cinemaHalls = cinemaHallService.getPageCinemaHallByCinemaId(cinemaId, PageRequest.of(page, size));
+        Page<CinemaHallDto> dto = cinemaHallMapper.pageCinemaHallToPageAuditorium(cinemaHalls);
 
         return ApiResponseMapperNotificator.responseEntity(dto);
     }

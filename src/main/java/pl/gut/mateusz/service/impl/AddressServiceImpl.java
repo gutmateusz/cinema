@@ -17,6 +17,7 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
+import static pl.gut.mateusz.auth.UserDetailsServiceImpl.USER_DOES_NOT_EXIST_IN_DATABASE;
 import static pl.gut.mateusz.service.impl.CinemaServiceImpl.CINEMA_DOES_NOT_EXIST_IN_DATABASE;
 
 @Service
@@ -43,11 +44,11 @@ public class AddressServiceImpl implements AddressService {
 
     @Transactional
     @Override
-    public Address updateUserAddress(Address address) throws NotFoundUserException, NotFoundAddressException, NotValidAddressException {
-        User currentUser = getCurrentUser();
+    public Address updateUserAddress(Long userId, Address address) throws NotFoundUserException, NotFoundAddressException, NotValidAddressException {
+        User currentUser = getUserById(userId);
         Address addressAfterUpdate = resolveOrGetAddress(address);
 
-        deleteAddressFromUser(address.getId());
+        deleteAddressFromUser(userId, address.getId());
         assignAddressToCustomer(currentUser, addressAfterUpdate);
 
         return addressRepository.save(addressAfterUpdate);
@@ -60,9 +61,9 @@ public class AddressServiceImpl implements AddressService {
 
     @Transactional
     @Override
-    public void deleteAddressFromUser(Long addressId) throws NotFoundAddressException, NotFoundUserException {
+    public void deleteAddressFromUser(Long userId, Long addressId) throws NotFoundAddressException, NotFoundUserException {
         Address addressToRemove = getById(addressId);
-        User currentUser = getCurrentUser();
+        User currentUser = getUserById(userId);
 
         addressToRemove.getUsers().removeIf(user -> user.getId().equals(currentUser.getId()));
         currentUser.getAddresses().removeIf(address -> address.getId().equals(addressId));
@@ -77,8 +78,8 @@ public class AddressServiceImpl implements AddressService {
 
     @Transactional
     @Override
-    public Address addCinemaAddress(Address address) throws NotFoundCinemaException, NotValidAddressException {
-        Cinema currentCinema = getCinemaFromDb(address.getCinema().getId());
+    public Address addCinemaAddress(Long cinemaId, Address address) throws NotFoundCinemaException, NotValidAddressException {
+        Cinema currentCinema = getCinemaFromDb(cinemaId);
         Address addressToReturn = resolveOrGetAddress(address);
 
         checkIfTakenByOtherCinema(currentCinema, addressToReturn);
@@ -88,8 +89,8 @@ public class AddressServiceImpl implements AddressService {
 
     @Transactional
     @Override
-    public Address updateCinemaAddress(Address address) throws NotFoundCinemaException, NotFoundAddressException, NotValidAddressException {
-        Cinema cinema = getCinemaFromDb(address.getCinema().getId());
+    public Address updateCinemaAddress(Long cinemaId, Address address) throws NotFoundCinemaException, NotFoundAddressException, NotValidAddressException {
+        Cinema cinema = getCinemaFromDb(cinemaId);
         Address addressBeforeUpdate = getAddressByCinemaId(address.getId());
         Address addressAfterUpdate = resolveOrGetAddress(address);
 
@@ -138,7 +139,7 @@ public class AddressServiceImpl implements AddressService {
         Optional<User> optionalUser = userRepository.findByEmailAndDeleted(email, false);
 
         return optionalUser
-                .orElseThrow(() -> new NotFoundUserException("User does not exist in database"));
+                .orElseThrow(() -> new NotFoundUserException(USER_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     private Address resolveOrGetAddress(Address address) throws NotValidAddressException {
@@ -150,31 +151,26 @@ public class AddressServiceImpl implements AddressService {
 
         if (optionalAddress.isPresent()) {
             addressToReturn = optionalAddress.get();
-            if (addressToReturn.getCinema() != null){
+            if (addressToReturn.getCinema() != null) {
                 if (addressToReturn.isDeleted()) {
                     addressToReturn.setDeleted(false);
                 }
-            }else {
+            } else {
                 throw new NotValidAddressException(ADDRESS_ALREADY_EXISTS_IN_DATABASE + " for an another cinema");
             }
 
         } else {
-            addressToReturn = buildAddress(address);
+            addressToReturn = address;
         }
 
         return addressToReturn;
     }
 
-    private Address buildAddress(Address address) {
-        return Address
-                .builder()
-                .street(address.getStreet())
-                .number(address.getNumber())
-                .secondNumber(address.getSecondNumber())
-                .code(address.getCode())
-                .city(address.getCity())
-                .country(address.getCountry())
-                .build();
+    private User getUserById(Long userId) throws NotFoundUserException {
+        Optional<User> optionalUser = userRepository.findByIdAndDeleted(userId, false);
+
+        return optionalUser
+                .orElseThrow(() -> new NotFoundUserException(USER_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     private boolean isAvailableForSoftRemove(Address addressToRemove) {

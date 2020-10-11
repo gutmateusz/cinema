@@ -18,6 +18,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
 import static pl.gut.mateusz.service.impl.EmployeeServiceImpl.EMPLOYEE_DOES_NOT_EXIST_IN_DATABASE;
+import static pl.gut.mateusz.service.impl.PriceServiceImpl.PRICE_DOES_NOT_EXIST_IN_DATABASE;
 import static pl.gut.mateusz.service.impl.RepertoireServiceImpl.REPERTOIRE_DOES_NOT_EXIST_IN_DATABASE;
 
 
@@ -36,7 +37,7 @@ public class TicketServiceImpl implements TicketService {
 
     @Transactional
     @Override
-    public Ticket buyByInternet(Ticket ticket) throws NotValidTicketException, NotFoundCustomerException, NotValidCinemaHallException, NotFoundRepertoireException {
+    public Ticket buyByInternet(Ticket ticket) throws NotValidTicketException, NotFoundCustomerException, NotValidCinemaHallException, NotFoundRepertoireException, NotFoundPriceException {
         checkExistingTicketAndSeat(ticket);
 
         Customer customer = getLoggedCustomer();
@@ -49,11 +50,11 @@ public class TicketServiceImpl implements TicketService {
 
     @Transactional
     @Override
-    public Ticket buyOnSite(Ticket ticket) throws NotValidCinemaHallException, NotFoundRepertoireException, NotFoundEmployeeException, NotFoundCustomerException, NotValidTicketException {
+    public Ticket buyOnSite(Long customerId, Ticket ticket) throws NotValidCinemaHallException, NotFoundRepertoireException, NotFoundEmployeeException, NotFoundCustomerException, NotValidTicketException, NotFoundPriceException {
         checkExistingTicketAndSeat(ticket);
 
         Ticket ticketToReturn;
-        Customer customer = getCustomerById(ticket.getCustomer().getId());
+        Customer customer = getCustomerById(customerId);
         Employee seller = getLoggedSeller();
 
         ticketToReturn = getTicketDetails(ticket);
@@ -164,8 +165,8 @@ public class TicketServiceImpl implements TicketService {
         return optionalCustomer.get();
     }
 
-    private Ticket getTicketDetails(Ticket ticket) throws NotValidCinemaHallException, NotFoundRepertoireException {
-        Price price = getPrice(ticket.getPrice());
+    private Ticket getTicketDetails(Ticket ticket) throws NotValidCinemaHallException, NotFoundRepertoireException, NotFoundPriceException {
+        Price price = getPrice(ticket.getPrice().getId());
         Repertoire repertoire = getRepertoire(ticket.getRepertoire().getId(), ticket.getRowNo(), ticket.getColumnNo());
         checkCinemaHallSize(repertoire.getCinemaHall().getId(), ticket.getRowNo(), ticket.getColumnNo());
 
@@ -179,18 +180,16 @@ public class TicketServiceImpl implements TicketService {
         Optional<Ticket> optionalTicket = ticketRepository
                 .findByRepertoire_IdAndRowNoAndColumnNo(ticket.getRepertoire().getId(), ticket.getRowNo(), ticket.getColumnNo());
 
-        if (!optionalTicket.isEmpty()) {
+        if (optionalTicket.isPresent()) {
             throw new NotValidTicketException("Given seat is already in use");
         }
     }
 
-    private Price getPrice(Price price) {
-        Optional<Price> optionalPrice = priceRepository
-                .findByPricePlnAndPriceValueAndTypeAndCurrency(price.getPricePln(), price.getPriceValue(),
-                        price.getType(), price.getCurrency());
+    private Price getPrice(Long priceId) throws NotFoundPriceException {
+        Optional<Price> optionalPrice = priceRepository.findByIdAndDeleted(priceId, false);
 
         return optionalPrice
-                .orElseGet(() -> price);
+                .orElseThrow(() -> new NotFoundPriceException(PRICE_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     private Repertoire getRepertoire(Long repertoireId, Integer rowNo, Integer colNo) throws NotFoundRepertoireException, NotValidCinemaHallException {

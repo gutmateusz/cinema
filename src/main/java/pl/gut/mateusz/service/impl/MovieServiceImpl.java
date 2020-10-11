@@ -1,6 +1,7 @@
 package pl.gut.mateusz.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.batch.core.JobParameters;
 import org.springframework.batch.core.JobParametersBuilder;
 import org.springframework.batch.core.launch.JobLauncher;
@@ -22,6 +23,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 import java.util.Set;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MovieServiceImpl implements MovieService {
@@ -50,8 +52,8 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
-    public Movie update(Movie movie) throws NotValidMovieException, NotFoundMovieException {
-        Movie movieFromDb = getById(movie.getId());
+    public Movie update(Long movieId, Movie movie) throws NotValidMovieException, NotFoundMovieException {
+        Movie movieFromDb = getById(movieId);
         Movie movieToUpdate = resolveOrGetMovie(movie);
 
         addUrlPosterAndDescription(movie, movieToUpdate);
@@ -94,10 +96,11 @@ public class MovieServiceImpl implements MovieService {
             jobLauncher.run(movieCsvBatchConfig.csvMovieJob(path.toString()), jobID);
 
         } catch (Exception e) {
+            log.info(e.getMessage(), e);
         }
     }
 
-    private Movie resolveOrGetMovie(Movie movie) throws NotValidMovieException {
+    public Movie resolveOrGetMovie(Movie movie) throws NotValidMovieException {
         Movie movieToReturn;
 
         Optional<Movie> optionalMovie = movieRepository.findByTitleAndDurationAndReleaseDateAndGenre(

@@ -13,4 +13,6 @@ public interface CinemaHallMapper {
     CinemaHall cinemaHallDtoToCinemaHall(CinemaHallDto cinemaHallDto);
 
     Set<CinemaHallDto> setCinemaHallToSetCinemaHallDto(Set<CinemaHall> cinemaHalls);
+
+    Page<CinemaHallDto> pageCinemaHallToPageAuditorium(Page<CinemaHall> cinemaHallPage);
 }

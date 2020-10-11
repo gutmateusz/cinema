@@ -22,7 +22,7 @@ public class RepertoireDto  {
     private Long movieId;
 
     @Positive(message = "cinema id must be positive")
-    private Long cinemaHallId;
+    private CinemaHallDto cinemaHallDto;
 
     private Set<PriceDto> prices;
 }

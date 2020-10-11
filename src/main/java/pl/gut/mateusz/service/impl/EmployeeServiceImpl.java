@@ -52,8 +52,8 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Transactional
     @Override
-    public Employee update(Employee employee) throws NotFoundEmployeeException, NotValidEmployeeException, NotFoundCinemaException {
-        Employee employeeFromDb = getById(employee.getId());
+    public Employee update(Long employeeId, Employee employee) throws NotFoundEmployeeException, NotValidEmployeeException, NotFoundCinemaException {
+        Employee employeeFromDb = getById(employeeId);
         Employee employeeToUpdate = resolveOrGetEmployee(employee);
         Cinema cinema = getCinemaForAdd(employee.getCinema().getId());
 
@@ -151,7 +151,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         if (optionalEmployee.isPresent()) {
             employeeToReturn = optionalEmployee.get();
-            if (employeeToReturn.isDeleted()) {
+            if (employeeToReturn.isDeleted() || employeeToReturn.getId().equals(employee.getId())) {
                 employeeToReturn.setDeleted(false);
             } else {
                 throw new NotValidEmployeeException(EMPLOYEE_ALREADY_EXISTS_IN_DATABASE);

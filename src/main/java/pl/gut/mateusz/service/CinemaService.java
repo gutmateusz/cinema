@@ -11,7 +11,7 @@ import java.util.Set;
 public interface CinemaService {
     Cinema save(Cinema cinema) throws NotValidCinemaException;
 
-    Cinema update(Cinema cinema) throws NotValidCinemaException, NotFoundCinemaException;
+    Cinema update(Long cinemaId, Cinema cinema) throws NotValidCinemaException, NotFoundCinemaException;
 
     Cinema getById(Long id) throws NotFoundCinemaException;
 
@@ -20,4 +20,6 @@ public interface CinemaService {
     Page<Cinema> getCinemaPage(String city, Pageable pageable);
 
     Set<Cinema>findByCity(String city);
+
+    Set<Cinema> getAllCinemas();
 }

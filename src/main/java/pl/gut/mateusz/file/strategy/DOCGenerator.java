@@ -42,11 +42,7 @@ public class DOCGenerator extends FileStrategy {
 
             });
 
-            try {
-                document.write(b);
-            } catch (IOException e) {
-                log.error(e.getMessage(), e);
-            }
+            writeToDocument(document, b);
 
             return b.toByteArray();
         } catch (Exception e) {
@@ -57,5 +53,13 @@ public class DOCGenerator extends FileStrategy {
     @Override
     public FileType getType() {
         return FileType.DOC;
+    }
+
+    private void writeToDocument(XWPFDocument document, ByteArrayOutputStream b) {
+        try {
+            document.write(b);
+        } catch (IOException e) {
+            log.error(e.getMessage(), e);
+        }
     }
 }

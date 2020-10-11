@@ -12,6 +12,6 @@ import javax.validation.constraints.Positive;
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
 public class EmployeeDto extends UserDto {
-    @Positive(message = "cinema id must be positive")
-    private Long cinemaId;
+
+    private CinemaDto cinemaDto;
 }

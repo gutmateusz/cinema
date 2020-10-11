@@ -1,6 +1,8 @@
 package pl.gut.mateusz.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.gut.mateusz.domain.dao.Cinema;
@@ -42,8 +44,8 @@ public class CinemaHallServiceImpl implements CinemaHallService {
 
     @Transactional
     @Override
-    public CinemaHall update(CinemaHall cinemaHall) throws NotValidCinemaHallException, NotFoundCinemaException, NotFoundCinemaHallException {
-        CinemaHall cinemaHallDb = getById(cinemaHall.getId());
+    public CinemaHall update(Long cinemaHallId, CinemaHall cinemaHall) throws NotValidCinemaHallException, NotFoundCinemaException, NotFoundCinemaHallException {
+        CinemaHall cinemaHallDb = getById(cinemaHallId);
         CinemaHall cinemaHallToUpdate = resolveOrdGetCinemaHall(cinemaHall);
         Cinema cinema = getCinema(cinemaHall.getCinema().getId());
         cinemaHallToUpdate.setCinema(cinema);
@@ -67,6 +69,10 @@ public class CinemaHallServiceImpl implements CinemaHallService {
         return cinemaHallRepository.findByDeletedAndCinema_Id(false, cinemaId);
     }
 
+    @Override
+    public Page<CinemaHall> getPageCinemaHallByCinemaId(Long cinemaId, Pageable pageable) {
+        return cinemaHallRepository.findByCinema_IdAndDeleted(cinemaId, false, pageable);
+    }
 
     private Cinema getCinema(Long cinemaId) throws NotFoundCinemaException {
         Optional<Cinema> optionalCinema = cinemaRepository.findByIdAndDeleted(cinemaId, false);

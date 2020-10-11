@@ -17,7 +17,7 @@ public interface MovieService {
     Movie save(Movie movie) throws NotValidMovieException;
 
     @CachePut(cacheNames = "movie", key = "#result.id")
-    Movie update(Movie movie) throws NotValidMovieException, NotFoundMovieException;
+    Movie update(Long movieId, Movie movie) throws NotValidMovieException, NotFoundMovieException;
 
     @Cacheable(cacheNames = "movie", key = "#id")
     Movie getById(Long id) throws NotFoundMovieException;

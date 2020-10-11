@@ -1,5 +1,6 @@
 package pl.gut.mateusz.mapper.impl;
 
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dao.CinemaHall;
@@ -52,6 +53,15 @@ public class CinemaHallMapperImpl implements CinemaHallMapper {
                     .stream()
                     .map(this::cinemaHallToCinemaHallDto)
                     .collect(Collectors.toSet());
+        }
+    }
+
+    @Override
+    public Page<CinemaHallDto> pageCinemaHallToPageAuditorium(Page<CinemaHall> cinemaHallPage) {
+        if (cinemaHallPage == null) {
+            return null;
+        } else {
+            return cinemaHallPage.map(this::cinemaHallToCinemaHallDto);
         }
     }
 }

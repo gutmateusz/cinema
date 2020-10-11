@@ -11,6 +11,10 @@ import java.util.Set;
 public interface PriceService {
     Price savePrice(Price price);
 
+    Price getPriceById(Long priceId) throws NotFoundPriceException;
+
+    Price updatePrice(Price price);
+
     Set<Price> getPrices(ForeignCurrency currency, Long repertoireId) throws NotFoundRepertoireException, PriceNotFoundException;
 
     void deletePrice(Long id) throws NotFoundPriceException;

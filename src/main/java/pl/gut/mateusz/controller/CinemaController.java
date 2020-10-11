@@ -45,13 +45,13 @@ public class CinemaController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping
-    public ResponseEntity<ApiResponseDto<CinemaDto>> updateCinema(@RequestBody @Valid CinemaDto cinemaDto) {
+    @PutMapping("/{cinemaId}")
+    public ResponseEntity<ApiResponseDto<CinemaDto>> updateCinema(@PathVariable Long cinemaId, @RequestBody @Valid CinemaDto cinemaDto) {
         Cinema cinema = cinemaMapper.cinemaDtoToCinema(cinemaDto);
         Cinema cinemaToReturn;
 
         try {
-            cinemaToReturn = cinemaService.update(cinema);
+            cinemaToReturn = cinemaService.update(cinemaId, cinema);
         } catch (NotValidCinemaException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
                     HttpStatus.BAD_REQUEST);
@@ -65,12 +65,12 @@ public class CinemaController {
     }
 
     @PreAuthorize(" isAuthenticated() || hasRole('ADMIN')")
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<CinemaDto>> getCinemaById(@PathVariable Long id) {
+    @GetMapping("/{cinemaId}")
+    public ResponseEntity<ApiResponseDto<CinemaDto>> getCinemaById(@PathVariable Long cinemaId) {
         Cinema cinemaToReturn;
 
         try {
-            cinemaToReturn = cinemaService.getById(id);
+            cinemaToReturn = cinemaService.getById(cinemaId);
         } catch (NotFoundCinemaException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
                     HttpStatus.NOT_FOUND);
@@ -81,10 +81,10 @@ public class CinemaController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<Boolean>> deleteCinemaById(@PathVariable Long id) {
+    @DeleteMapping("/{cinemaId}")
+    public ResponseEntity<ApiResponseDto<Boolean>> deleteCinemaById(@PathVariable Long cinemaId) {
         try {
-            cinemaService.deleteById(id);
+            cinemaService.deleteById(cinemaId);
         } catch (NotFoundCinemaException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
                     HttpStatus.NOT_FOUND);
@@ -93,9 +93,8 @@ public class CinemaController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping
-    public ResponseEntity<ApiResponseDto<Page<CinemaDto>>> getCinemaPage(@RequestParam String city,
+    @GetMapping("/{city}")
+    public ResponseEntity<ApiResponseDto<Page<CinemaDto>>> getCinemaPage(@PathVariable String city,
                                                                          @RequestParam Integer page,
                                                                          @RequestParam Integer size) {
         Page<Cinema> cinemaPage = cinemaService.getCinemaPage(city, PageRequest.of(page, size));
@@ -107,6 +106,14 @@ public class CinemaController {
     @GetMapping("/cities")
     public ResponseEntity<ApiResponseDto<Set<CinemaDto>>> getByCity(@RequestParam String city) {
         Set<Cinema> cinemas = cinemaService.findByCity(city);
+
+        Set<CinemaDto> dto = cinemaMapper.setCinemaToSetCinemaDto(cinemas);
+        return ApiResponseMapperNotificator.responseEntity(dto);
+    }
+
+    @GetMapping("/cinemas")
+    public ResponseEntity<ApiResponseDto<Set<CinemaDto>>> getAll() {
+        Set<Cinema> cinemas = cinemaService.getAllCinemas();
 
         Set<CinemaDto> dto = cinemaMapper.setCinemaToSetCinemaDto(cinemas);
         return ApiResponseMapperNotificator.responseEntity(dto);

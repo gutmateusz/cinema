@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pl.gut.mateusz.domain.currency.ForeignCurrency;
 import pl.gut.mateusz.domain.dao.*;
 import pl.gut.mateusz.domain.enums.PriceType;
@@ -34,9 +35,23 @@ public class PriceServiceImpl implements PriceService {
 
     @Override
     public Price savePrice(Price price) {
-        return priceRepository.save(price);
+        return checkPriceInDb(price);
     }
 
+    @Override
+    public Price getPriceById(Long priceId) throws NotFoundPriceException {
+        Optional<Price> optionalPrice = priceRepository.findByIdAndDeleted(priceId, false);
+
+        return optionalPrice
+                .orElseThrow(() -> new NotFoundPriceException(PRICE_DOES_NOT_EXIST_IN_DATABASE));
+    }
+
+    @Override
+    public Price updatePrice(Price price) {
+        return checkPriceInDb(price);
+    }
+
+    @Transactional
     @Override
     public Set<Price> getPrices(ForeignCurrency currency, Long repertoireId) throws NotFoundRepertoireException, PriceNotFoundException {
         Repertoire repertoire = getRepertoire(repertoireId);
@@ -44,17 +59,12 @@ public class PriceServiceImpl implements PriceService {
         Set<Price> prices;
 
         if (optionalMovie.isPresent()) {
-            prices = Arrays.stream(PriceType.values())
-                    .map(type -> new Price(countPLNPrice(optionalMovie.get().getPrice(), type.getDiscount()),
-                            countPrice(optionalMovie.get().getPrice(),
-                                    currency, type.getDiscount()), null, type, currency))
-                    .map(this::getLoyaltyCardDiscount)
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toSet());
+            prices = createContentForPriceReturn(currency, optionalMovie);
         } else {
-            throw new PriceNotFoundException("Repertoire does not exists in database");
+            throw new PriceNotFoundException("Prices for given repertoire does not exist");
         }
-        return prices;
+
+        return getSavedAndCheckedPrices(prices);
     }
 
     @Override
@@ -63,6 +73,18 @@ public class PriceServiceImpl implements PriceService {
         price.setDeleted(true);
 
         priceRepository.save(price);
+    }
+
+    private Set<Price> createContentForPriceReturn(ForeignCurrency currency, Optional<Movie> optionalMovie) {
+        Set<Price> prices;
+        prices = Arrays.stream(PriceType.values())
+                .map(type -> new Price(countPLNPrice(optionalMovie.get().getPrice(), type.getDiscount()),
+                        countPrice(optionalMovie.get().getPrice(),
+                                currency, type.getDiscount()), null, type, currency))
+                .map(this::getLoyaltyCardDiscount)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        return prices;
     }
 
     private Price getLoyaltyCardDiscount(Price price) {
@@ -106,5 +128,33 @@ public class PriceServiceImpl implements PriceService {
 
         return optionalPrice
                 .orElseThrow(() -> new NotFoundPriceException(PRICE_DOES_NOT_EXIST_IN_DATABASE));
+    }
+
+    private Price checkPriceInDb(Price price) {
+        Price priceReturn;
+        Optional<Price> optionalPrice = priceRepository
+                .findByPricePlnAndPriceValueAndTypeAndCurrency(price.getPricePln(), price.getPriceValue(), price.getType(), price.getCurrency());
+
+        if (optionalPrice.isPresent() ) {
+            priceReturn = optionalPrice.get();
+            checkIfDeleted(priceReturn);
+        } else {
+            priceReturn = priceRepository.save(price);
+        }
+
+        return priceReturn;
+    }
+
+    private Set<Price> getSavedAndCheckedPrices(Set<Price> prices) {
+        for (Price price : prices) {
+            checkPriceInDb(price);
+        }
+        return prices;
+    }
+
+    private void checkIfDeleted(Price priceReturn) {
+        if (priceReturn.isDeleted()) {
+            priceReturn.setDeleted(false);
+        }
     }
 }

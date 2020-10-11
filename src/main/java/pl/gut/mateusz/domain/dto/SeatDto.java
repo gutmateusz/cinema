@@ -13,8 +13,8 @@ import javax.validation.constraints.Positive;
 @Builder
 public class SeatDto {
     @Positive(message = "height must be positive")
-    private Integer height;
+    private Integer columnIdTaken;
 
     @Positive(message = "width must be positive")
-    private Integer width;
+    private Integer rowIdTaken;
 }

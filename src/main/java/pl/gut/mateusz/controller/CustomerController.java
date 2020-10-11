@@ -42,14 +42,14 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#userDto.id)")
-    @PutMapping
-    public ResponseEntity<ApiResponseDto<UserDto>> updateCustomer(@RequestBody @Valid UserDto userDto) {
+    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId)")
+    @PutMapping("/customers/{customerId}")
+    public ResponseEntity<ApiResponseDto<UserDto>> updateCustomer(@PathVariable Long customerId, @RequestBody @Valid UserDto userDto) {
         Customer customer = customerMapper.userDtoToCustomer(userDto);
         Customer customerToReturn;
 
         try {
-            customerToReturn = customerService.update(customer);
+            customerToReturn = customerService.update(customerId, customer);
         } catch (NotValidCustomerException | NotValidAgeUserException | NotAgreedCustomerException e) {
             return ApiResponseMapperNotificator.responseEntityException(e,
                     ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
@@ -63,13 +63,13 @@ public class CustomerController {
     }
 
     @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
-    @PutMapping("/site")
-    public ResponseEntity<ApiResponseDto<UserDto>> updateCustomerOnSIte(@RequestBody @Valid UserDto userDto) {
+    @PutMapping("/site/{customerId}")
+    public ResponseEntity<ApiResponseDto<UserDto>> updateCustomerOnSIte(@PathVariable Long customerId, @RequestBody @Valid UserDto userDto) {
         Customer customer = customerMapper.userDtoToCustomer(userDto);
         Customer customerToReturn;
 
         try {
-            customerToReturn = customerService.updateOnSite(customer);
+            customerToReturn = customerService.updateOnSite(customerId, customer);
         } catch (NotValidCustomerException | NotAgreedCustomerException e) {
             return ApiResponseMapperNotificator.responseEntityException(e,
                     ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
@@ -82,13 +82,13 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#id) || hasAnyRole('SELLER', 'ADMIN')")
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<UserDto>> getCustomerById(@PathVariable Long id) {
+    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    @GetMapping("/{customerId}")
+    public ResponseEntity<ApiResponseDto<UserDto>> getCustomerById(@PathVariable Long customerId) {
         Customer customerToReturn;
 
         try {
-            customerToReturn = customerService.getById(id);
+            customerToReturn = customerService.getById(customerId);
         } catch (NotFoundCustomerException e) {
             return ApiResponseMapperNotificator.responseEntityException(e,
                     ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
@@ -125,11 +125,11 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(customerToReturn);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#id) || hasAnyRole('SELLER', 'ADMIN')")
-    @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<Boolean>> deleteCustomer(@PathVariable Long id) {
+    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    @DeleteMapping("/{customerId}")
+    public ResponseEntity<ApiResponseDto<Boolean>> deleteCustomer(@PathVariable Long customerId) {
         try {
-            customerService.deleteById(id);
+            customerService.deleteById(customerId);
         } catch (NotFoundCustomerException e) {
             return ApiResponseMapperNotificator.responseEntityException(e,
                     ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
@@ -151,10 +151,10 @@ public class CustomerController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/blocking/{id}")
-    public ResponseEntity<ApiResponseDto<Boolean>> blockCustomer(@PathVariable Long id) {
+    @PutMapping("/blocking/{customerId}")
+    public ResponseEntity<ApiResponseDto<Boolean>> blockCustomer(@PathVariable Long customerId) {
         try {
-            customerService.block(id);
+            customerService.block(customerId);
         } catch (NotFoundCustomerException e) {
             return ApiResponseMapperNotificator.responseEntityException(e,
                     ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);

@@ -11,15 +11,15 @@ import pl.gut.mateusz.service.AWSS3Service;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/api/files/")
+@RequestMapping("/api/files")
 public class AWSSController {
 
-    private final AWSS3Service AWSS3Service;
+    private final AWSS3Service awsS3Service;
 
 
     @PostMapping
     public ResponseEntity<String> uploadFile(@RequestPart(value = "file") final MultipartFile multipartFile, @RequestParam Long movieId) throws NotFoundMovieException {
-        AWSS3Service.uploadFile(multipartFile, movieId);
+        awsS3Service.uploadFile(multipartFile, movieId);
         final String response = "[" + multipartFile.getOriginalFilename() + "] uploaded successfully.";
         return new ResponseEntity<>(response, HttpStatus.OK);
     }

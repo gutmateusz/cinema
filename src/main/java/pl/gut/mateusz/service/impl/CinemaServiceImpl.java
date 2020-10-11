@@ -38,8 +38,8 @@ public class CinemaServiceImpl implements CinemaService {
     }
 
     @Override
-    public Cinema update(Cinema cinema) throws NotValidCinemaException, NotFoundCinemaException {
-        Cinema cinemaFromDb = getById(cinema.getId());
+    public Cinema update(Long cinemaId, Cinema cinema) throws NotValidCinemaException, NotFoundCinemaException {
+        Cinema cinemaFromDb = getById(cinemaId);
         Cinema cinemaToUpdate = resolveOrGetCinema(cinema);
 
         cinemaToUpdate.setId(cinemaFromDb.getId());
@@ -64,6 +64,11 @@ public class CinemaServiceImpl implements CinemaService {
     @Override
     public Set<Cinema> findByCity(String city) {
         return cinemaRepository.findByAddress_CityAndDeleted(city, false);
+    }
+
+    @Override
+    public Set<Cinema> getAllCinemas() {
+        return cinemaRepository.findByAndDeleted(false);
     }
 
     private Cinema resolveOrGetCinema(Cinema cinema) throws NotValidCinemaException {

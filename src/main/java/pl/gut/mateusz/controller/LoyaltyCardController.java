@@ -25,13 +25,13 @@ public class LoyaltyCardController {
     private final LoyaltyCardMapper loyaltyCardMapper;
 
     @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#loyaltyCardDto.customerId) || hasAnyRole('SELLER', 'ADMIN')")
-    @PostMapping
-    public ResponseEntity<ApiResponseDto<LoyaltyCardDto>> saveLoyaltyCard(@RequestBody LoyaltyCardDto loyaltyCardDto) {
+    @PostMapping("/customers/{customerId}")
+    public ResponseEntity<ApiResponseDto<LoyaltyCardDto>> saveLoyaltyCard(@PathVariable Long customerId, @RequestBody LoyaltyCardDto loyaltyCardDto) {
         LoyaltyCard loyaltyCard = loyaltyCardMapper.loyaltyCardDtoToLoyaltyCard(loyaltyCardDto);
         LoyaltyCard loyaltyCardToReturn;
 
         try {
-            loyaltyCardToReturn = loyaltyCardService.save(loyaltyCard);
+            loyaltyCardToReturn = loyaltyCardService.save(customerId, loyaltyCard);
         } catch (NotFoundCustomerException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003,
                     HttpStatus.NOT_FOUND);
@@ -44,13 +44,13 @@ public class LoyaltyCardController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#id) || hasAnyRole('SELLER', 'ADMIN')")
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<LoyaltyCardDto>> getLoyaltyCard(@PathVariable Long id) {
+    @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#cardId) || hasAnyRole('SELLER', 'ADMIN')")
+    @GetMapping("/{cardId}")
+    public ResponseEntity<ApiResponseDto<LoyaltyCardDto>> getLoyaltyCard(@PathVariable Long cardId) {
         LoyaltyCard loyaltyCardToReturn;
 
         try {
-            loyaltyCardToReturn = loyaltyCardService.getById(id);
+            loyaltyCardToReturn = loyaltyCardService.getById(cardId);
         } catch (NotFoundLoyaltyCardException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
                     HttpStatus.NOT_FOUND);
@@ -60,11 +60,11 @@ public class LoyaltyCardController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#id) || hasAnyRole('SELLER', 'ADMIN')")
-    @PutMapping("/extend/{id}")
-    public ResponseEntity<ApiResponseDto<Boolean>> extendLoyaltyCard(@PathVariable Long id) {
+    @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#cardId) || hasAnyRole('SELLER', 'ADMIN')")
+    @PutMapping("/{cardId}/extend")
+    public ResponseEntity<ApiResponseDto<Boolean>> extendLoyaltyCard(@PathVariable Long cardId) {
         try {
-            loyaltyCardService.extend(id);
+            loyaltyCardService.extend(cardId);
         } catch (NotFoundLoyaltyCardException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
                     HttpStatus.NOT_FOUND);
@@ -74,11 +74,11 @@ public class LoyaltyCardController {
     }
 
 
-    @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#id) || hasAnyRole('SELLER', 'ADMIN')")
-    @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<Boolean>> deleteLoyaltyCard(@PathVariable Long id) {
+    @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    @DeleteMapping("/customers/{customerId}")
+    public ResponseEntity<ApiResponseDto<Boolean>> deleteLoyaltyCard(@PathVariable Long customerId) {
         try {
-            loyaltyCardService.deleteById(id);
+            loyaltyCardService.deleteById(customerId);
         } catch (NotFoundLoyaltyCardException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
                     HttpStatus.NOT_FOUND);
@@ -88,8 +88,8 @@ public class LoyaltyCardController {
     }
 
     @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
-    @GetMapping("/page")
-    public ResponseEntity<ApiResponseDto<Page<LoyaltyCardDto>>> getLoyaltyCardPage(@RequestParam Long customerId,
+    @GetMapping("/customers/{customerId}")
+    public ResponseEntity<ApiResponseDto<Page<LoyaltyCardDto>>> getLoyaltyCardPage(@PathVariable Long customerId,
                                                                                    @RequestParam Integer page,
                                                                                    @RequestParam Integer size) {
         Page<LoyaltyCard> loyaltyCardsToReturn = loyaltyCardService.getPageByCustomerId(customerId, PageRequest.of(page, size));

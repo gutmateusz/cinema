@@ -28,7 +28,7 @@ public class RepertoireController {
     private final RepertoireMapper repertoireMapper;
 
 
-    //  @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping
     public ResponseEntity<ApiResponseDto<RepertoireDto>> saveRepertoire(@RequestBody @Valid RepertoireDto repertoireDto) {
         Repertoire repertoire = repertoireMapper.repertoireDtoToRepertoire(repertoireDto);
@@ -48,14 +48,14 @@ public class RepertoireController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-  //  @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @PutMapping
-    public ResponseEntity<ApiResponseDto<RepertoireDto>> updateRepertoire(@RequestBody @Valid RepertoireDto repertoireDto) {
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PutMapping("/{repertoireId}")
+    public ResponseEntity<ApiResponseDto<RepertoireDto>> updateRepertoire(@PathVariable Long repertoireId, @RequestBody @Valid RepertoireDto repertoireDto) {
         Repertoire repertoire = repertoireMapper.repertoireDtoToRepertoire(repertoireDto);
         Repertoire repertoireToReturn;
 
         try {
-            repertoireToReturn = repertoireService.update(repertoire);
+            repertoireToReturn = repertoireService.update(repertoireId, repertoire);
         } catch (NotFoundCinemaHallException | NotFoundMovieException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003,
                     HttpStatus.BAD_REQUEST);
@@ -71,12 +71,12 @@ public class RepertoireController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<RepertoireDto>> getRepertoire(@PathVariable Long id) {
+    @GetMapping("/{repertoireId}")
+    public ResponseEntity<ApiResponseDto<RepertoireDto>> getRepertoire(@PathVariable Long repertoireId) {
         Repertoire repertoireToReturn;
 
         try {
-            repertoireToReturn = repertoireService.getById(id);
+            repertoireToReturn = repertoireService.getById(repertoireId);
         } catch (NotFoundRepertoireException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
                     HttpStatus.NOT_FOUND);
@@ -87,10 +87,10 @@ public class RepertoireController {
     }
 
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<Boolean>> deleteRepertoire(@PathVariable Long id) {
+    @DeleteMapping("/{repertoireId}")
+    public ResponseEntity<ApiResponseDto<Boolean>> deleteRepertoire(@PathVariable Long repertoireId) {
         try {
-            repertoireService.deleteById(id);
+            repertoireService.deleteById(repertoireId);
         } catch (NotFoundRepertoireException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
                     HttpStatus.NOT_FOUND);
@@ -99,7 +99,7 @@ public class RepertoireController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    @GetMapping("/page")
+    @GetMapping
     public ResponseEntity<ApiResponseDto<Page<RepertoireDto>>> getRepertoirePage(@RequestParam Long movieId,
                                                                                  @RequestParam Integer page,
                                                                                  @RequestParam Integer size) {
@@ -111,13 +111,12 @@ public class RepertoireController {
     }
 
 
-    @GetMapping("/day")
-    public ResponseEntity<ApiResponseDto<Set<RepertoireDto>>> getRepertoiresByMovieIdAndDate(@RequestParam Long movieId,
+    @GetMapping("/movies/{movieId}")
+    public ResponseEntity<ApiResponseDto<Set<RepertoireDto>>> getRepertoiresByMovieIdAndDate(@PathVariable Long movieId,
                                                                                              @RequestParam @DateTimeFormat(
                                                                                                      iso = DateTimeFormat.ISO.DATE)
                                                                                                      LocalDate dateStart) {
         Set<Repertoire> repertoireSet = repertoireService.getByMovieIdAndDataTimeStartAndDeleted(movieId, dateStart);
-        System.out.println(repertoireSet);
         Set<RepertoireDto> dto = repertoireMapper.setRepertoireToSetRepertoireDto(repertoireSet);
         return ApiResponseMapperNotificator.responseEntity(dto);
 

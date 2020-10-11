@@ -55,8 +55,8 @@ public class RepertoireServiceImpl implements RepertoireService {
 
     @Transactional
     @Override
-    public Repertoire update(Repertoire repertoire) throws NotFoundCinemaHallException, NotFoundMovieException, NotValidRepertoireException, NotFoundRepertoireException {
-        Repertoire repertoireFromDb = getById(repertoire.getId());
+    public Repertoire update(Long repertoireId, Repertoire repertoire) throws NotFoundCinemaHallException, NotFoundMovieException, NotValidRepertoireException, NotFoundRepertoireException {
+        Repertoire repertoireFromDb = getById(repertoireId);
         Repertoire repertoireToUpdate = getOrResolve(repertoire);
         Movie movie = getMovie(repertoire.getMovie().getId());
         CinemaHall cinemaHall = getCinemaHall(repertoire.getCinemaHall().getId());

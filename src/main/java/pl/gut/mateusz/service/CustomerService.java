@@ -17,10 +17,10 @@ public interface CustomerService {
     Customer save(Customer customer) throws NotValidAgeUserException, NotValidCustomerException, NotAgreedCustomerException;
 
     @CachePut(cacheNames = "customer", key = "#result.id")
-    Customer update(Customer customer) throws NotValidCustomerException, NotFoundCustomerException, NotValidAgeUserException, NotAgreedCustomerException;
+    Customer update(Long customerId, Customer customer) throws NotValidCustomerException, NotFoundCustomerException, NotValidAgeUserException, NotAgreedCustomerException;
 
     @CachePut(cacheNames = "customer", key = "#result.id")
-    Customer updateOnSite(Customer customer) throws NotValidCustomerException, NotFoundCustomerException, NotAgreedCustomerException;
+    Customer updateOnSite(Long customerId, Customer customer) throws NotValidCustomerException, NotFoundCustomerException, NotAgreedCustomerException;
 
     @Cacheable(cacheNames = "customer", key = "#id")
     Customer getById(Long id) throws NotFoundCustomerException;

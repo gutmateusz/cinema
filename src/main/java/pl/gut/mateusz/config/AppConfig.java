@@ -70,7 +70,7 @@ public class AppConfig {
             }
 
             Optional<Role> optionalRoleManager = roleRepository.findByName("ROLE_MANAGER");
-            if (optionalRoleSeller.isEmpty()) {
+            if (optionalRoleManager.isEmpty()) {
                 roleRepository.save(
                         Role.builder()
                                 .name("ROLE_MANAGER")
@@ -78,7 +78,7 @@ public class AppConfig {
             }
 
             Optional<Role> optionalRoleAdmin = roleRepository.findByName("ROLE_ADMIN");
-            if (optionalRoleSeller.isEmpty()) {
+            if (optionalRoleAdmin.isEmpty()) {
                 roleRepository.save(
                         Role.builder()
                                 .name("ROLE_ADMIN")

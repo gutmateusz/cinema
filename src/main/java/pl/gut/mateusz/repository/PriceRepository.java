@@ -17,5 +17,6 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
                                                                   PriceType type, ForeignCurrency currency);
 
 
+
     Set<Price> findAllByIdAndDeleted(Long id, boolean deleted);
 }

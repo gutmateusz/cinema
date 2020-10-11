@@ -1,11 +1,15 @@
 package pl.gut.mateusz.config;
 
 import com.hazelcast.config.*;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dao.Movie;
 
+@EnableCaching
+@Profile("!test")
 @Configuration
 public class HazelCastConfig {
 

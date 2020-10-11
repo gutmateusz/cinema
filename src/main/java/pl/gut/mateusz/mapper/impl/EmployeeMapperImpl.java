@@ -1,10 +1,11 @@
 package pl.gut.mateusz.mapper.impl;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
-import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dao.Employee;
 import pl.gut.mateusz.domain.dto.EmployeeDto;
+import pl.gut.mateusz.mapper.CinemaMapper;
 import pl.gut.mateusz.mapper.EmployeeMapper;
 
 import java.time.LocalDate;
@@ -13,7 +14,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
+@RequiredArgsConstructor
 public class EmployeeMapperImpl implements EmployeeMapper {
+
+    private final CinemaMapper cinemaMapper;
 
     @Override
     public EmployeeDto employeeToEmployeeDto(Employee employee) {
@@ -27,7 +31,7 @@ public class EmployeeMapperImpl implements EmployeeMapper {
                     .password(employee.getPassword())
                     .email(employee.getEmail())
                     .birthDate(employee.getBirthDate().toString())
-                    .cinemaId(cinema2CinemaId(employee.getCinema()))
+                    .cinemaDto(cinemaMapper.cinemaToCinemaDto(employee.getCinema()))
                     .build();
         }
     }
@@ -44,7 +48,7 @@ public class EmployeeMapperImpl implements EmployeeMapper {
                     .password(employeeDto.getPassword())
                     .email(employeeDto.getEmail())
                     .birthDate(LocalDate.parse(employeeDto.getBirthDate()))
-                    .cinema(cinemaId2Cinema(employeeDto.getCinemaId()))
+                    .cinema(cinemaMapper.cinemaDtoToCinema(employeeDto.getCinemaDto()))
                     .build();
         }
     }
@@ -71,19 +75,4 @@ public class EmployeeMapperImpl implements EmployeeMapper {
         }
     }
 
-    private Long cinema2CinemaId(Cinema cinema) {
-        if (cinema == null) {
-            return null;
-        } else {
-            return cinema.getId();
-        }
-    }
-
-    private Cinema cinemaId2Cinema(Long id) {
-        if (id == null) {
-            return null;
-        } else {
-            return Cinema.builder().id(id).build();
-        }
-    }
 }

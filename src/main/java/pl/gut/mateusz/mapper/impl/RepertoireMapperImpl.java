@@ -1,11 +1,12 @@
 package pl.gut.mateusz.mapper.impl;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
-import pl.gut.mateusz.domain.dao.CinemaHall;
 import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.domain.dao.Repertoire;
 import pl.gut.mateusz.domain.dto.RepertoireDto;
+import pl.gut.mateusz.mapper.CinemaHallMapper;
 import pl.gut.mateusz.mapper.RepertoireMapper;
 
 import java.time.LocalDateTime;
@@ -15,7 +16,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
+@RequiredArgsConstructor
 public class RepertoireMapperImpl implements RepertoireMapper {
+
+    private final CinemaHallMapper cinemaHallMapper;
 
 
     @Override
@@ -27,7 +31,7 @@ public class RepertoireMapperImpl implements RepertoireMapper {
             return RepertoireDto.builder()
                     .id(repertoire.getId())
                     .dateTimeStart(repertoire.getDataTimeStart().format(formatter))
-                    .cinemaHallId(cinemaHall2CinemaHallId(repertoire.getCinemaHall()))
+                    .cinemaHallDto(cinemaHallMapper.cinemaHallToCinemaHallDto(repertoire.getCinemaHall()))
                     .movieId(movie2MovieId(repertoire.getMovie()))
                     .build();
         }
@@ -41,8 +45,8 @@ public class RepertoireMapperImpl implements RepertoireMapper {
             return Repertoire.builder()
                     .id(repertoireDto.getId())
                     .dataTimeStart(LocalDateTime.parse(repertoireDto.getDateTimeStart()))
-                    .cinemaHall(cinemaHallId2CinemaHall(repertoireDto.getCinemaHallId()))
-                    .movie(movieIdToMovie(repertoireDto.getCinemaHallId()))
+                    .cinemaHall(cinemaHallMapper.cinemaHallDtoToCinemaHall(repertoireDto.getCinemaHallDto()))
+                    .movie(movieIdToMovie(repertoireDto.getMovieId()))
                     .build();
         }
     }
@@ -65,22 +69,6 @@ public class RepertoireMapperImpl implements RepertoireMapper {
                     .stream()
                     .map(this::repertoireToRepertoireDto)
                     .collect(Collectors.toSet());
-        }
-    }
-
-    private Long cinemaHall2CinemaHallId(CinemaHall cinemaHall) {
-        if (cinemaHall == null) {
-            return null;
-        } else {
-            return cinemaHall.getId();
-        }
-    }
-
-    private CinemaHall cinemaHallId2CinemaHall(Long id) {
-        if (id == null) {
-            return null;
-        } else {
-            return CinemaHall.builder().id(id).build();
         }
     }
 

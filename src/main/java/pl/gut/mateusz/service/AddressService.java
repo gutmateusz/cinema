@@ -11,15 +11,15 @@ import java.util.Set;
 public interface AddressService {
     Address addUserAddress(Address address) throws NotFoundUserException, NotValidAddressException;
 
-    Address updateUserAddress(Address address) throws NotFoundUserException, NotFoundAddressException, NotValidAddressException;
+    Address updateUserAddress(Long userId, Address address) throws NotFoundUserException, NotFoundAddressException, NotValidAddressException;
 
     Set<Address> getAddressesByUserId(Long userId);
 
-    void deleteAddressFromUser(Long addressId) throws NotFoundAddressException, NotFoundUserException;
+    void deleteAddressFromUser(Long userId, Long addressId) throws NotFoundAddressException, NotFoundUserException;
 
-    Address addCinemaAddress(Address address) throws NotFoundCinemaException, NotValidAddressException;
+    Address addCinemaAddress(Long cinemaId, Address address) throws NotFoundCinemaException, NotValidAddressException;
 
-    Address updateCinemaAddress(Address address) throws NotFoundCinemaException, NotFoundAddressException, NotValidAddressException;
+    Address updateCinemaAddress(Long cinemaId, Address address) throws NotFoundCinemaException, NotFoundAddressException, NotValidAddressException;
 
     Address getAddressByCinemaId(Long cinemaId) throws NotFoundAddressException;
 

@@ -8,10 +8,10 @@ import pl.gut.mateusz.exception.*;
 
 public interface TicketService {
     Ticket buyByInternet(Ticket ticket) throws NotValidTicketException, NotFoundCustomerException,
-            NotValidCinemaHallException, NotFoundRepertoireException;
+            NotValidCinemaHallException, NotFoundRepertoireException, NotFoundPriceException;
 
-    Ticket buyOnSite(Ticket ticket) throws NotValidCinemaHallException, NotFoundRepertoireException,
-            NotFoundEmployeeException, NotFoundCustomerException, NotValidTicketException;
+    Ticket buyOnSite(Long customerId, Ticket ticket) throws NotValidCinemaHallException, NotFoundRepertoireException,
+            NotFoundEmployeeException, NotFoundCustomerException, NotValidTicketException, NotFoundPriceException;
 
     Ticket update(Ticket ticket) throws NotValidTicketException, NotValidCinemaHallException, NotFountTicketException;
 

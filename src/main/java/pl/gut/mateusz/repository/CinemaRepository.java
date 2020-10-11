@@ -20,4 +20,6 @@ public interface CinemaRepository extends JpaRepository<Cinema, Long> {
                                                                                  Integer number);
 
     Set<Cinema> findByAddress_CityAndDeleted(String city, boolean deleted);
+
+    Set<Cinema> findByAndDeleted(boolean deleted);
 }

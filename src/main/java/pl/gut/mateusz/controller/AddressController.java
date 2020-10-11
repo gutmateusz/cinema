@@ -46,13 +46,13 @@ public class AddressController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/cinemas")
-    public ResponseEntity<ApiResponseDto<AddressDto>> saveCinemaAddress(@RequestBody @Valid AddressDto addressDto) {
+    @PostMapping("/cinemas/{id}")
+    public ResponseEntity<ApiResponseDto<AddressDto>> saveCinemaAddress(@PathVariable Long id, @RequestBody @Valid AddressDto addressDto) {
         Address address = addressMapper.addressDtoToAddress(addressDto);
         Address addressToReturn;
 
         try {
-            addressToReturn = addressService.addCinemaAddress(address);
+            addressToReturn = addressService.addCinemaAddress(id, address);
         } catch (NotFoundCinemaException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
         } catch (NotValidAddressException e) {
@@ -64,13 +64,13 @@ public class AddressController {
     }
 
     @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#addressDto.id) || hasAnyRole('SELLER', 'ADMIN')")
-    @PutMapping("/users")
-    public ResponseEntity<ApiResponseDto<AddressDto>> updateUserAddress(@RequestBody @Valid AddressDto addressDto) {
+    @PutMapping("/users/{id}")
+    public ResponseEntity<ApiResponseDto<AddressDto>> updateUserAddress(@PathVariable Long id, @RequestBody @Valid AddressDto addressDto) {
         Address address = addressMapper.addressDtoToAddress(addressDto);
         Address addressToReturn;
 
         try {
-            addressToReturn = addressService.updateUserAddress(address);
+            addressToReturn = addressService.updateUserAddress(id, address);
         } catch (NotFoundUserException | NotValidAddressException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
         } catch (NotFoundAddressException e) {
@@ -81,14 +81,14 @@ public class AddressController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#addressDto.id) || hasAnyRole('SELLER', 'ADMIN')")
-    @PutMapping("/cinemas")
-    public ResponseEntity<ApiResponseDto<AddressDto>> updateCinemaAddress(@RequestBody @Valid AddressDto addressDto) {
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/cinemas/{id}")
+    public ResponseEntity<ApiResponseDto<AddressDto>> updateCinemaAddress(@PathVariable Long id, @RequestBody @Valid AddressDto addressDto) {
         Address address = addressMapper.addressDtoToAddress(addressDto);
         Address addressToReturn;
 
         try {
-            addressToReturn = addressService.updateCinemaAddress(address);
+            addressToReturn = addressService.updateCinemaAddress(id, address);
         } catch (NotFoundCinemaException | NotValidAddressException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
         } catch (NotFoundAddressException e) {
@@ -125,11 +125,11 @@ public class AddressController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#id) || hasAnyRole('SELLER','ADMIN')")
-    @DeleteMapping("/{id}/users")
-    public ResponseEntity<ApiResponseDto<Boolean>> deleteUserAddress(@PathVariable Long id) {
+    @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#addressId) || hasAnyRole('SELLER','ADMIN')")
+    @DeleteMapping("/{addressId}/users/{userId}")
+    public ResponseEntity<ApiResponseDto<Boolean>> deleteUserAddress(@PathVariable Long userId, @PathVariable Long addressId) {
         try {
-            addressService.deleteAddressFromUser(id);
+            addressService.deleteAddressFromUser(userId, addressId);
         } catch (NotFoundUserException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
         } catch (NotFoundAddressException e) {

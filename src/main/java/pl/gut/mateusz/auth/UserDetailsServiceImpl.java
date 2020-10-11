@@ -16,10 +16,12 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class UserDetailsServiceImpl implements UserDetailsService {
 
+    public static final String USER_DOES_NOT_EXIST_IN_DATABASE = "User does not exist in database";
+
     private final UserRepository<pl.gut.mateusz.domain.dao.User> userRepository;
 
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String email) {
         return userRepository
                 .findByEmailAndDeletedAndBlocked(email, false, false)
                 .filter(user -> {

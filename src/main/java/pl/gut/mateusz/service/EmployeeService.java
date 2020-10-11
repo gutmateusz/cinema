@@ -10,7 +10,7 @@ import pl.gut.mateusz.exception.NotValidEmployeeException;
 public interface EmployeeService {
     Employee save(Employee employee) throws NotValidEmployeeException, NotFoundCinemaException;
 
-    Employee update(Employee employee) throws NotFoundEmployeeException, NotValidEmployeeException, NotFoundCinemaException;
+    Employee update(Long employeeId,Employee employee) throws NotFoundEmployeeException, NotValidEmployeeException, NotFoundCinemaException;
 
     Employee getById(Long id) throws NotFoundEmployeeException;
 

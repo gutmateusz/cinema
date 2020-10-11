@@ -41,8 +41,8 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public Customer update(Customer customer) throws NotFoundCustomerException, NotValidCustomerException, NotValidAgeUserException, NotAgreedCustomerException {
-        Customer currentCustomer = getCurrent();
+    public Customer update(Long customerId, Customer customer) throws NotFoundCustomerException, NotValidCustomerException, NotValidAgeUserException, NotAgreedCustomerException {
+        Customer currentCustomer = getById(customerId);
         ageCounter(customer);
 
         if (!currentCustomer.getEmail().equals(customer.getEmail())) {
@@ -56,8 +56,8 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public Customer updateOnSite(Customer customer) throws NotValidCustomerException, NotFoundCustomerException, NotAgreedCustomerException {
-        Customer customerToUpdate = getById(customer.getId());
+    public Customer updateOnSite(Long customerId, Customer customer) throws NotValidCustomerException, NotFoundCustomerException, NotAgreedCustomerException {
+        Customer customerToUpdate = getById(customerId);
 
         if (!customerToUpdate.getEmail().equals(customer.getEmail())) {
             checkEmailToUpdate(customer.getEmail());
