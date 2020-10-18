@@ -15,4 +15,6 @@ public interface TicketMapper {
     Set<TicketDto> listTicketToListTicketDto(Set<Ticket> tickets);
 
     Page<TicketDto> pageTicketToPageTicketDto(Page<Ticket> tickets);
+
+    void ticketDtoToTicket(Ticket dbTicket, TicketDto ticketDto);
 }

@@ -13,7 +13,7 @@ public interface TicketService {
     Ticket buyOnSite(Long customerId, Ticket ticket) throws NotValidCinemaHallException, NotFoundRepertoireException,
             NotFoundEmployeeException, NotFoundCustomerException, NotValidTicketException, NotFoundPriceException;
 
-    Ticket update(Ticket ticket) throws NotValidTicketException, NotValidCinemaHallException, NotFountTicketException;
+    Ticket update(Long ticketId, Ticket destTicket) throws NotValidTicketException, NotValidCinemaHallException, NotFountTicketException;
 
     Ticket getById(Long id) throws NotFountTicketException;
 

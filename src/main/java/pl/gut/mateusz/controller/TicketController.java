@@ -69,14 +69,14 @@ public class TicketController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#ticketDto.customerId) || hasAnyRole('SELLER', 'ADMIN')")
-    @PutMapping
-    public ResponseEntity<ApiResponseDto<TicketDto>> updateTicket(@RequestBody @Valid TicketDto ticketDto) {
-        Ticket ticket = ticketMapper.ticketDtoToTicket(ticketDto);
+   // @PreAuthorize("@securityServiceImpl.hasAccessToUser(#ticketDto.customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponseDto<TicketDto>> updateTicket(@RequestBody @Valid TicketDto ticketDto, @PathVariable Long id) {
         Ticket ticketToUpdate;
+        Ticket ticket = ticketMapper.ticketDtoToTicket(ticketDto);
 
         try {
-            ticketToUpdate = ticketService.update(ticket);
+            ticketToUpdate = ticketService.update(id, ticket);
         } catch (NotValidTicketException | NotValidCinemaHallException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
                     HttpStatus.BAD_REQUEST);

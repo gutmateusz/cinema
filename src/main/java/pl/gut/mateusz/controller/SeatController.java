@@ -6,13 +6,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dto.ApiErrorCodeEnum;
 import pl.gut.mateusz.domain.dto.ApiResponseDto;
-import pl.gut.mateusz.domain.dto.SeatDto;
 import pl.gut.mateusz.domain.dto.SeatResponseDto;
 import pl.gut.mateusz.exception.NotFoundRepertoireException;
 import pl.gut.mateusz.mapper.apiresponse.ApiResponseMapperNotificator;
 import pl.gut.mateusz.service.SeatService;
 
-import java.util.Set;
 
 @RestController
 @RequiredArgsConstructor

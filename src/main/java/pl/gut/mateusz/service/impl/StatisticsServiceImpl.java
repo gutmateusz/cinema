@@ -14,6 +14,7 @@ import pl.gut.mateusz.repository.TicketRepository;
 import pl.gut.mateusz.repository.projection.MovieGenreStatistics;
 import pl.gut.mateusz.repository.projection.MovieMonthsStatistics;
 import pl.gut.mateusz.service.StatisticsService;
+import pl.gut.mateusz.utils.date.DateFromAndToValidator;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

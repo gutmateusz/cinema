@@ -37,19 +37,9 @@ public class TicketMapperImpl implements TicketMapper {
 
     @Override
     public Ticket ticketDtoToTicket(TicketDto ticketDto) {
-        if (ticketDto == null) {
-            return null;
-        } else {
-            return Ticket.builder()
-                    .id(ticketDto.getId())
-                    .rowNo(ticketDto.getRowNo())
-                    .columnNo(ticketDto.getColumnNo())
-                    .price(priceMapper.priceDtoToPrice(ticketDto.getPrice()))
-                    .customer(customerId2Customer(ticketDto.getCustomerId()))
-                    .employee(employee2EmployeeId(ticketDto.getEmployeeId()))
-                    .repertoire(repertoireId2Repertoire(ticketDto.getRepertoireId()))
-                    .build();
-        }
+        Ticket db = new Ticket();
+        ticketDtoToTicket(db, ticketDto);
+        return db;
     }
 
     @Override
@@ -71,6 +61,17 @@ public class TicketMapperImpl implements TicketMapper {
         } else {
             return tickets.map(this::ticketToTicketDto);
         }
+    }
+
+    @Override
+    public void ticketDtoToTicket(Ticket dbTicket, TicketDto ticketDto) {
+        dbTicket.setId(ticketDto.getId());
+        dbTicket.setRowNo(ticketDto.getRowNo());
+        dbTicket.setColumnNo(ticketDto.getColumnNo());
+        dbTicket.setPrice(priceMapper.priceDtoToPrice(ticketDto.getPrice()));
+        dbTicket.setCustomer(customerId2Customer(ticketDto.getCustomerId()));
+        dbTicket.setEmployee(employee2EmployeeId(ticketDto.getEmployeeId()));
+        dbTicket.setRepertoire(repertoireId2Repertoire(ticketDto.getRepertoireId()));
     }
 
     private Long customer2CustomerId(Customer customer) {

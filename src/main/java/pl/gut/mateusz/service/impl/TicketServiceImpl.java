@@ -75,11 +75,11 @@ public class TicketServiceImpl implements TicketService {
 
     @Transactional
     @Override
-    public Ticket update(Ticket ticket) throws NotValidTicketException, NotValidCinemaHallException, NotFountTicketException {
-        Ticket ticketFromDb = getById(ticket.getId());
+    public Ticket update(Long ticketId, Ticket ticket) throws NotValidTicketException, NotValidCinemaHallException, NotFountTicketException {
+        Ticket ticketFromDb = getById(ticketId);
 
         if (!ticketFromDb.getColumnNo().equals(ticket.getColumnNo()) && !ticketFromDb.getRowNo().equals(ticket.getRowNo())) {
-            checkCinemaHallSize(ticket.getRepertoire().getCinemaHall().getId(), ticket.getRowNo(), ticket.getColumnNo());
+            checkCinemaHallSize(ticketFromDb.getRepertoire().getCinemaHall().getId(), ticket.getRowNo(), ticket.getColumnNo());
             checkExistingTicketAndSeat(ticket);
         }
         ticket.setId(ticketFromDb.getId());
