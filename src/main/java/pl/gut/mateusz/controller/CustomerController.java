@@ -1,9 +1,10 @@
 package pl.gut.mateusz.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dto.*;
@@ -16,7 +17,6 @@ import pl.gut.mateusz.mapper.apiresponse.ApiResponseMapperNotificator;
 import pl.gut.mateusz.service.CustomerService;
 
 import javax.validation.Valid;
-import java.util.Set;
 
 @RestController
 @RequiredArgsConstructor
@@ -27,7 +27,7 @@ public class CustomerController {
     private final CustomerMapper customerMapper;
 
     @PostMapping
-    public ResponseEntity<ApiResponseDto<UserDto>> saveCustomer(@RequestBody @Valid UserDto userDto) {
+    public ResponseEntity<ApiResponseDto<UserDto>> addCustomer(@RequestBody @Valid UserDto userDto) {
         Customer customer = customerMapper.userDtoToCustomer(userDto);
         Customer customerToReturn;
 
@@ -42,9 +42,10 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId)")
-    @PutMapping("/customers/{customerId}")
-    public ResponseEntity<ApiResponseDto<UserDto>> updateCustomer(@PathVariable Long customerId, @RequestBody @Valid UserDto userDto) {
+    //    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    @PutMapping("/{customerId}")
+    public ResponseEntity<ApiResponseDto<UserDto>> updateCustomer(@PathVariable Long customerId,
+                                                                  @RequestBody @Valid UserDto userDto) {
         Customer customer = customerMapper.userDtoToCustomer(userDto);
         Customer customerToReturn;
 
@@ -62,27 +63,8 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
-    @PutMapping("/site/{customerId}")
-    public ResponseEntity<ApiResponseDto<UserDto>> updateCustomerOnSIte(@PathVariable Long customerId, @RequestBody @Valid UserDto userDto) {
-        Customer customer = customerMapper.userDtoToCustomer(userDto);
-        Customer customerToReturn;
 
-        try {
-            customerToReturn = customerService.updateOnSite(customerId, customer);
-        } catch (NotValidCustomerException | NotAgreedCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
-        } catch (NotFoundCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
-        }
-
-        UserDto dto = customerMapper.customerToUserDto(customerToReturn);
-        return ApiResponseMapperNotificator.responseEntity(dto);
-    }
-
-    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    //  @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
     @GetMapping("/{customerId}")
     public ResponseEntity<ApiResponseDto<UserDto>> getCustomerById(@PathVariable Long customerId) {
         Customer customerToReturn;
@@ -98,7 +80,7 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("isAuthenticated()")
+    //  @PreAuthorize("isAuthenticated()")
     @GetMapping("/current")
     public ResponseEntity<ApiResponseDto<UserDto>> getCurrentCustomer() {
         Customer customerToReturn;
@@ -114,22 +96,21 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    //  @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
-    public ResponseEntity<ApiResponseDto<Set<UserDto>>> getAllCustomers() {
-        Set<Customer> customers = customerService.getAllCustomers();
-        Set<UserDto> customerToReturn;
-
-        customerToReturn = customerMapper.setCustomerToSetUserDto(customers);
+    public ResponseEntity<ApiResponseDto<Page<UserDto>>> getCustomersPage(@RequestParam Integer page,
+                                                                          @RequestParam Integer size) {
+        Page<Customer> customers = customerService.getCustomerPage(PageRequest.of(page, size));
+        Page<UserDto> customerToReturn = customerMapper.pageCustomerToPageUserDto(customers);
 
         return ApiResponseMapperNotificator.responseEntity(customerToReturn);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
-    @DeleteMapping("/{customerId}")
-    public ResponseEntity<ApiResponseDto<Boolean>> deleteCustomer(@PathVariable Long customerId) {
+    //  @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponseDto<Boolean>> deleteCustomer(@PathVariable Long id) {
         try {
-            customerService.deleteById(customerId);
+            customerService.deleteById(id);
         } catch (NotFoundCustomerException e) {
             return ApiResponseMapperNotificator.responseEntityException(e,
                     ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
@@ -150,7 +131,7 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    // @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/blocking/{customerId}")
     public ResponseEntity<ApiResponseDto<Boolean>> blockCustomer(@PathVariable Long customerId) {
         try {

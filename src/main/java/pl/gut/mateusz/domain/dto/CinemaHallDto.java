@@ -11,6 +11,7 @@ import javax.validation.constraints.Positive;
 @Builder
 public class CinemaHallDto {
     private Long id;
+
     @NotBlank(message = "name can not be blank")
     private String name;
 
@@ -20,6 +21,6 @@ public class CinemaHallDto {
     @Positive(message = "height must be positive")
     private Integer height;
 
-    @Positive(message = "cinema id must be positive")
+    @Positive(message = "cinemaId must be positive")
     private Long cinemaId;
 }

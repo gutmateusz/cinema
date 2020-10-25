@@ -122,8 +122,15 @@ public class MovieServiceImpl implements MovieService {
     }
 
     private void addUrlPosterAndDescription(Movie movie, Movie movieToSave) {
-        movieToSave.setMovieUrl(movie.getMovieUrl());
+        String movieLink = movie.getMovieUrl();
+        movieToSave.setMovieUrl(linkConverter(movieLink));
         movieToSave.setPosterUrl(movie.getPosterUrl());
         movieToSave.setDescription(movie.getDescription());
+    }
+
+    private String linkConverter(String link) {
+        String[] array = link.split("=");
+
+        return "https://www.youtube.com/embed/".concat(array[1]);
     }
 }

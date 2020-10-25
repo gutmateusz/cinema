@@ -26,7 +26,7 @@ public class SeatController {
             responseDto = seatService.takenSeats(repertoireId);
         } catch (NotFoundRepertoireException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003,
-                    HttpStatus.BAD_REQUEST);
+                    HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(responseDto);

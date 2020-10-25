@@ -11,7 +11,7 @@ import java.util.Set;
 public interface AddressService {
     Address addUserAddress(Address address) throws NotFoundUserException, NotValidAddressException;
 
-    Address updateUserAddress(Long userId, Address address) throws NotFoundUserException, NotFoundAddressException, NotValidAddressException;
+    Address updateUserAddress(Long addressId, Long userId, Address address) throws NotFoundUserException, NotFoundAddressException, NotValidAddressException;
 
     Set<Address> getAddressesByUserId(Long userId);
 
@@ -23,7 +23,7 @@ public interface AddressService {
 
     Address getAddressByCinemaId(Long cinemaId) throws NotFoundAddressException;
 
-    void deleteAddressFromCinema(Long addressId) throws NotFoundAddressException, NotFoundCinemaException, NotValidAddressException;
+    void deleteAddressFromCinema(Long addressId) throws NotFoundAddressException, NotValidAddressException;
 
     Address getById(Long addressId) throws NotFoundAddressException;
 }

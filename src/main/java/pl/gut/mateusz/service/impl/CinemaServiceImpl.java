@@ -13,6 +13,7 @@ import pl.gut.mateusz.service.CinemaService;
 import java.util.Optional;
 import java.util.Set;
 
+
 @Service
 @RequiredArgsConstructor
 public class CinemaServiceImpl implements CinemaService {
@@ -20,7 +21,6 @@ public class CinemaServiceImpl implements CinemaService {
     public static final String CINEMA_DOES_NOT_EXIST_IN_DATABASE = "Cinema does not exist in database";
     public static final String CINEMA_ALREADY_EXISTS_IN_DATABASE = "Cinema already exists in database";
     private final CinemaRepository cinemaRepository;
-
 
     @Override
     public Cinema save(Cinema cinema) throws NotValidCinemaException {
@@ -37,15 +37,15 @@ public class CinemaServiceImpl implements CinemaService {
                 .orElseThrow(() -> new NotFoundCinemaException(CINEMA_DOES_NOT_EXIST_IN_DATABASE));
     }
 
+
     @Override
-    public Cinema update(Long cinemaId, Cinema cinema) throws NotValidCinemaException, NotFoundCinemaException {
-        Cinema cinemaFromDb = getById(cinemaId);
+    public Cinema update(Long cinemaId, Cinema cinema) throws NotFoundCinemaException, NotValidCinemaException {
         Cinema cinemaToUpdate = resolveOrGetCinema(cinema);
+        Cinema cinemaFromDb = getById(cinemaId);
 
-        cinemaToUpdate.setId(cinemaFromDb.getId());
-        cinemaToUpdate.setCreatedDate(cinemaFromDb.getCreatedDate());
+        cinemaFromDb.setName(cinemaToUpdate.getName());
 
-        return cinemaRepository.save(cinemaToUpdate);
+        return cinemaRepository.save(cinemaFromDb);
     }
 
     @Override
@@ -73,15 +73,23 @@ public class CinemaServiceImpl implements CinemaService {
 
     private Cinema resolveOrGetCinema(Cinema cinema) throws NotValidCinemaException {
         Cinema cinemaToReturn;
-        Optional<Cinema> optionalCinema = cinemaRepository
-                .findByNameAndAddress_CityAndAddress_StreetAndAddress_Number(cinema.getName(), cinema.getAddress().getCity(),
-                        cinema.getAddress().getStreet(), cinema.getAddress().getNumber());
+        Optional<Cinema> optionalCinema = cinemaRepository.findByName(cinema.getName());
 
-        if (optionalCinema.isEmpty()) {
+        if (optionalCinema.isPresent()) {
+            cinemaToReturn = optionalCinema.get();
+            checkIfNameIsDeleted(cinemaToReturn);
+        } else {
             cinemaToReturn = cinema;
+        }
+        return cinemaToReturn;
+    }
+
+    private Cinema checkIfNameIsDeleted(Cinema cinema) throws NotValidCinemaException {
+        if (cinema.isDeleted()) {
+            cinema.setDeleted(false);
         } else {
             throw new NotValidCinemaException(CINEMA_ALREADY_EXISTS_IN_DATABASE);
         }
-        return cinemaToReturn;
+        return cinema;
     }
 }

@@ -44,11 +44,11 @@ public class AddressServiceImpl implements AddressService {
 
     @Transactional
     @Override
-    public Address updateUserAddress(Long userId, Address address) throws NotFoundUserException, NotFoundAddressException, NotValidAddressException {
+    public Address updateUserAddress(Long addressId, Long userId, Address address) throws NotFoundUserException, NotFoundAddressException, NotValidAddressException {
         User currentUser = getUserById(userId);
         Address addressAfterUpdate = resolveOrGetAddress(address);
 
-        deleteAddressFromUser(userId, address.getId());
+        deleteAddressFromUser(userId, addressId);
         assignAddressToCustomer(currentUser, addressAfterUpdate);
 
         return addressRepository.save(addressAfterUpdate);
@@ -69,18 +69,22 @@ public class AddressServiceImpl implements AddressService {
         currentUser.getAddresses().removeIf(address -> address.getId().equals(addressId));
         if (isAvailableForSoftRemove(addressToRemove)) {
             addressToRemove.setDeleted(true);
-        } else {
-            throw new NotFoundAddressException("Can not remove address from user");
         }
 
         addressRepository.save(addressToRemove);
     }
 
     @Transactional
-    @Override
+    @Override // zalozenie: adres do kina nie powinien miec adresu
     public Address addCinemaAddress(Long cinemaId, Address address) throws NotFoundCinemaException, NotValidAddressException {
+        Address addressToReturn;
         Cinema currentCinema = getCinemaFromDb(cinemaId);
-        Address addressToReturn = resolveOrGetAddress(address);
+
+        if (currentCinema.getAddress() == null) {
+            addressToReturn = resolveOrGetAddress(address);
+        } else {
+            throw new NotValidAddressException("Cinema has already address");
+        }
 
         checkIfTakenByOtherCinema(currentCinema, addressToReturn);
 
@@ -88,10 +92,10 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Transactional
-    @Override
+    @Override // zalozenie: adres do kina nie powinien miec adresu
     public Address updateCinemaAddress(Long cinemaId, Address address) throws NotFoundCinemaException, NotFoundAddressException, NotValidAddressException {
         Cinema cinema = getCinemaFromDb(cinemaId);
-        Address addressBeforeUpdate = getAddressByCinemaId(address.getId());
+        Address addressBeforeUpdate = getAddressByCinemaId(cinema.getId());
         Address addressAfterUpdate = resolveOrGetAddress(address);
 
         addressBeforeUpdate.setCinema(null);
@@ -113,17 +117,16 @@ public class AddressServiceImpl implements AddressService {
 
     @Transactional
     @Override
-    public void deleteAddressFromCinema(Long addressId) throws NotFoundAddressException, NotFoundCinemaException, NotValidAddressException {
-        Address addressToUpdate = getAddressByCinemaId(addressId);
-        Cinema cinemaToRemove = getCinemaFromDb(addressToUpdate.getCinema().getId());
+    public void deleteAddressFromCinema(Long addressId) throws NotFoundAddressException, NotValidAddressException {
+        Address addressToRemove = getById(addressId);
 
-        if (addressToUpdate.getCinema() == cinemaToRemove) {
-            addressToUpdate.setCinema(null);
+        if (addressToRemove.getCinema() != null) {
+            addressToRemove.setCinema(null);
         } else {
-            throw new NotValidAddressException("Can not remove address");
+            throw new NotValidAddressException(ADDRESS_DOES_NOT_EXIST_IN_DATABASE);
         }
 
-        addressRepository.save(addressToUpdate);
+        addressRepository.save(addressToRemove);
     }
 
     @Override
@@ -151,7 +154,7 @@ public class AddressServiceImpl implements AddressService {
 
         if (optionalAddress.isPresent()) {
             addressToReturn = optionalAddress.get();
-            if (addressToReturn.getCinema() != null) {
+            if (addressToReturn.getCinema() == null) {
                 if (addressToReturn.isDeleted()) {
                     addressToReturn.setDeleted(false);
                 }
@@ -201,7 +204,7 @@ public class AddressServiceImpl implements AddressService {
     }
 
     private void checkIfTakenByOtherCinema(Cinema currentCinema, Address addressToReturn) throws NotValidAddressException {
-        if (addressToReturn.getCinema() == null) {
+        if (addressToReturn.getCinema() == null ) {
             currentCinema.setAddress(addressToReturn);
             addressToReturn.setCinema(currentCinema);
         } else {

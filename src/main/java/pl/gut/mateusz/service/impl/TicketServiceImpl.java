@@ -72,27 +72,24 @@ public class TicketServiceImpl implements TicketService {
                 .orElseThrow(() -> new NotFountTicketException(TICKET_DOES_NOT_EXIST_IN_DATABASE));
     }
 
-
     @Transactional
     @Override
-    public Ticket update(Long ticketId, Ticket ticket) throws NotValidTicketException, NotValidCinemaHallException, NotFountTicketException {
+    public Ticket changeSeats(Long ticketId, Ticket ticket) throws NotValidTicketException, NotValidCinemaHallException, NotFountTicketException {
         Ticket ticketFromDb = getById(ticketId);
 
-        if (!ticketFromDb.getColumnNo().equals(ticket.getColumnNo()) && !ticketFromDb.getRowNo().equals(ticket.getRowNo())) {
+        if (!ticketFromDb.getColumnNo().equals(ticket.getColumnNo()) || !ticketFromDb.getRowNo().equals(ticket.getRowNo())) {
             checkCinemaHallSize(ticketFromDb.getRepertoire().getCinemaHall().getId(), ticket.getRowNo(), ticket.getColumnNo());
             checkExistingTicketAndSeat(ticket);
         }
-        ticket.setId(ticketFromDb.getId());
-        ticket.setCreatedDate(ticketFromDb.getCreatedDate());
+        ticketFromDb.setRowNo(ticket.getRowNo());
+        ticketFromDb.setColumnNo(ticket.getColumnNo());
 
-        if (ticketFromDb.getEmployee() != null) {
-            ticket.setEmployee(ticketFromDb.getEmployee());
+        if (ticket.getEmployee() != null) {
+            ticketFromDb.setEmployee(ticket.getEmployee());
+
         }
 
-        ticket.setId(ticketFromDb.getId());
-        ticket.setCreatedDate(ticketFromDb.getCreatedDate());
-
-        return ticketRepository.save(ticket);
+        return ticketRepository.save(ticketFromDb);
     }
 
 
@@ -126,16 +123,9 @@ public class TicketServiceImpl implements TicketService {
     }
 
     @Override
-    public void suspendTicket(Long id) throws NotValidTicketException, NotFountTicketException {
+    public void suspendTicket(Long id) throws NotFountTicketException {
         Ticket ticket = getById(id);
-
-
-        if (ChronoUnit.HOURS.between(LocalDateTime.now(), ticket.getRepertoire().getDataTimeStart()) >= 8
-                && ticket.getTicketStatus().equals(TicketStatus.ORDERED)) {
-            ticket.setTicketStatus(TicketStatus.SUSPENDED);
-        } else {
-            throw new NotValidTicketException("Too late to cancel ticket");
-        }
+        ticket.setTicketStatus(TicketStatus.SUSPENDED);
 
         ticketRepository.save(ticket);
     }
@@ -206,13 +196,13 @@ public class TicketServiceImpl implements TicketService {
         return repertoireToReturn;
     }
 
-    private void checkCinemaHallSize(Long cinemaHallId, Integer rowNO, Integer columnNo) throws NotValidCinemaHallException {
+    private void checkCinemaHallSize(Long cinemaHallId, Integer rowNo, Integer columnNo) throws NotValidCinemaHallException {
         Optional<CinemaHall> optionalCinemaHall = cinemaHallRepository.findByIdAndDeleted(cinemaHallId, false);
 
         if (optionalCinemaHall.isPresent()) {
             CinemaHall cinemaHall = optionalCinemaHall.get();
 
-            if (cinemaHall.getWidth().compareTo(rowNO) < 0 || cinemaHall.getHeight().compareTo(columnNo) < 0) {
+            if (cinemaHall.getWidth().compareTo(rowNo) < 0 || cinemaHall.getHeight().compareTo(columnNo) < 0) {
                 throw new NotValidCinemaHallException("Size of the cinema hall is lower than requested");
             }
         }

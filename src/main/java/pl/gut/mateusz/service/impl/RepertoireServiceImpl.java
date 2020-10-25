@@ -40,9 +40,9 @@ public class RepertoireServiceImpl implements RepertoireService {
         Repertoire repertoireToSave = getOrResolve(repertoire);
 
         repertoireToSave.setMovie(movie);
-        repertoire.setCinemaHall(cinemaHall);
+        repertoireToSave.setCinemaHall(cinemaHall);
 
-        return repertoireRepository.save(repertoire);
+        return repertoireRepository.save(repertoireToSave);
     }
 
     @Override
@@ -57,16 +57,15 @@ public class RepertoireServiceImpl implements RepertoireService {
     @Override
     public Repertoire update(Long repertoireId, Repertoire repertoire) throws NotFoundCinemaHallException, NotFoundMovieException, NotValidRepertoireException, NotFoundRepertoireException {
         Repertoire repertoireFromDb = getById(repertoireId);
-        Repertoire repertoireToUpdate = getOrResolve(repertoire);
+        Repertoire repertoireToUpdate = checkIfExistsInDb(repertoire);
         Movie movie = getMovie(repertoire.getMovie().getId());
         CinemaHall cinemaHall = getCinemaHall(repertoire.getCinemaHall().getId());
 
-        repertoireToUpdate.setCreatedDate(repertoireFromDb.getCreatedDate());
-        repertoireToUpdate.setId(repertoireFromDb.getId());
-        repertoireToUpdate.setMovie(movie);
-        repertoireToUpdate.setCinemaHall(cinemaHall);
+        repertoireFromDb.setDataTimeStart(repertoireToUpdate.getDataTimeStart());
+        repertoireFromDb.setMovie(movie);
+        repertoireFromDb.setCinemaHall(cinemaHall);
 
-        return repertoireRepository.save(repertoireToUpdate);
+        return repertoireRepository.save(repertoireFromDb);
     }
 
     @Override
@@ -112,6 +111,23 @@ public class RepertoireServiceImpl implements RepertoireService {
 
         } else {
             repertoireToReturn = repertoire;
+        }
+
+        return repertoireToReturn;
+    }
+
+
+    private Repertoire checkIfExistsInDb(Repertoire repertoire) throws NotValidRepertoireException {
+        Repertoire repertoireToReturn;
+        Optional<Repertoire> optionalRepertoire = repertoireRepository
+                .findByDataTimeStartAndMovie_IdAndCinemaHall_Id(
+                        repertoire.getDataTimeStart(), repertoire.getMovie().getId(), repertoire.getCinemaHall().getId());
+
+        if (optionalRepertoire.isEmpty()) {
+            repertoireToReturn = repertoire;
+
+        } else {
+           throw new NotValidRepertoireException(REPERTOIRE_ALREADY_EXISTS_IN_DATABASE);
         }
 
         return repertoireToReturn;

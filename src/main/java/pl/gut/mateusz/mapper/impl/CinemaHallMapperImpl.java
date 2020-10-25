@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dao.CinemaHall;
+import pl.gut.mateusz.domain.dto.CinemaDto;
 import pl.gut.mateusz.domain.dto.CinemaHallDto;
 import pl.gut.mateusz.mapper.CinemaHallMapper;
 
@@ -24,7 +25,7 @@ public class CinemaHallMapperImpl implements CinemaHallMapper {
                     .name(cinemaHall.getName())
                     .width(cinemaHall.getWidth())
                     .height(cinemaHall.getHeight())
-                    .cinemaId(cinemaHall.getCinema().getId())
+                    .cinemaId(cinemaToCinemaId(cinemaHall.getCinema()))
                     .build();
         }
     }
@@ -39,7 +40,7 @@ public class CinemaHallMapperImpl implements CinemaHallMapper {
                     .name(cinemaHallDto.getName())
                     .width(cinemaHallDto.getWidth())
                     .height(cinemaHallDto.getHeight())
-                    .cinema(Cinema.builder().id(cinemaHallDto.getCinemaId()).build())
+                    .cinema(cinemaIdToCinema(cinemaHallDto.getCinemaId()))
                     .build();
         }
     }
@@ -62,6 +63,22 @@ public class CinemaHallMapperImpl implements CinemaHallMapper {
             return null;
         } else {
             return cinemaHallPage.map(this::cinemaHallToCinemaHallDto);
+        }
+    }
+
+    private Long cinemaToCinemaId(Cinema cinema) {
+        if (cinema == null) {
+            return null;
+        } else {
+            return cinema.getId();
+        }
+    }
+
+    private Cinema cinemaIdToCinema(Long cinemaDtoId) {
+        if (cinemaDtoId == null) {
+            return null;
+        } else {
+            return Cinema.builder().id(cinemaDtoId).build();
         }
     }
 }

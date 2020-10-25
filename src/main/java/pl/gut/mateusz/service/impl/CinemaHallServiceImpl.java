@@ -26,9 +26,9 @@ public class CinemaHallServiceImpl implements CinemaHallService {
 
     @Transactional
     @Override
-    public CinemaHall save(CinemaHall cinemaHall) throws NotValidCinemaHallException, NotFoundCinemaException {
-        Cinema cinema = getCinema(cinemaHall.getCinema().getId());
-        CinemaHall cinemaHallToReturn = resolveOrdGetCinemaHall(cinemaHall);
+    public CinemaHall add(Long cinemaId, CinemaHall cinemaHall) throws NotValidCinemaHallException, NotFoundCinemaException {
+        Cinema cinema = getCinema(cinemaId);
+        CinemaHall cinemaHallToReturn = resolveOrdGetCinemaHall(cinemaId, cinemaHall);
         cinemaHallToReturn.setCinema(cinema);
 
         return cinemaHallRepository.save(cinemaHallToReturn);
@@ -44,22 +44,23 @@ public class CinemaHallServiceImpl implements CinemaHallService {
 
     @Transactional
     @Override
-    public CinemaHall update(Long cinemaHallId, CinemaHall cinemaHall) throws NotValidCinemaHallException, NotFoundCinemaException, NotFoundCinemaHallException {
+    public CinemaHall update(Long cinemaId, Long cinemaHallId, CinemaHall cinemaHall) throws NotValidCinemaHallException, NotFoundCinemaException, NotFoundCinemaHallException {
+        Cinema cinema = getCinema(cinemaId);
         CinemaHall cinemaHallDb = getById(cinemaHallId);
-        CinemaHall cinemaHallToUpdate = resolveOrdGetCinemaHall(cinemaHall);
-        Cinema cinema = getCinema(cinemaHall.getCinema().getId());
-        cinemaHallToUpdate.setCinema(cinema);
+        CinemaHall cinemaHallToUpdate = checkIfExistsInDb(cinemaId, cinemaHall);
 
-        cinemaHallToUpdate.setId(cinemaHallDb.getId());
-        cinemaHallToUpdate.setCreatedDate(cinemaHallDb.getCreatedDate());
+        cinemaHallDb.setCinema(cinema);
+        cinemaHallDb.setHeight(cinemaHallToUpdate.getHeight());
+        cinemaHallDb.setWidth(cinemaHallToUpdate.getWidth());
+        cinemaHallDb.setName(cinemaHallToUpdate.getName());
 
-        return cinemaHallRepository.save(cinemaHallToUpdate);
+        return cinemaHallRepository.save(cinemaHallDb);
     }
 
     @Override
     public void deleteCinemaHallFromCinema(Long cinemaHallId) throws NotFoundCinemaHallException {
         CinemaHall cinemaHall = getById(cinemaHallId);
-        deleteCinemaFromCinemaHall(cinemaHall);
+        cinemaHall.setDeleted(true);
 
         cinemaHallRepository.save(cinemaHall);
     }
@@ -81,11 +82,11 @@ public class CinemaHallServiceImpl implements CinemaHallService {
                 .orElseThrow(() -> new NotFoundCinemaException(CINEMA_HALL_DOES_NOT_EXIST_IN_DATABASE));
     }
 
-    private CinemaHall resolveOrdGetCinemaHall(CinemaHall cinemaHall) throws NotValidCinemaHallException {
+    private CinemaHall resolveOrdGetCinemaHall(Long cinemaId, CinemaHall cinemaHall) throws NotValidCinemaHallException {
         CinemaHall cinemaHallToReturn;
         Optional<CinemaHall> optionalCinemaHall = cinemaHallRepository
                 .findByNameAndWidthAndHeightAndCinema_Id(cinemaHall.getName(), cinemaHall.getWidth(),
-                        cinemaHall.getHeight(), cinemaHall.getCinema().getId());
+                        cinemaHall.getHeight(), cinemaId);
 
         if (optionalCinemaHall.isPresent()) {
             cinemaHallToReturn = optionalCinemaHall.get();
@@ -97,25 +98,25 @@ public class CinemaHallServiceImpl implements CinemaHallService {
             }
 
         } else {
-            cinemaHallToReturn = buildCinemaHall(cinemaHall);
+            cinemaHallToReturn = cinemaHall;
         }
 
         return cinemaHallToReturn;
     }
 
-    private CinemaHall buildCinemaHall(CinemaHall cinemaHall) {
-        return CinemaHall
-                .builder()
-                .name(cinemaHall.getName())
-                .width(cinemaHall.getWidth())
-                .height(cinemaHall.getHeight())
-                .build();
-    }
+    private CinemaHall checkIfExistsInDb(Long cinemaId, CinemaHall cinemaHall) throws NotValidCinemaHallException {
+        CinemaHall cinemaHallToReturn;
+        Optional<CinemaHall> optionalCinemaHall = cinemaHallRepository
+                .findByNameAndWidthAndHeightAndCinema_Id(cinemaHall.getName(), cinemaHall.getWidth(),
+                        cinemaHall.getHeight(), cinemaId);
 
-    private void deleteCinemaFromCinemaHall(CinemaHall cinemaHall) {
-        if (cinemaHall.getCinema() != null) {
-            cinemaHall.setDeleted(true);
-            cinemaHall.setCinema(null);
+        if (optionalCinemaHall.isEmpty()) {
+            cinemaHallToReturn = cinemaHall;
+
+        } else {
+            throw new NotValidCinemaHallException(CINEMA_HALL_ALREADY_EXISTS_IN_DATABASE);
         }
+
+        return cinemaHallToReturn;
     }
 }

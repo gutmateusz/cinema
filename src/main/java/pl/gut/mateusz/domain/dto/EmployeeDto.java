@@ -12,6 +12,5 @@ import javax.validation.constraints.Positive;
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
 public class EmployeeDto extends UserDto {
-
     private CinemaDto cinemaDto;
 }

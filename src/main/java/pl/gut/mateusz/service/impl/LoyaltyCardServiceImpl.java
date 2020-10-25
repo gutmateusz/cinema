@@ -31,8 +31,8 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
 
     @Transactional
     @Override
-    public LoyaltyCard save(Long customerId, LoyaltyCard loyaltyCard) throws NotFoundCustomerException, NotValidLoyaltyCardException {
-        LoyaltyCard loyaltyCardToSave = getLoyaltyCardToReturn(loyaltyCard);
+    public LoyaltyCard save(Long customerId) throws NotFoundCustomerException, NotValidLoyaltyCardException {
+        LoyaltyCard loyaltyCardToSave = getLoyaltyCardToReturn(customerId);
         Customer customer = getCustomerFromDB(customerId);
         loyaltyCardToSave.setCustomer(customer);
 
@@ -40,24 +40,28 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
     }
 
     @Override
-    public LoyaltyCard getById(Long id) throws NotFoundLoyaltyCardException {
-        Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository.findByIdAndDeleted(id, false);
+    public LoyaltyCard getById(Long loyaltyCardId) throws NotFoundLoyaltyCardException {
+        Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository.findByIdAndDeleted(loyaltyCardId, false);
 
         return optionalLoyaltyCard
                 .orElseThrow(() -> new NotFoundLoyaltyCardException(LOYALTY_CARD_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     @Override
-    public LoyaltyCard extend(Long id) throws NotFoundLoyaltyCardException {
-        LoyaltyCard loyaltyCard = getById(id);
-        loyaltyCard.setExpirationDate(loyaltyCard.getExpirationDate().plusYears(1));
+    public LoyaltyCard update(Long cardId, LoyaltyCard loyaltyCard) throws NotFoundLoyaltyCardException {
+        LoyaltyCard loyaltyCardDb = getById(cardId);
 
-        return loyaltyCardRepository.save(loyaltyCard);
+        loyaltyCardDb.setExpirationDate(loyaltyCard.getExpirationDate());
+        loyaltyCardDb.setDiscount(loyaltyCard.getDiscount());
+        loyaltyCardDb.setDeleted(loyaltyCard.isDeleted());
+
+        return loyaltyCardRepository.save(loyaltyCardDb);
     }
 
+
     @Override
-    public void deleteById(Long id) throws NotFoundLoyaltyCardException {
-        LoyaltyCard loyaltyCard = getById(id);
+    public void deleteById(Long loyaltyCardId) throws NotFoundLoyaltyCardException {
+        LoyaltyCard loyaltyCard = getById(loyaltyCardId);
         loyaltyCard.setDeleted(true);
 
         loyaltyCardRepository.save(loyaltyCard);
@@ -75,21 +79,22 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
                 .orElseThrow(() -> new NotFoundCustomerException(CUSTOMER_DOES_NOT_EXIST_IN_DATABASE));
     }
 
-    private LoyaltyCard getLoyaltyCardToReturn(LoyaltyCard loyaltyCard) throws NotValidLoyaltyCardException {
+    private LoyaltyCard getLoyaltyCardToReturn(Long customerId) throws NotValidLoyaltyCardException {
         LoyaltyCard loyaltyCardToReturn;
 
         Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository
-                .findByCustomer_IdAndDeleted(loyaltyCard.getCustomer().getId(), false);
+                .findByCustomer_IdAndDeleted(customerId, false);
 
         if (optionalLoyaltyCard.isPresent()) {
             throw new NotValidLoyaltyCardException("Customer already has an active loyalty card");
         } else {
-            loyaltyCardToReturn = grantBasicProperties(loyaltyCard);
+            loyaltyCardToReturn = grantBasicProperties();
         }
         return loyaltyCardToReturn;
     }
 
-    private LoyaltyCard grantBasicProperties(LoyaltyCard loyaltyCard) {
+    private LoyaltyCard grantBasicProperties() {
+        LoyaltyCard loyaltyCard = new LoyaltyCard();
         loyaltyCard.setExpirationDate(LocalDate.now().plusYears(1));
         loyaltyCard.setDiscount(new BigDecimal("0.02"));
 

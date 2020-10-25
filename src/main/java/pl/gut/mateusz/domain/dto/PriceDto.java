@@ -4,6 +4,7 @@ import lombok.*;
 import pl.gut.mateusz.domain.enums.PriceType;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 
 @Data
 @NoArgsConstructor
@@ -18,6 +19,7 @@ public class PriceDto  {
     @NotBlank(message = "price in PLN can not be blank")
     private String pricePln;
 
+    @NotNull
     private PriceType type;
 
     @NotBlank(message = "currency can not be blank")

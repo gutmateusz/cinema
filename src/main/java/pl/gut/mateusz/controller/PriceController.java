@@ -37,12 +37,12 @@ public class PriceController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PutMapping
-    public ResponseEntity<ApiResponseDto<PriceDto>> updatePrice(@RequestBody @Valid PriceDto priceDto) {
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponseDto<PriceDto>> updatePrice(@PathVariable Long id, @RequestBody @Valid PriceDto priceDto) {
         Price price = priceMapper.priceDtoToPrice(priceDto);
         Price priceToReturn;
 
-        priceToReturn = priceService.updatePrice(price);
+        priceToReturn = priceService.updatePrice(id, price);
 
         PriceDto dto = priceMapper.priceToPriceDto(priceToReturn);
         return ApiResponseMapperNotificator.responseEntity(dto);

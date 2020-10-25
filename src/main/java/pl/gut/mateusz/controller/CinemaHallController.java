@@ -5,7 +5,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.CinemaHall;
 import pl.gut.mateusz.domain.dto.*;
@@ -28,14 +27,14 @@ public class CinemaHallController {
     private final CinemaHallService cinemaHallService;
     private final CinemaHallMapper cinemaHallMapper;
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping
-    public ResponseEntity<ApiResponseDto<CinemaHallDto>> saveCinemaHall(@RequestBody @Valid CinemaHallDto cinemaHallDto) {
+    // @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/cinemas/{cinemaId}")
+    public ResponseEntity<ApiResponseDto<CinemaHallDto>> addCinemaHall(@PathVariable Long cinemaId, @RequestBody @Valid CinemaHallDto cinemaHallDto) {
         CinemaHall cinemaHall = cinemaHallMapper.cinemaHallDtoToCinemaHall(cinemaHallDto);
         CinemaHall cinemaHallToReturn;
 
         try {
-            cinemaHallToReturn = cinemaHallService.save(cinemaHall);
+            cinemaHallToReturn = cinemaHallService.add(cinemaId, cinemaHall);
         } catch (NotValidCinemaHallException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
                     HttpStatus.BAD_REQUEST);
@@ -48,14 +47,15 @@ public class CinemaHallController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/{cinemaHallId}")
-    public ResponseEntity<ApiResponseDto<CinemaHallDto>> updateCinemaHall(@PathVariable Long cinemaHallId, @RequestBody @Valid CinemaHallDto cinemaHallDto) {
+    //  @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/{cinemaHallId}/cinemas/{cinemaId}")
+    public ResponseEntity<ApiResponseDto<CinemaHallDto>> updateCinemaHall(@PathVariable Long cinemaId, @PathVariable Long cinemaHallId,
+                                                                          @RequestBody @Valid CinemaHallDto cinemaHallDto) {
         CinemaHall cinemaHall = cinemaHallMapper.cinemaHallDtoToCinemaHall(cinemaHallDto);
         CinemaHall cinemaHallToReturn;
 
         try {
-            cinemaHallToReturn = cinemaHallService.update(cinemaHallId, cinemaHall);
+            cinemaHallToReturn = cinemaHallService.update(cinemaId, cinemaHallId, cinemaHall);
         } catch (NotValidCinemaHallException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
         } catch (NotFoundCinemaException e) {
@@ -68,7 +68,7 @@ public class CinemaHallController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
+    // @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
     @GetMapping("/{cinemaHallId}")
     public ResponseEntity<ApiResponseDto<CinemaHallDto>> getCinemaHallById(@PathVariable Long cinemaHallId) {
         CinemaHall cinemaHallToReturn;
@@ -83,7 +83,7 @@ public class CinemaHallController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    // @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{cinemaHallId}")
     public ResponseEntity<ApiResponseDto<Boolean>> deleteCinemaHallById(@PathVariable Long cinemaHallId) {
         try {
@@ -94,7 +94,7 @@ public class CinemaHallController {
         return ApiResponseMapperNotificator.responseEntity((Boolean.TRUE));
     }
 
-    @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
+    //  @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
     @GetMapping("/cinemas/{cinemaId}")
     public ResponseEntity<ApiResponseDto<Set<CinemaHallDto>>> getCinemaHallsByCinemaId(@PathVariable Long cinemaId) {
         Set<CinemaHall> cinemaHalls = cinemaHallService.getByCinemaId(cinemaId);
@@ -103,7 +103,7 @@ public class CinemaHallController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
+    //  @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
     @GetMapping("/page/cinemas/{cinemaId}")
     public ResponseEntity<ApiResponseDto<Page<CinemaHallDto>>> getPageCinemaHallByCinemaId(@PathVariable Long cinemaId, @RequestParam Integer page,
                                                                                            @RequestParam Integer size) {

@@ -13,7 +13,7 @@ public interface PriceService {
 
     Price getPriceById(Long priceId) throws NotFoundPriceException;
 
-    Price updatePrice(Price price);
+    Price updatePrice(Long priceId, Price price);
 
     Set<Price> getPrices(ForeignCurrency currency, Long repertoireId) throws NotFoundRepertoireException, PriceNotFoundException;
 

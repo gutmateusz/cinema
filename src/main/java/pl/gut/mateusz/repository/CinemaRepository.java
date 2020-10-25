@@ -12,12 +12,11 @@ public interface CinemaRepository extends JpaRepository<Cinema, Long> {
 
     Optional<Cinema> findByIdAndDeleted(Long id, boolean deleted);
 
-    Optional<Cinema> findByIdAndDeleted(String id, boolean deleted);
+    Optional<Cinema> findByName(String name);
 
     Page<Cinema> findByAddress_CityAndDeleted(String city, boolean deleted, Pageable pageable);
 
-    Optional<Cinema> findByNameAndAddress_CityAndAddress_StreetAndAddress_Number(String name, String city, String street,
-                                                                                 Integer number);
+
 
     Set<Cinema> findByAddress_CityAndDeleted(String city, boolean deleted);
 

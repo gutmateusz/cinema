@@ -30,7 +30,6 @@ public class AddressMapperImpl implements AddressMapper {
                     .code(address.getCode())
                     .city(address.getCity())
                     .country(address.getCountry())
-                    .type(address.getType())
                     .cinemaId(cinema2CinemaId(address.getCinema()))
                     .build();
         }
@@ -50,7 +49,6 @@ public class AddressMapperImpl implements AddressMapper {
                     .code(addressDto.getCode())
                     .city(addressDto.getCity())
                     .country(addressDto.getCountry())
-                    .type(addressDto.getType())
                     .cinema(cinemaId2Cinema(addressDto.getCinemaId()))
                     .build();
         }

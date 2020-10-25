@@ -1,6 +1,7 @@
 package pl.gut.mateusz.auth;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -36,8 +37,16 @@ public class JWTAuthorizationFilter extends BasicAuthenticationFilter {
             return;
         }
 
-        Claims claims = Jwts.parser().setSigningKey(secretKey).parseClaimsJws(token.replace("Bearer ",
-                "")).getBody();
+        Claims claims;
+        try {
+            claims = Jwts.parser().setSigningKey(secretKey).parseClaimsJws(token.replace("Bearer ",
+                    "")).getBody();
+        } catch (ExpiredJwtException ex) {
+            logger.error("Token expired", ex);
+            SecurityContextHolder.getContext().setAuthentication(null);
+            response.setStatus(401);
+            return;
+        }
         String authorities = claims.get("authorities", String.class);
         List<SimpleGrantedAuthority> authorityList = new ArrayList<>();
 

@@ -1,7 +1,10 @@
 package pl.gut.mateusz.service.impl;
 
+import com.google.common.collect.Sets;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -37,36 +40,22 @@ public class CustomerServiceImpl implements CustomerService {
         customerToReturn.setAge(ageCounter(customer));
         customerToReturn.setAgreedWithPolicy(customer.isAgreedWithPolicy());
         isAgreedWithPolicy(customerToReturn);
+
         return customerRepository.save(customerToReturn);
     }
 
     @Override
     public Customer update(Long customerId, Customer customer) throws NotFoundCustomerException, NotValidCustomerException, NotValidAgeUserException, NotAgreedCustomerException {
-        Customer currentCustomer = getById(customerId);
         ageCounter(customer);
+        isAgreedWithPolicy(customer);
+        Customer customerFromDb = getById(customerId);
 
-        if (!currentCustomer.getEmail().equals(customer.getEmail())) {
+        if (!customerFromDb.getEmail().equals(customer.getEmail())) {
             checkEmailToUpdate(customer.getEmail());
         }
 
-        buildCustomer(customer, currentCustomer.getId());
-        currentCustomer.setAgreedWithPolicy(customer.isAgreedWithPolicy());
-        isAgreedWithPolicy(currentCustomer);
-        return customerRepository.save(currentCustomer);
-    }
-
-    @Override
-    public Customer updateOnSite(Long customerId, Customer customer) throws NotValidCustomerException, NotFoundCustomerException, NotAgreedCustomerException {
-        Customer customerToUpdate = getById(customerId);
-
-        if (!customerToUpdate.getEmail().equals(customer.getEmail())) {
-            checkEmailToUpdate(customer.getEmail());
-        }
-
-        buildCustomer(customer, customerToUpdate.getId());
-        customerToUpdate.setAgreedWithPolicy(customer.isAgreedWithPolicy());
-        isAgreedWithPolicy(customerToUpdate);
-        return customerRepository.save(customerToUpdate);
+        buildCustomer(customer, customerFromDb);
+        return customerRepository.save(customerFromDb);
     }
 
     @Override
@@ -87,8 +76,8 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public Set<Customer> getAllCustomers() {
-        return customerRepository.findByAndDeleted(false);
+    public Page<Customer> getCustomerPage(Pageable pageable) {
+        return customerRepository.findByAndDeleted(false, pageable);
     }
 
     @Override
@@ -127,7 +116,6 @@ public class CustomerServiceImpl implements CustomerService {
         customerRepository.save(customer);
     }
 
-
     private Customer resolveOrGetCustomer(Customer customer) throws NotValidCustomerException {
         Customer customerToReturn;
 
@@ -140,6 +128,30 @@ public class CustomerServiceImpl implements CustomerService {
             customerToReturn = setCustomerRole(customer);
         }
 
+        return customerToReturn;
+    }
+
+    private void buildCustomer(Customer customer, Customer customerDb) throws NotValidCustomerException {
+        Customer customerNotExisting = checkIfExistsInDb(customer);
+
+        customerDb.setName(customerNotExisting.getName());
+        customerDb.setSurname(customerNotExisting.getSurname());
+        customerDb.setEmail(customerNotExisting.getEmail());
+        customerDb.setBirthDate(customerNotExisting.getBirthDate());
+        customerDb.setEmail(customerNotExisting.getEmail());
+    }
+
+    private Customer checkIfExistsInDb(Customer customer) throws NotValidCustomerException {
+        Customer customerToReturn;
+
+        Optional<Customer> optionalCustomer = customerRepository.findByNameAndSurnameAndBirthDateAndEmail(customer.getName(),
+                customer.getSurname(), customer.getBirthDate(), customer.getEmail());
+
+        if (optionalCustomer.isEmpty()) {
+            customerToReturn = customer;
+        } else {
+            throw new NotValidCustomerException(CUSTOMER_ALREADY_EXISTS_IN_DATABASE);
+        }
 
         return customerToReturn;
     }
@@ -148,7 +160,7 @@ public class CustomerServiceImpl implements CustomerService {
         long age = ChronoUnit.YEARS.between(customer.getBirthDate(), LocalDate.now());
 
         if (age < 13) {
-            throw new NotValidAgeUserException("Given user is too young to take part in any actions");
+            throw new NotValidAgeUserException("User is too young to take part in any actions");
         }
         return age;
     }
@@ -173,7 +185,7 @@ public class CustomerServiceImpl implements CustomerService {
     private Customer setCustomerRole(Customer customer) {
         roleRepository
                 .findByName("ROLE_CUSTOMER")
-                .ifPresent(role -> customer.setRoles(Collections.singleton(role)));
+                .ifPresent(role -> customer.setRoles(Sets.newHashSet(role)));
 
         return customer;
     }
@@ -181,17 +193,6 @@ public class CustomerServiceImpl implements CustomerService {
     private void setActivationCode(Customer customer) {
         customer.setBlocked(true);
         customer.setActivationCode(UUID.randomUUID().toString());
-    }
-
-    private void buildCustomer(Customer customer, Long id) throws NotFoundCustomerException {
-        Customer customerToReturn = getById(id);
-
-        customerToReturn.setName(customer.getName());
-        customerToReturn.setSurname(customer.getSurname());
-        customerToReturn.setPassword(customer.getPassword());
-        customerToReturn.setEmail(customer.getEmail());
-        customerToReturn.setBirthDate(customer.getBirthDate());
-        customerToReturn.setActivationCode(customer.getActivationCode());
     }
 
     private Customer getCustomerFromContext() throws NotFoundCustomerException {
@@ -204,7 +205,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     private void isAgreedWithPolicy(Customer customer) throws NotAgreedCustomerException {
         if (!customer.isAgreedWithPolicy()) {
-            throw new NotAgreedCustomerException("Customer to add must agree with policy");
+            throw new NotAgreedCustomerException("Customer must agree with policy");
         }
     }
 }

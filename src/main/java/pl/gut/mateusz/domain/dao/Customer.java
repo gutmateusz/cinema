@@ -37,8 +37,8 @@ public class Customer extends User implements IdentifiedDataSerializable {
 
     @EqualsAndHashCode.Exclude
     @ToString.Exclude
-    @OneToMany(mappedBy = "customer")
-    private Set<LoyaltyCard> loyaltyCard;
+    @OneToOne(mappedBy = "customer")
+    private LoyaltyCard loyaltyCard;
 
     @Override
     public int getFactoryId() {

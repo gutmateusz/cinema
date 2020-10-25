@@ -1,5 +1,7 @@
 package pl.gut.mateusz.repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import pl.gut.mateusz.domain.dao.Customer;
@@ -20,7 +22,7 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
     Optional<Customer> findByNameAndSurnameAndBirthDateAndEmail(String name, String surname,
                                                                 LocalDate birthDate, String email);
 
-    Set<Customer> findByAndDeleted(boolean deleted);
+    Page<Customer> findByAndDeleted(boolean deleted, Pageable pageable);
 
     Optional<Customer> findByEmailAndDeleted(String email, boolean deleted);
 

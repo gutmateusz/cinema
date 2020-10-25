@@ -10,8 +10,7 @@ import javax.validation.constraints.NotBlank;
 @Builder
 public class CinemaDto  {
     private Long id;
+
     @NotBlank(message = "name can not be blank")
     private String name;
-
-    private AddressDto address;
 }

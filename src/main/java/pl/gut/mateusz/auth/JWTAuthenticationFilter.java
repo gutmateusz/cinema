@@ -37,7 +37,7 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
 
         Claims claims = new DefaultClaims();
         claims.setSubject(((UserDetails) authResult.getPrincipal()).getUsername());
-        claims.setExpiration(new Date(System.currentTimeMillis() + 3000 ));
+        claims.setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24));
         claims.put("authorities", authResult
                 .getAuthorities()
                 .stream()

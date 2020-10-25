@@ -1,7 +1,6 @@
 package pl.gut.mateusz.domain.dto;
 
 import lombok.*;
-import pl.gut.mateusz.domain.enums.AddressType;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Positive;
@@ -31,8 +30,6 @@ public class AddressDto  {
 
     @NotBlank(message = "country can not be blank")
     private String country;
-
-    private AddressType type;
 
     private Long cinemaId;
 

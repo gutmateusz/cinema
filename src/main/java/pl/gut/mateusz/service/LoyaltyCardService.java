@@ -8,13 +8,13 @@ import pl.gut.mateusz.exception.NotFoundLoyaltyCardException;
 import pl.gut.mateusz.exception.NotValidLoyaltyCardException;
 
 public interface LoyaltyCardService {
-    LoyaltyCard save(Long customerId, LoyaltyCard loyaltyCard) throws NotFoundCustomerException, NotValidLoyaltyCardException;
+    LoyaltyCard save(Long customerId) throws NotFoundCustomerException, NotValidLoyaltyCardException;
 
-    LoyaltyCard getById(Long id) throws NotFoundLoyaltyCardException;
+    LoyaltyCard getById(Long loyaltyCardId) throws NotFoundLoyaltyCardException;
 
-    LoyaltyCard extend(Long id) throws NotFoundLoyaltyCardException;
+    LoyaltyCard update(Long cardId, LoyaltyCard loyaltyCard) throws NotFoundLoyaltyCardException;
 
-    void deleteById(Long id) throws NotFoundLoyaltyCardException;
+    void deleteById(Long loyaltyCardId) throws NotFoundLoyaltyCardException;
 
     Page<LoyaltyCard> getPageByCustomerId(Long customerId, Pageable pageable);
 }

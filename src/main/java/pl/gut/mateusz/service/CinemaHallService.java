@@ -10,9 +10,9 @@ import pl.gut.mateusz.exception.NotValidCinemaHallException;
 import java.util.Set;
 
 public interface CinemaHallService {
-    CinemaHall save(CinemaHall cinemaHall) throws NotValidCinemaHallException, NotFoundCinemaException;
+    CinemaHall add(Long cinemaId, CinemaHall cinemaHall) throws NotValidCinemaHallException, NotFoundCinemaException;
 
-    CinemaHall update(Long cinemaHallId, CinemaHall cinemaHall) throws NotValidCinemaHallException, NotFoundCinemaException, NotFoundCinemaHallException;
+    CinemaHall update(Long cinemaId,  Long cinemaHallId, CinemaHall cinemaHall) throws NotValidCinemaHallException, NotFoundCinemaException, NotFoundCinemaHallException;
 
     CinemaHall getById(Long id) throws NotFoundCinemaHallException;
 

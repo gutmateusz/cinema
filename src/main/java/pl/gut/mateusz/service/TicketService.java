@@ -13,7 +13,7 @@ public interface TicketService {
     Ticket buyOnSite(Long customerId, Ticket ticket) throws NotValidCinemaHallException, NotFoundRepertoireException,
             NotFoundEmployeeException, NotFoundCustomerException, NotValidTicketException, NotFoundPriceException;
 
-    Ticket update(Long ticketId, Ticket destTicket) throws NotValidTicketException, NotValidCinemaHallException, NotFountTicketException;
+    Ticket changeSeats(Long ticketId, Ticket destTicket) throws NotValidTicketException, NotValidCinemaHallException, NotFountTicketException;
 
     Ticket getById(Long id) throws NotFountTicketException;
 
@@ -23,6 +23,6 @@ public interface TicketService {
 
     void cancelTicket(Long id) throws NotValidTicketException, NotFountTicketException;
 
-    void suspendTicket(Long id) throws NotValidTicketException, NotFountTicketException;
+    void suspendTicket(Long id) throws NotFountTicketException;
 
 }

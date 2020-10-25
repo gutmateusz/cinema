@@ -3,6 +3,8 @@ package pl.gut.mateusz.service;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.exception.NotAgreedCustomerException;
 import pl.gut.mateusz.exception.NotFoundCustomerException;
@@ -19,16 +21,12 @@ public interface CustomerService {
     @CachePut(cacheNames = "customer", key = "#result.id")
     Customer update(Long customerId, Customer customer) throws NotValidCustomerException, NotFoundCustomerException, NotValidAgeUserException, NotAgreedCustomerException;
 
-    @CachePut(cacheNames = "customer", key = "#result.id")
-    Customer updateOnSite(Long customerId, Customer customer) throws NotValidCustomerException, NotFoundCustomerException, NotAgreedCustomerException;
-
     @Cacheable(cacheNames = "customer", key = "#id")
     Customer getById(Long id) throws NotFoundCustomerException;
 
-    @Cacheable(cacheNames = "customer", key = "#id")
     Customer getCurrent() throws NotFoundCustomerException;
 
-    Set<Customer> getAllCustomers();
+    Page<Customer> getCustomerPage(Pageable pageable);
 
     @CacheEvict(cacheNames = "customer", key = "#id")
     void deleteById(Long id) throws NotFoundCustomerException;

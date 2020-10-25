@@ -31,7 +31,7 @@ public class MovieController {
     private final MovieRest movieRest;
 
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+  //  @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping
     public ResponseEntity<ApiResponseDto<MovieDto>> saveMovie(@RequestBody @Valid MovieDto movieDto) {
         Movie movie = movieMapper.movieDtoToMovie(movieDto);
@@ -62,7 +62,7 @@ public class MovieController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+   // @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping("/{movieId}")
     public ResponseEntity<ApiResponseDto<MovieDto>> updateMovie(@PathVariable Long movieId, @RequestBody @Valid MovieDto movieDto) {
         Movie movie = movieMapper.movieDtoToMovie(movieDto);
@@ -82,7 +82,7 @@ public class MovieController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+   // @PreAuthorize("hasRole('ROLE_ADMIN')")
     @DeleteMapping("/{movieId}")
     public ResponseEntity<ApiResponseDto<Boolean>> deleteMovieById(@PathVariable Long movieId) {
         try {
@@ -112,8 +112,8 @@ public class MovieController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @GetMapping("/foreign/{titile}")
+  //  @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @GetMapping("/foreign/{title}")
     public ResponseEntity<ApiResponseDto<MovieDto>> loadMovieFromForeignApi(@PathVariable String title) {
         MovieDto movieResponse;
         MovieApi movieApi = movieRest.loadMovieByTitle(title);

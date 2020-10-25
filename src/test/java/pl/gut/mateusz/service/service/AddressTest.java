@@ -1,5 +1,6 @@
-package pl.gut.mateusz.service;
+package pl.gut.mateusz.service.service;
 
+import com.google.common.collect.Sets;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,12 +14,14 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import pl.gut.mateusz.domain.dao.Address;
+import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dao.User;
-import pl.gut.mateusz.domain.enums.AddressType;
 import pl.gut.mateusz.exception.NotFoundAddressException;
+import pl.gut.mateusz.exception.NotFoundCinemaException;
 import pl.gut.mateusz.exception.NotFoundUserException;
 import pl.gut.mateusz.exception.NotValidAddressException;
 import pl.gut.mateusz.repository.AddressRepository;
+import pl.gut.mateusz.repository.CinemaRepository;
 import pl.gut.mateusz.repository.UserRepository;
 import pl.gut.mateusz.service.impl.AddressServiceImpl;
 
@@ -40,6 +43,9 @@ public class AddressTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private CinemaRepository cinemaRepository;
+
     @InjectMocks
     private AddressServiceImpl addressService;
 
@@ -51,15 +57,46 @@ public class AddressTest {
     @Test
     @DisplayName("should add Address for User")
     public void tes1() {
+        // GIVEN
+        String mockedEmail = "mocked@email.com";
+        Address addressDb = getAddress();
+        addressDb.setNumber(1);
+        Set<User> users = new HashSet<>();
+        users.add(getUser());
+        addressDb.setUsers(users);
+        Address addressToSave = getAddress();
+        addressToSave.setNumber(2);
+
+        User user = getUser();
+        Set<Address> addresses = new HashSet<>();
+        addresses.add(getAddress());
+        user.setAddresses(addresses);
+        when(userRepository.findByEmailAndDeleted(eq(mockedEmail), eq(false)))
+                .thenReturn(Optional.of(user));
+        when(addressRepository.findByStreetAndNumberAndSecondNumberAndCodeAndCityAndCountry(
+                eq(addressToSave.getStreet()),
+                eq(addressToSave.getNumber()),
+                eq(addressToSave.getSecondNumber()),
+                eq(addressToSave.getCode()),
+                eq(addressToSave.getCity()),
+                eq(addressToSave.getCountry())
+
+        )).thenReturn(Optional.empty());
+
         Authentication mockAuthentication = mock(Authentication.class);
         SecurityContext securityMock = mock(SecurityContext.class);
 
+        when(mockAuthentication.getName()).thenReturn(mockedEmail);
         when(securityMock.getAuthentication()).thenReturn(mockAuthentication);
         SecurityContextHolder.setContext(securityMock);
 
-//        addressService.addUserAddress()
+        try {
+            addressService.addUserAddress(addressToSave);
+        } catch (NotFoundUserException | NotValidAddressException e) {
+            Assertions.fail("Unexpected exception", e);
+        }
 
-
+        Mockito.verify(addressRepository).save(any());
     }
 
     @Test
@@ -93,8 +130,8 @@ public class AddressTest {
         )).thenReturn(Optional.empty());
 
         // WHEN
-        try {
-            addressService.updateUserAddress(1L, addressToSave);
+        try { //wpisalem na sztywno
+            addressService.updateUserAddress(1L, 1L, addressToSave);
         } catch (NotFoundUserException | NotFoundAddressException | NotValidAddressException e) {
             Assertions.fail("Unexpected exception", e);
         }
@@ -109,8 +146,14 @@ public class AddressTest {
     public void tes3A() {
         var userId = 1L;
 
-        when(addressRepository.findByUserId(userId, eq(false)))
-                .thenReturn(addressSet);
+       var addresses = Sets.<Address>newHashSet(getAddress());
+        when(addressRepository.findByUserId(eq(userId), eq(false)))
+                .thenReturn(addresses);
+
+        Set<Address> returnedAdrresses = addressService.getAddressesByUserId(userId);
+
+        Assertions.assertNotNull(returnedAdrresses, "Addresses should not be null");
+        Assertions.assertEquals(1, returnedAdrresses.size(), "It should be on address");
     }
 
     @Test
@@ -145,19 +188,45 @@ public class AddressTest {
 
 
     @Test
-    @DisplayName("should add Address for Cinema")
+    @DisplayName("should update Address for Cinema")
     public void tes5A() {
+        // GIVEN
         var cinemaId = 1L;
+        Address address = getAddress();
+        Address addressDb = getAddress();
+        Cinema cinema = getCinema();
+        when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false))).thenReturn(Optional.of(cinema));
+        when(addressRepository.findByCinema_IdAndDeleted(eq(cinemaId), eq(false))).thenReturn(Optional.of(addressDb));
 
+        // WHEN
+        try {
+            addressService.updateCinemaAddress(cinemaId, address);
+        } catch (NotFoundCinemaException | NotValidAddressException | NotFoundAddressException e) {
+            Assertions.fail("Unexpected error", e);
+        }
 
+        // THEN
+        Mockito.verify(addressRepository, times(2)).save(any());
     }
 
     @Test
-    @DisplayName("should update Address for Cinema")
+    @DisplayName("should add Address for Cinema")
     public void tes6A() {
+        // GIVEN
         var cinemaId = 1L;
+        Address address = getAddress();
+        Cinema cinema = getCinema();
+        when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false))).thenReturn(Optional.of(cinema));
 
+        // WHEN
+        try {
+            addressService.addCinemaAddress(cinemaId, address);
+        } catch (NotFoundCinemaException | NotValidAddressException e) {
+            Assertions.fail("Unexpected error", e);
+        }
 
+        // THEN
+        Mockito.verify(addressRepository).save(any());
     }
 
     @Test
@@ -204,7 +273,13 @@ public class AddressTest {
                 .code(10000)
                 .city("City")
                 .country("Country")
-                .type(AddressType.HOME)
+                .build();
+    }
+
+    public Cinema getCinema() {
+        return Cinema.builder()
+                .id(1L)
+                .name("mockedCinema")
                 .build();
     }
 }

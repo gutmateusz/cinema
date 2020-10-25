@@ -47,7 +47,7 @@ public class PriceServiceImpl implements PriceService {
     }
 
     @Override
-    public Price updatePrice(Price price) {
+    public Price updatePrice(Long priceId, Price price) {
         return checkPriceInDb(price);
     }
 
@@ -78,7 +78,7 @@ public class PriceServiceImpl implements PriceService {
     private Set<Price> createContentForPriceReturn(ForeignCurrency currency, Optional<Movie> optionalMovie) {
         Set<Price> prices;
         prices = Arrays.stream(PriceType.values())
-                .map(type -> new Price(countPLNPrice(optionalMovie.get().getPrice(), type.getDiscount()),
+                .map(type -> new Price(countBasicValue(optionalMovie.get().getPrice(), type.getDiscount()),
                         countPrice(optionalMovie.get().getPrice(),
                                 currency, type.getDiscount()), null, type, currency))
                 .map(this::getLoyaltyCardDiscount)
@@ -94,11 +94,14 @@ public class PriceServiceImpl implements PriceService {
 
             if (optionalCustomer.isPresent()) {
                 Customer customer = optionalCustomer.get();
-                Optional<LoyaltyCard> loyaltyCardOptional = loyaltyCardRepository.findByIdAndDeleted(customer.getId(), false);
+                Optional<LoyaltyCard> loyaltyCardOptional = loyaltyCardRepository.findByCustomer_IdAndDeleted(customer.getId(), false);
 
                 if (loyaltyCardOptional.isPresent()) {
                     LoyaltyCard loyaltyCard = loyaltyCardOptional.get();
-                    price.setPriceValue(countPrice(price.getPriceValue(), price.getCurrency(), loyaltyCard.getDiscount()));
+                    price.setPriceValue(countBasicValue(price.getPriceValue(), loyaltyCard.getDiscount()));
+                    price.setPricePln(countBasicValue(price.getPricePln(), loyaltyCard.getDiscount()));
+                } else {
+                    price = null;
                 }
             } else {
                 price = null;
@@ -108,12 +111,12 @@ public class PriceServiceImpl implements PriceService {
     }
 
     private BigDecimal countPrice(BigDecimal regularValue, ForeignCurrency currency, BigDecimal discount) {
-        return (regularValue.divide(currencyService.getCurrency(currency).getValue(), 2, RoundingMode.DOWN))
+        return (regularValue.divide(currencyService.getCurrency(currency).getValue(), 0, RoundingMode.HALF_UP))
                 .multiply(BigDecimal.ONE.subtract(discount));
     }
 
-    private BigDecimal countPLNPrice(BigDecimal regularPrice, BigDecimal discount) {
-        return regularPrice.multiply(BigDecimal.ONE.subtract(discount));
+    private BigDecimal countBasicValue(BigDecimal regularPrice, BigDecimal discount) {
+        return regularPrice.multiply(BigDecimal.ONE.subtract(discount)).setScale(0, RoundingMode.HALF_UP);
     }
 
     private Repertoire getRepertoire(Long repertoireId) throws NotFoundRepertoireException {
@@ -133,9 +136,10 @@ public class PriceServiceImpl implements PriceService {
     private Price checkPriceInDb(Price price) {
         Price priceReturn;
         Optional<Price> optionalPrice = priceRepository
-                .findByPricePlnAndPriceValueAndTypeAndCurrency(price.getPricePln(), price.getPriceValue(), price.getType(), price.getCurrency());
+                .findByPricePlnAndPriceValueAndTypeAndCurrency(price.getPricePln(), price.getPriceValue(),
+                        price.getType(), price.getCurrency());
 
-        if (optionalPrice.isPresent() ) {
+        if (optionalPrice.isPresent()) {
             priceReturn = optionalPrice.get();
             checkIfDeleted(priceReturn);
         } else {
@@ -147,7 +151,8 @@ public class PriceServiceImpl implements PriceService {
 
     private Set<Price> getSavedAndCheckedPrices(Set<Price> prices) {
         for (Price price : prices) {
-            checkPriceInDb(price);
+            Price checkedPrice = checkPriceInDb(price);
+            price.setId(checkedPrice.getId());
         }
         return prices;
     }

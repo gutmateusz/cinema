@@ -21,8 +21,7 @@ public class LoyaltyCard extends BaseEntity {
 
     private BigDecimal discount;
 
-    @ManyToOne(cascade = {CascadeType.DETACH, CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH})
+    @OneToOne(cascade = {CascadeType.DETACH, CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH})
     private Customer customer;
 
-    private Integer counter;
 }

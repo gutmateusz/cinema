@@ -13,10 +13,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
-@RequiredArgsConstructor
 public class CinemaMapperImpl implements CinemaMapper {
-
-    private final AddressMapper addressMapper;
 
     @Override
     public CinemaDto cinemaToCinemaDto(Cinema cinema) {
@@ -26,7 +23,6 @@ public class CinemaMapperImpl implements CinemaMapper {
             return CinemaDto.builder()
                     .id(cinema.getId())
                     .name(cinema.getName())
-                    .address(addressMapper.addressToAddressDto(cinema.getAddress()))
                     .build();
         }
     }
@@ -39,7 +35,6 @@ public class CinemaMapperImpl implements CinemaMapper {
             return Cinema.builder()
                     .id(cinemaDto.getId())
                     .name(cinemaDto.getName())
-                    .address(addressMapper.addressDtoToAddress(cinemaDto.getAddress()))
                     .build();
         }
     }

@@ -11,7 +11,7 @@ import java.util.Optional;
 public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     Optional<Employee> findByEmailAndDeleted(String email, boolean deleted);
 
-    Optional<Employee> findByNameAndSurnameAndBirthDate(String name, String surname, LocalDate birthDate);
+    Optional<Employee> findByNameAndSurnameAndBirthDateAndEmail(String name, String surname, LocalDate birthDate, String email);
 
     Optional<Employee> findByIdAndDeleted(Long id, boolean deleted);
 

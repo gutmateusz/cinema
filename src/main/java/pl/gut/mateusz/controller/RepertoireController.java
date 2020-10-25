@@ -28,9 +28,9 @@ public class RepertoireController {
     private final RepertoireMapper repertoireMapper;
 
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+   // @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping
-    public ResponseEntity<ApiResponseDto<RepertoireDto>> saveRepertoire(@RequestBody @Valid RepertoireDto repertoireDto) {
+    public ResponseEntity<ApiResponseDto<RepertoireDto>> addRepertoire(@RequestBody @Valid RepertoireDto repertoireDto) {
         Repertoire repertoire = repertoireMapper.repertoireDtoToRepertoire(repertoireDto);
         Repertoire repertoireToReturn;
 
@@ -48,7 +48,7 @@ public class RepertoireController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+   // @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping("/{repertoireId}")
     public ResponseEntity<ApiResponseDto<RepertoireDto>> updateRepertoire(@PathVariable Long repertoireId, @RequestBody @Valid RepertoireDto repertoireDto) {
         Repertoire repertoire = repertoireMapper.repertoireDtoToRepertoire(repertoireDto);
@@ -119,6 +119,5 @@ public class RepertoireController {
         Set<Repertoire> repertoireSet = repertoireService.getByMovieIdAndDataTimeStartAndDeleted(movieId, dateStart);
         Set<RepertoireDto> dto = repertoireMapper.setRepertoireToSetRepertoireDto(repertoireSet);
         return ApiResponseMapperNotificator.responseEntity(dto);
-
     }
 }

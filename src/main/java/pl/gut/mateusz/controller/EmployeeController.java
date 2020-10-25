@@ -5,10 +5,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.Employee;
 import pl.gut.mateusz.domain.dto.*;
+import pl.gut.mateusz.domain.enums.EmployeeRole;
 import pl.gut.mateusz.exception.NotFoundCinemaException;
 import pl.gut.mateusz.exception.NotFoundEmployeeException;
 import pl.gut.mateusz.exception.NotValidEmployeeException;
@@ -27,9 +27,9 @@ public class EmployeeController {
     private final EmployeeService employeeService;
     private final EmployeeMapper employeeMapper;
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    // @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @PostMapping
-    public ResponseEntity<ApiResponseDto<EmployeeDto>> saveEmployee(@RequestBody @Valid EmployeeDto employeeDto) {
+    public ResponseEntity<ApiResponseDto<EmployeeDto>> addEmployee(@RequestBody @Valid EmployeeDto employeeDto) {
         Employee employee = employeeMapper.employeeDtoToEmployee(employeeDto);
         Employee employeeToReturn;
 
@@ -49,7 +49,7 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#employeeId) || hasAnyRole('MANAGER', 'ADMIN')")
+    // @PreAuthorize("@securityServiceImpl.hasAccessToUser(#employeeId) || hasAnyRole('MANAGER', 'ADMIN')")
     @PutMapping("/{employeeId}")
     public ResponseEntity<ApiResponseDto<EmployeeDto>> updateEmployee(@PathVariable Long employeeId, @RequestBody EmployeeDto employeeDto) {
         Employee employee = employeeMapper.employeeDtoToEmployee(employeeDto);
@@ -75,7 +75,25 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#employeeId) || hasAnyRole('MANAGER', 'ADMIN')")
+    // @PreAuthorize( hasAnyRole('MANAGER', 'ADMIN')")
+    @PutMapping("/{employeeId}/cinemas/{cinemaId}")
+    public ResponseEntity<ApiResponseDto<Boolean>> changeCinemaForEmployee(@PathVariable Long employeeId, @PathVariable Long cinemaId) {
+
+        try {
+            employeeService.changeCinemaForEmployee(employeeId, cinemaId);
+        } catch (NotFoundCinemaException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00001,
+                    HttpStatus.NOT_FOUND);
+        } catch (NotFoundEmployeeException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00002,
+                    HttpStatus.NOT_FOUND);
+        }
+        return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
+    }
+
+    //  @PreAuthorize("@securityServiceImpl.hasAccessToUser(#employeeId) || hasAnyRole('MANAGER', 'ADMIN')")
     @GetMapping("/{employeeId}")
     public ResponseEntity<ApiResponseDto<EmployeeDto>> getEmployeeById(@PathVariable Long employeeId) {
         Employee employeeToReturn;
@@ -92,9 +110,9 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    // @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @GetMapping("/cinemas/{cinemaId}")
-    public ResponseEntity<ApiResponseDto<Page<EmployeeDto>>> getEmployeeByCinemaId(@PathVariable Long cinemaId,
+    public ResponseEntity<ApiResponseDto<Page<EmployeeDto>>> getEmployeePageByCinemaId(@PathVariable Long cinemaId,
                                                                                    @RequestParam Integer page,
                                                                                    @RequestParam Integer size) {
         Page<Employee> employeesToReturn = employeeService.getEmployeesByCinema(cinemaId, PageRequest.of(page, size));
@@ -103,7 +121,7 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    //  @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @GetMapping
     public ResponseEntity<ApiResponseDto<Page<EmployeeDto>>> getEmployeePage(@RequestParam Integer page,
                                                                              @RequestParam Integer size) {
@@ -125,7 +143,7 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    //  @PreAuthorize("hasRole('ROLE_ADMIN')")
     @DeleteMapping("/{employeeId}")
     public ResponseEntity<ApiResponseDto<Boolean>> deleteEmployee(@PathVariable Long employeeId) {
         try {
@@ -140,9 +158,9 @@ public class EmployeeController {
     }
 
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    //   @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @PutMapping("/{employeeId}/activation")
-    public ResponseEntity<ApiResponseDto<Boolean>> activateEmployeeByAdmin(@PathVariable Long employeeId) {
+    public ResponseEntity<ApiResponseDto<Boolean>> activateEmployeeByManager(@PathVariable Long employeeId) {
         try {
             employeeService.activateByManager(employeeId);
         } catch (NotFoundEmployeeException e) {
@@ -154,7 +172,7 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    //  @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping("/{employeeId}/deactivation")
     public ResponseEntity<ApiResponseDto<Boolean>> deactivateEmployee(@PathVariable Long employeeId) {
         try {
@@ -168,11 +186,11 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @PutMapping("/{employeeId}/employee-role")
-    public ResponseEntity<ApiResponseDto<Boolean>> setEmployee(@PathVariable Long employeeId) {
+    //  @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PutMapping("/{employeeId}/role")
+    public ResponseEntity<ApiResponseDto<Boolean>> changeRole(@PathVariable Long employeeId, @RequestParam EmployeeRole role) {
         try {
-            employeeService.grantEmployee(employeeId);
+            employeeService.changeRole(employeeId, role);
         } catch (NotFoundEmployeeException e) {
             return ApiResponseMapperNotificator.responseEntityException(e,
                     ApiErrorCodeEnum.API_ERROR_CODE_00001,
@@ -182,31 +200,4 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @PutMapping("/{employeeId}/manager-role")
-    public ResponseEntity<ApiResponseDto<Boolean>> setManager(@PathVariable Long employeeId) {
-        try {
-            employeeService.grantManager(employeeId);
-        } catch (NotFoundEmployeeException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
-        }
-
-        return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
-    }
-
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @PutMapping("/{employeeId}/seller-role")
-    public ResponseEntity<ApiResponseDto<Boolean>> setSeller(@PathVariable Long employeeId) {
-        try {
-            employeeService.grantSeller(employeeId);
-        } catch (NotFoundEmployeeException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
-        }
-
-        return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
-    }
 }

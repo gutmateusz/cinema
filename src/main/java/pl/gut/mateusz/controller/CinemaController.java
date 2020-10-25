@@ -9,7 +9,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dto.*;
+import pl.gut.mateusz.exception.NotFoundAddressException;
 import pl.gut.mateusz.exception.NotFoundCinemaException;
+import pl.gut.mateusz.exception.NotValidAddressException;
 import pl.gut.mateusz.exception.NotValidCinemaException;
 import pl.gut.mateusz.mapper.CinemaMapper;
 import pl.gut.mateusz.mapper.apiresponse.ApiResponseMapperNotificator;
@@ -27,9 +29,9 @@ public class CinemaController {
     private final CinemaService cinemaService;
     private final CinemaMapper cinemaMapper;
 
-    @PreAuthorize("hasRole('ADMIN')")
+   // @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
-    public ResponseEntity<ApiResponseDto<CinemaDto>> saveCinema(@RequestBody @Valid CinemaDto cinemaDto) {
+    public ResponseEntity<ApiResponseDto<CinemaDto>> addCinema(@RequestBody @Valid CinemaDto cinemaDto) {
         Cinema cinema = cinemaMapper.cinemaDtoToCinema(cinemaDto);
         Cinema cinemaToReturn;
 
@@ -44,7 +46,7 @@ public class CinemaController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+   // @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{cinemaId}")
     public ResponseEntity<ApiResponseDto<CinemaDto>> updateCinema(@PathVariable Long cinemaId, @RequestBody @Valid CinemaDto cinemaDto) {
         Cinema cinema = cinemaMapper.cinemaDtoToCinema(cinemaDto);
@@ -64,7 +66,7 @@ public class CinemaController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize(" isAuthenticated() || hasRole('ADMIN')")
+   // @PreAuthorize(" isAuthenticated() || hasRole('ADMIN')")
     @GetMapping("/{cinemaId}")
     public ResponseEntity<ApiResponseDto<CinemaDto>> getCinemaById(@PathVariable Long cinemaId) {
         Cinema cinemaToReturn;
@@ -80,7 +82,7 @@ public class CinemaController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+  //  @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{cinemaId}")
     public ResponseEntity<ApiResponseDto<Boolean>> deleteCinemaById(@PathVariable Long cinemaId) {
         try {
@@ -93,8 +95,8 @@ public class CinemaController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    @GetMapping("/{city}")
-    public ResponseEntity<ApiResponseDto<Page<CinemaDto>>> getCinemaPage(@PathVariable String city,
+    @GetMapping
+    public ResponseEntity<ApiResponseDto<Page<CinemaDto>>> getCinemaPageByCity(@RequestParam String city,
                                                                          @RequestParam Integer page,
                                                                          @RequestParam Integer size) {
         Page<Cinema> cinemaPage = cinemaService.getCinemaPage(city, PageRequest.of(page, size));
@@ -112,7 +114,7 @@ public class CinemaController {
     }
 
     @GetMapping("/cinemas")
-    public ResponseEntity<ApiResponseDto<Set<CinemaDto>>> getAll() {
+    public ResponseEntity<ApiResponseDto<Set<CinemaDto>>> getAllCinemas() {
         Set<Cinema> cinemas = cinemaService.getAllCinemas();
 
         Set<CinemaDto> dto = cinemaMapper.setCinemaToSetCinemaDto(cinemas);
