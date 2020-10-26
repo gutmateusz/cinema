@@ -75,7 +75,7 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Transactional
-    @Override // zalozenie: adres do kina nie powinien miec adresu
+    @Override
     public Address addCinemaAddress(Long cinemaId, Address address) throws NotFoundCinemaException, NotValidAddressException {
         Address addressToReturn;
         Cinema currentCinema = getCinemaFromDb(cinemaId);
@@ -92,7 +92,7 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Transactional
-    @Override // zalozenie: adres do kina nie powinien miec adresu
+    @Override
     public Address updateCinemaAddress(Long cinemaId, Address address) throws NotFoundCinemaException, NotFoundAddressException, NotValidAddressException {
         Cinema cinema = getCinemaFromDb(cinemaId);
         Address addressBeforeUpdate = getAddressByCinemaId(cinema.getId());

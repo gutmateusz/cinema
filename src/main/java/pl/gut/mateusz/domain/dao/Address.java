@@ -36,7 +36,7 @@ public class Address extends BaseEntity {
 
     private String country;
 
-    @BatchSize(size = 10) //--> zaznaczylem fetch
+    @BatchSize(size = 10)
     @Fetch(FetchMode.SUBSELECT)
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.DETACH, CascadeType.MERGE, CascadeType.REFRESH}, fetch = FetchType.EAGER)
     private Set<User> users = new HashSet<>();
