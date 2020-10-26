@@ -15,7 +15,6 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import pl.gut.mateusz.domain.dao.Address;
 import pl.gut.mateusz.domain.dao.Cinema;
-import pl.gut.mateusz.domain.dao.Ticket;
 import pl.gut.mateusz.domain.dao.User;
 import pl.gut.mateusz.exception.*;
 import pl.gut.mateusz.repository.AddressRepository;
@@ -409,7 +408,6 @@ public class AddressTest {
     @Test
     @DisplayName("should delete address from Cinema")
     public void tes8Aab() {
-        var cinemaId = 1L;
         var addressId = 1L;
         var address = getAddress();
         var cinema = getCinema();
@@ -432,7 +430,6 @@ public class AddressTest {
     @Test
     @DisplayName("should delete address from Cinema")
     public void tes8AaC() {
-        var cinemaId = 1L;
         var addressId = 1L;
         var address = getAddress();
         var cinema = getCinema();
@@ -461,11 +458,38 @@ public class AddressTest {
     }
 
     @Test
-    @DisplayName("should get Address by addressId")
+    @DisplayName("should throw exception if can not find Address by addressId")
     public void tes9A() {
-        var cinemaId = 1L;
+        var addressId = 1L;
 
+        when(addressRepository.findByIdAndDeleted(eq(addressId), eq(false)))
+                .thenReturn(Optional.empty());
 
+        assertThatThrownBy(() -> addressService.deleteAddressFromCinema(addressId))
+                .isInstanceOf(NotFoundAddressException.class);
+    }
+
+    @Test
+    @DisplayName("should get Address by addressId")
+    public void tes9Aa() {
+        var addressId = 1L;
+        var address = getAddress();
+
+        when(addressRepository.findByIdAndDeleted(eq(addressId), eq(false)))
+                .thenReturn(Optional.of(address));
+
+        // WHEN
+        Address returnedAddress;
+
+        try {
+            returnedAddress = addressService.getById(addressId);
+        } catch (NotFoundAddressException e) {
+            Assertions.fail("Unexpected error", e);
+            return;
+        }
+
+        // THEN
+        Assertions.assertEquals(address, returnedAddress, "No address for cinema");
     }
 
     private User getUser() {
