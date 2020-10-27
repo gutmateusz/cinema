@@ -285,7 +285,22 @@ public class CinemaHallServiceTest {
         Page<CinemaHall> foundResult = cinemaHallService.getPageCinemaHallByCinemaId(cinemaId, pageable);
 
         Assertions.assertEquals(3, foundResult.getSize());
+    }
 
+    @Test
+    @DisplayName("should return empty page of the CinemaHall by cinemaId")
+    public void test5a() {
+        var cinemaId = 1L;
+        List<CinemaHall> cinemaHallList = Collections.emptyList();
+
+        Page<CinemaHall> foundPage = new PageImpl<>(cinemaHallList);
+        when(cinemaHallRepository.findByCinema_IdAndDeleted(eq(cinemaId), eq(false), any()))
+                .thenReturn(foundPage);
+
+        Pageable pageable = PageRequest.of(1, 10);
+        Page<CinemaHall> foundResult = cinemaHallService.getPageCinemaHallByCinemaId(cinemaId, pageable);
+
+        Assertions.assertNotEquals(3, foundResult.getSize());
     }
 
 
