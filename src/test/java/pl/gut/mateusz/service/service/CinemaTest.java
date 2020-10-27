@@ -1,6 +1,5 @@
 package pl.gut.mateusz.service.service;
 
-import org.apache.commons.compress.utils.Lists;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,10 +18,13 @@ import pl.gut.mateusz.exception.NotValidCinemaException;
 import pl.gut.mateusz.repository.CinemaRepository;
 import pl.gut.mateusz.service.impl.CinemaServiceImpl;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -90,7 +92,6 @@ public class CinemaTest {
 
         assertThatThrownBy(() -> cinemaService.getById(cinemaId))
                 .isInstanceOf(NotFoundCinemaException.class);
-
     }
 
     @Test
@@ -101,7 +102,6 @@ public class CinemaTest {
 
         when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.of(cinema));
-
 
         Cinema cinemaReturn;
         try {
@@ -144,7 +144,7 @@ public class CinemaTest {
 
         when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.empty());
-        
+
         // THEN
         assertThatThrownBy(() -> cinemaService.update(cinemaId, cinema))
                 .isInstanceOf(NotFoundCinemaException.class);
