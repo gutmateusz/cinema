@@ -49,8 +49,6 @@ public class AddressTest {
     @InjectMocks
     private AddressServiceImpl addressService;
 
-    @Spy
-    private Set<Address> addressSet;
 
     @Test
     @DisplayName("should throw exception if user does not exist OK")

@@ -16,8 +16,6 @@ public interface CinemaRepository extends JpaRepository<Cinema, Long> {
 
     Page<Cinema> findByAddress_CityAndDeleted(String city, boolean deleted, Pageable pageable);
 
-
-
     Set<Cinema> findByAddress_CityAndDeleted(String city, boolean deleted);
 
     Set<Cinema> findByAndDeleted(boolean deleted);
