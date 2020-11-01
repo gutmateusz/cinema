@@ -5,7 +5,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import pl.gut.mateusz.domain.dao.Movie;
@@ -38,7 +37,7 @@ public class MovieController {
         Movie movieToReturn;
 
         try {
-            movieToReturn = movieService.save(movie);
+            movieToReturn = movieService.add(movie);
         } catch (NotValidMovieException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
                     HttpStatus.BAD_REQUEST);

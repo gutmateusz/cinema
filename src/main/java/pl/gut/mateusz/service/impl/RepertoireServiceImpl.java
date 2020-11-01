@@ -82,6 +82,12 @@ public class RepertoireServiceImpl implements RepertoireService {
     }
 
     @Override
+    public Page<Repertoire> getRepertoirePageInPeriod(LocalDate dateFrom, LocalDate dateTo, Pageable pageable) {
+        return repertoireRepository.findByDataTimeStartAfterAndDataTimeStartBeforeAndDeleted(
+                dateFrom.atStartOfDay(), dateTo.atTime(LocalTime.MAX), false, pageable);
+    }
+
+    @Override
     public Set<Repertoire> getByMovieIdAndDataTimeStartAndDeleted(Long movieId, LocalDate startDate) {
         return repertoireRepository.findByMovie_IdAndDataTimeStartAfterAndDataTimeStartBeforeAndDeleted(movieId,
                 startDate.atStartOfDay(), startDate.atTime(LocalTime.MAX), false);

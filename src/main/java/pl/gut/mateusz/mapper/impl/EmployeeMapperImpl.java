@@ -31,6 +31,7 @@ public class EmployeeMapperImpl implements EmployeeMapper {
                     .password(employee.getPassword())
                     .email(employee.getEmail())
                     .birthDate(employee.getBirthDate().toString())
+                    .activatedByManager(employee.isActivatedByManager())
                     .cinemaDto(cinemaMapper.cinemaToCinemaDto(employee.getCinema()))
                     .build();
         }

@@ -140,7 +140,6 @@ public class AddressServiceImpl implements AddressService {
     private User getCurrentUser() throws NotFoundUserException {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<User> optionalUser = userRepository.findByEmailAndDeleted(email, false);
-
         return optionalUser
                 .orElseThrow(() -> new NotFoundUserException(USER_DOES_NOT_EXIST_IN_DATABASE));
     }

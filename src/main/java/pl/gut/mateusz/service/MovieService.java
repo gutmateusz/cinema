@@ -14,7 +14,7 @@ import java.util.Set;
 
 public interface MovieService {
     @CachePut(cacheNames = "movie", key = "#result.id")
-    Movie save(Movie movie) throws NotValidMovieException;
+    Movie add(Movie movie) throws NotValidMovieException;
 
     @CachePut(cacheNames = "movie", key = "#result.id")
     Movie update(Long movieId, Movie movie) throws NotValidMovieException, NotFoundMovieException;

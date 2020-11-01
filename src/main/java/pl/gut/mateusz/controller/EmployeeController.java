@@ -190,16 +190,15 @@ public class EmployeeController {
 
     //  @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping("/{employeeId}/role")
-    public ResponseEntity<ApiResponseDto<Boolean>> changeRole(@PathVariable Long employeeId, @RequestParam EmployeeRole role) {
+    public ResponseEntity<ApiResponseDto<Boolean>> changeRole(@PathVariable Long employeeId, @RequestBody EmployeeRole role) {
         try {
             employeeService.changeRole(employeeId, role);
         } catch (NotFoundEmployeeException e) {
             return ApiResponseMapperNotificator.responseEntityException(e,
                     ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+                    HttpStatus.BAD_REQUEST);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
-
 }

@@ -36,7 +36,7 @@ public class MovieServiceImpl implements MovieService {
 
 
     @Override
-    public Movie save(Movie movie) throws NotValidMovieException {
+    public Movie add(Movie movie) throws NotValidMovieException {
         Movie movieToSave = resolveOrGetMovie(movie);
         addUrlPosterAndDescription(movie, movieToSave);
 
@@ -56,12 +56,13 @@ public class MovieServiceImpl implements MovieService {
         Movie movieFromDb = getById(movieId);
         Movie movieToUpdate = resolveOrGetMovie(movie);
 
+        buildMovieProperties(movieFromDb, movieToUpdate);
         addUrlPosterAndDescription(movie, movieToUpdate);
-        movieToUpdate.setId(movieFromDb.getId());
-        movieToUpdate.setCreatedDate(movieFromDb.getCreatedDate());
 
-        return movieRepository.save(movieToUpdate);
+        return movieRepository.save(movieFromDb);
     }
+
+
 
     @Override
     public Page<Movie> getPage(Pageable pageable) {
@@ -100,6 +101,15 @@ public class MovieServiceImpl implements MovieService {
         }
     }
 
+    private void buildMovieProperties(Movie movieFromDb, Movie movieToUpdate) {
+        movieFromDb.setTitle(movieToUpdate.getTitle());
+        movieFromDb.setDuration(movieToUpdate.getDuration());
+        movieFromDb.setPrice(movieToUpdate.getPrice());
+        movieFromDb.setDescription(movieToUpdate.getDescription());
+        movieFromDb.setReleaseDate(movieToUpdate.getReleaseDate());
+        movieFromDb.setGenre(movieToUpdate.getGenre());
+    }
+
     public Movie resolveOrGetMovie(Movie movie) throws NotValidMovieException {
         Movie movieToReturn;
 
@@ -125,7 +135,6 @@ public class MovieServiceImpl implements MovieService {
         String movieLink = movie.getMovieUrl();
         movieToSave.setMovieUrl(linkConverter(movieLink));
         movieToSave.setPosterUrl(movie.getPosterUrl());
-        movieToSave.setDescription(movie.getDescription());
     }
 
     private String linkConverter(String link) {

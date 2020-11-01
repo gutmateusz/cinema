@@ -20,5 +20,7 @@ public interface RepertoireService {
 
     Page<Repertoire> getRepertoirePageByMovieId(Long movieId, Pageable pageable);
 
+    Page<Repertoire> getRepertoirePageInPeriod(LocalDate dateFrom, LocalDate dateTo, Pageable pageable);
+
     Set<Repertoire> getByMovieIdAndDataTimeStartAndDeleted(Long movieId, LocalDate startDate);
 }

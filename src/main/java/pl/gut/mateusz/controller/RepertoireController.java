@@ -16,6 +16,7 @@ import pl.gut.mateusz.mapper.apiresponse.ApiResponseMapperNotificator;
 import pl.gut.mateusz.service.RepertoireService;
 
 import javax.validation.Valid;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Set;
 
@@ -28,7 +29,7 @@ public class RepertoireController {
     private final RepertoireMapper repertoireMapper;
 
 
-   // @PreAuthorize("hasRole('ROLE_ADMIN')")
+    // @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping
     public ResponseEntity<ApiResponseDto<RepertoireDto>> addRepertoire(@RequestBody @Valid RepertoireDto repertoireDto) {
         Repertoire repertoire = repertoireMapper.repertoireDtoToRepertoire(repertoireDto);
@@ -48,7 +49,7 @@ public class RepertoireController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-   // @PreAuthorize("hasRole('ROLE_ADMIN')")
+    // @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping("/{repertoireId}")
     public ResponseEntity<ApiResponseDto<RepertoireDto>> updateRepertoire(@PathVariable Long repertoireId, @RequestBody @Valid RepertoireDto repertoireDto) {
         Repertoire repertoire = repertoireMapper.repertoireDtoToRepertoire(repertoireDto);
@@ -99,6 +100,17 @@ public class RepertoireController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
+    @GetMapping("/date")
+    public ResponseEntity<ApiResponseDto<Page<RepertoireDto>>> getRepertoiresByDate(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo,
+            @RequestParam Integer page, @RequestParam Integer size
+    ) {
+        Page<Repertoire> repertoirePage = repertoireService.getRepertoirePageInPeriod(dateFrom, dateTo, PageRequest.of(page, size));
+        Page<RepertoireDto> dto = repertoireMapper.pageRepertoireToPageRepertoireDto(repertoirePage);
+        return ApiResponseMapperNotificator.responseEntity(dto);
+    }
+
     @GetMapping
     public ResponseEntity<ApiResponseDto<Page<RepertoireDto>>> getRepertoirePage(@RequestParam Long movieId,
                                                                                  @RequestParam Integer page,
@@ -120,4 +132,5 @@ public class RepertoireController {
         Set<RepertoireDto> dto = repertoireMapper.setRepertoireToSetRepertoireDto(repertoireSet);
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
+
 }
