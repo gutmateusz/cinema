@@ -129,26 +129,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         employeeRepository.save(employee);
     }
 
-    @Transactional
-    @Override
-    public void grantSeller(Long id) throws NotFoundEmployeeException {
-        Employee employee = getById(id);
-        employee.getRoles().clear();
-        roleRepository.findByName("ROLE_SELLER").ifPresent(role -> employee.getRoles().add(role));
-
-        employeeRepository.save(employee);
-    }
-
-    @Transactional
-    @Override
-    public void grantManager(Long id) throws NotFoundEmployeeException {
-        Employee employee = getById(id);
-        employee.getRoles().clear();
-        roleRepository.findByName("ROLE_MANAGER").ifPresent(role -> employee.getRoles().add(role));
-
-        employeeRepository.save(employee);
-    }
-
     private Cinema getCinemaForAdd(Long cinemaId) throws NotFoundCinemaException {
         Optional<Cinema> optionalCinema = cinemaRepository.findByIdAndDeleted(cinemaId, false);
 

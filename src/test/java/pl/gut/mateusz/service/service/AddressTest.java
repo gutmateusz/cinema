@@ -305,7 +305,8 @@ public class AddressTest {
         var cinemaId = 1L;
         Address address = getAddress();
         Cinema cinema = getCinema();
-        when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false))).thenReturn(Optional.of(cinema));
+        when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
+                .thenReturn(Optional.of(cinema));
 
         // WHEN
         try {

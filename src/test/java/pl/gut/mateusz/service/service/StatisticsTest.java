@@ -12,7 +12,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.exception.NotFoundStatisticsException;
@@ -55,7 +54,7 @@ public class StatisticsTest {
         var dateFrom = LocalDate.now().minusDays(10);
         var dateTo = LocalDate.now();
         Pageable pageable = PageRequest.of(0, 10);
-        //  when() // jak obsluzyc wyjatek
+        //  when()
         List<Movie> movies = Lists.newArrayList();
         when(movieRepository.getProfitableMovies(eq(dateFrom.atStartOfDay()), eq(dateTo.atTime(LocalTime.MAX))))
             .thenReturn(movies);
@@ -107,7 +106,7 @@ public class StatisticsTest {
         var dateFrom = LocalDate.now().minusDays(10);
         var dateTo = LocalDate.now();
 
-        //  when() // jak obsluzyc wyjatek
+        //  when()
 
     }
 

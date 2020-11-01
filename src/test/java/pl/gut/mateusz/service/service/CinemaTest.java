@@ -345,7 +345,6 @@ public class CinemaTest {
         Assertions.assertTrue(resultService.isEmpty());
     }
 
-
     private Cinema getCinema() {
         return Cinema.builder()
                 .name("CinemaMock")

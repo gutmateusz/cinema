@@ -31,7 +31,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http
-                .addFilterBefore(simpleCORSFilter, SessionManagementFilter.class)
+              //  .addFilterBefore(simpleCORSFilter, SessionManagementFilter.class)
                 .csrf()
                 .ignoringAntMatchers("/**")
                 .and()

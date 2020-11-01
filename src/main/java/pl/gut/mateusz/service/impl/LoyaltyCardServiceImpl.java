@@ -31,7 +31,7 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
 
     @Transactional
     @Override
-    public LoyaltyCard save(Long customerId) throws NotFoundCustomerException, NotValidLoyaltyCardException {
+    public LoyaltyCard add(Long customerId) throws NotFoundCustomerException, NotValidLoyaltyCardException {
         LoyaltyCard loyaltyCardToSave = getLoyaltyCardToReturn(customerId);
         Customer customer = getCustomerFromDB(customerId);
         loyaltyCardToSave.setCustomer(customer);
@@ -53,7 +53,6 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
 
         loyaltyCardDb.setExpirationDate(loyaltyCard.getExpirationDate());
         loyaltyCardDb.setDiscount(loyaltyCard.getDiscount());
-        loyaltyCardDb.setDeleted(loyaltyCard.isDeleted());
 
         return loyaltyCardRepository.save(loyaltyCardDb);
     }

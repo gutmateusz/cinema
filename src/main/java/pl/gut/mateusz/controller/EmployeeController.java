@@ -51,7 +51,8 @@ public class EmployeeController {
 
     // @PreAuthorize("@securityServiceImpl.hasAccessToUser(#employeeId) || hasAnyRole('MANAGER', 'ADMIN')")
     @PutMapping("/{employeeId}")
-    public ResponseEntity<ApiResponseDto<EmployeeDto>> updateEmployee(@PathVariable Long employeeId, @RequestBody EmployeeDto employeeDto) {
+    public ResponseEntity<ApiResponseDto<EmployeeDto>> updateEmployee(@PathVariable Long employeeId,
+                                                                      @RequestBody EmployeeDto employeeDto) {
         Employee employee = employeeMapper.employeeDtoToEmployee(employeeDto);
         Employee employeeToReturn;
 
@@ -77,7 +78,8 @@ public class EmployeeController {
 
     // @PreAuthorize( hasAnyRole('MANAGER', 'ADMIN')")
     @PutMapping("/{employeeId}/cinemas/{cinemaId}")
-    public ResponseEntity<ApiResponseDto<Boolean>> changeCinemaForEmployee(@PathVariable Long employeeId, @PathVariable Long cinemaId) {
+    public ResponseEntity<ApiResponseDto<Boolean>> changeCinemaForEmployee(@PathVariable Long employeeId,
+                                                                           @PathVariable Long cinemaId) {
 
         try {
             employeeService.changeCinemaForEmployee(employeeId, cinemaId);
@@ -113,8 +115,8 @@ public class EmployeeController {
     // @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @GetMapping("/cinemas/{cinemaId}")
     public ResponseEntity<ApiResponseDto<Page<EmployeeDto>>> getEmployeePageByCinemaId(@PathVariable Long cinemaId,
-                                                                                   @RequestParam Integer page,
-                                                                                   @RequestParam Integer size) {
+                                                                                       @RequestParam Integer page,
+                                                                                       @RequestParam Integer size) {
         Page<Employee> employeesToReturn = employeeService.getEmployeesByCinema(cinemaId, PageRequest.of(page, size));
 
         Page<EmployeeDto> dto = employeeMapper.pageEmployeeToPageEmployeeDto(employeesToReturn);

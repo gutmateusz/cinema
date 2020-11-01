@@ -36,7 +36,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class TicketTest {
 
-    @Spy
+    @Mock
     private TicketRepository ticketRepository;
 
     @Mock

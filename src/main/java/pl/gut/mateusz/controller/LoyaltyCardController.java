@@ -31,7 +31,7 @@ public class LoyaltyCardController {
         LoyaltyCard loyaltyCardToReturn;
 
         try {
-            loyaltyCardToReturn = loyaltyCardService.save(customerId);
+            loyaltyCardToReturn = loyaltyCardService.add(customerId);
         } catch (NotFoundCustomerException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003,
                     HttpStatus.NOT_FOUND);

@@ -128,7 +128,7 @@ public class AddressController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
+   // @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
     @GetMapping("/cinemas/{id}")
     public ResponseEntity<ApiResponseDto<AddressDto>> getCinemaAddress(@PathVariable Long id) {
         Address addressToReturn;

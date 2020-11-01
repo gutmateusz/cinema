@@ -30,8 +30,4 @@ public interface EmployeeService {
     void deactivate(Long id) throws NotFoundEmployeeException;
 
     void changeRole(Long id, EmployeeRole role) throws NotFoundEmployeeException;
-
-    void grantSeller(Long id) throws NotFoundEmployeeException;
-
-    void grantManager(Long id) throws NotFoundEmployeeException;
 }

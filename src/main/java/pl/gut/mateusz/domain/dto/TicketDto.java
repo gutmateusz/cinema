@@ -20,7 +20,6 @@ public class TicketDto  {
 
     private PriceDto price;
 
-    @Positive(message = "customer id must be positive")
     private Long customerId;
 
     private Long employeeId;
