@@ -8,9 +8,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -267,8 +269,8 @@ public class TicketTest {
     }
 
     @Test
-    @DisplayName("should add ticket in database using Spy")
-    public void test1FSpy() {
+    @DisplayName("should add ticket in database")
+    public void test1G() {
         // GIVEN
         var ticket = Ticket.builder()
                 .columnNo(2)
