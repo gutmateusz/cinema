@@ -1,6 +1,5 @@
 package pl.gut.mateusz.service.service;
 
-import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,10 +13,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import pl.gut.mateusz.domain.dao.Movie;
-import pl.gut.mateusz.domain.dao.Ticket;
 import pl.gut.mateusz.domain.enums.Genre;
 import pl.gut.mateusz.exception.NotFoundMovieException;
-import pl.gut.mateusz.exception.NotValidEmployeeException;
 import pl.gut.mateusz.exception.NotValidMovieException;
 import pl.gut.mateusz.repository.MovieRepository;
 import pl.gut.mateusz.service.impl.MovieServiceImpl;
@@ -25,7 +22,6 @@ import pl.gut.mateusz.service.impl.MovieServiceImpl;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -171,31 +167,112 @@ public class MovieTest {
 
 
     @Test
-    @DisplayName("")
+    @DisplayName("should return correct size of page")
     public void test4A() {
-        var customerId = 1L;
         List<Movie> movies = new ArrayList<>(getMovieSet());
         Page<Movie> foundPage = new PageImpl<>(movies);
         Pageable pageable = PageRequest.of(0, 10);
 
-     when(movieRepository.findByAndDeleted(eq(false), eq(pageable))).thenReturn(foundPage);
+        when(movieRepository.findByAndDeleted(false, pageable))
+                .thenReturn(foundPage);
 
-     Assertions.assertNotNull(pageable);
+        Page<Movie> foundPageResult = movieService.getPage(pageable);
+
+        Assertions.assertEquals(3, foundPageResult.getSize());
     }
 
 
     @Test
-    @DisplayName("should return 2 Addresses")
-    public void test1d() {
+    @DisplayName("should return incorrect size of page")
+    public void test4B() {
+        List<Movie> movies = new ArrayList<>(getMovieSet());
+        Page<Movie> foundPage = new PageImpl<>(movies);
+        Pageable pageable = PageRequest.of(0, 10);
 
+        when(movieRepository.findByAndDeleted(false, pageable))
+                .thenReturn(foundPage);
+
+        Page<Movie> foundPageResult = movieService.getPage(pageable);
+
+        Assertions.assertNotEquals(4, foundPageResult.getSize());
     }
 
 
     @Test
-    @DisplayName("")
-    public void test123() {
+    @DisplayName("should soft delete Movie")
+    public void test6A() {
+        var movieId = 1L;
+        var movieDb = getMovieDb();
 
+        when(movieRepository.findByIdAndDeleted(eq(movieId), eq(false)))
+                .thenReturn(Optional.of(movieDb));
+
+        try {
+            movieService.deleteById(movieId);
+        } catch (NotFoundMovieException e) {
+            Assertions.fail("Unexpected error", e);
+        }
+
+        Assertions.assertTrue(movieDb.isDeleted());
     }
+
+    @Test
+    @DisplayName("should return not null")
+    public void test7A() {
+        Set<Movie> movies = getMovieSet();
+
+        when(movieRepository.findByAndDeleted(eq(false)))
+                .thenReturn(movies);
+
+        Set<Movie> resultedMovies = movieService.getAllMovies();
+
+        Assertions.assertNotNull(resultedMovies);
+    }
+
+    @Test
+    @DisplayName("should return correct amount of elements")
+    public void test7B() {
+        Set<Movie> movies = getMovieSet();
+
+        when(movieRepository.findByAndDeleted(eq(false)))
+                .thenReturn(movies);
+
+        Set<Movie> resultedMovies = movieService.getAllMovies();
+
+        Assertions.assertEquals(3, resultedMovies.size());
+    }
+
+
+    @Test
+    @DisplayName("should return correct amount of elements")
+    public void test8A() {
+        var movie = getMovieDb();
+        Set<Movie> movies = new HashSet<>();
+        movies.add(movie);
+
+        when(movieRepository.getByTitleForAutoComplete(eq(movie.getTitle()), eq(false)))
+                .thenReturn(movies);
+
+        Set<Movie> resultedMovies = movieService.getMoviesByTitle(movie.getTitle());
+
+        Assertions.assertEquals(1, resultedMovies.size());
+    }
+
+    @Test
+    @DisplayName("should return incorrect amount of elements")
+    public void test8B() {
+        var movie = getMovieDb();
+        Set<Movie> movies = new HashSet<>();
+        movies.add(movie);
+
+        when(movieRepository.getByTitleForAutoComplete(eq(movie.getTitle()), eq(false)))
+                .thenReturn(movies);
+
+        Set<Movie> resultedMovies = movieService.getMoviesByTitle(movie.getTitle());
+
+        Assertions.assertNotEquals(2, resultedMovies.size());
+    }
+
 
     private Movie getMovie() {
         return Movie
@@ -244,7 +321,7 @@ public class MovieTest {
                 Movie
                         .builder()
                         .id(2L)
-                        .title("mockedTitle")
+                        .title("mockedTitle2")
                         .description("mockedDescription")
                         .duration(60)
                         .price(new BigDecimal("50"))
