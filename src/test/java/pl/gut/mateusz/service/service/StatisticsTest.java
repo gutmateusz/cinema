@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -25,6 +24,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
@@ -43,13 +43,91 @@ public class StatisticsTest {
     @InjectMocks
     private StatisticsServiceImpl statisticsService;
 
-    @Spy
-    Page<Customer> customerPage;
+
+    @Test
+    @DisplayName("should return not null set")
+    public void test1A() {
+        var dateFrom = LocalDate.now().minusYears(1);
+        var dateTo = LocalDate.now();
+        var minPrice = new BigDecimal("1");
+        Pageable pageable = PageRequest.of(0, 10);
+        List<Customer> customers = getCustomers();
+
+        when(customerRepository.getProfitableCustomers(
+                eq(dateFrom.atStartOfDay()), eq(dateTo.atTime(LocalTime.MAX)), eq(false), eq(minPrice)
+        )).thenReturn(customers);
+
+        Page<Customer> customerPage;
+        try {
+            customerPage = statisticsService.getOftenCustomers(dateFrom, dateTo, minPrice, pageable);
+        } catch (NotFoundStatisticsException e) {
+            fail("Unexpected exception", e);
+            return;
+        }
+
+        // THEN
+        Assertions.assertNotNull(customerPage);
+    }
+
+    @Test
+    @DisplayName("should return correct amount of elements ")
+    public void test1B() {
+        var dateFrom = LocalDate.now().minusYears(1);
+        var dateTo = LocalDate.now();
+        var minPrice = new BigDecimal("1");
+        Pageable pageable = PageRequest.of(0, 10);
+        List<Customer> customers = List.of();
+
+        when(customerRepository.getProfitableCustomers(
+                eq(dateFrom.atStartOfDay()), eq(dateTo.atTime(LocalTime.MAX)), eq(false), eq(minPrice)
+        )).thenReturn(customers);
+
+        Page<Customer> customerPage;
+        try {
+            customerPage = statisticsService.getOftenCustomers(dateFrom, dateTo, minPrice, pageable);
+        } catch (NotFoundStatisticsException e) {
+            fail("Unexpected exception", e);
+            return;
+        }
+
+        // THEN
+        Assertions.assertEquals(0, customerPage.getContent().size());
+    }
+
+    @Test
+    @DisplayName("should return correct amount of elements")
+    public void test2A() {
+
+
+    }
 
 
     @Test
-    @DisplayName("get the most profitable movies returns empty movie")/* ok*/
-    public void testZy() {
+    @DisplayName("should return incorrect amount of elements")
+    public void test2B() {
+
+
+    }
+
+    @Test
+    @DisplayName("should return correct amount of elements")
+    public void test3A() {
+
+
+    }
+
+
+    @Test
+    @DisplayName("should return incorrect amount of elements")
+    public void test3B() {
+
+
+    }
+
+
+    @Test
+    @DisplayName("should return correct amount of elements")
+    public void test4A() {
         // GIVEN
         var dateFrom = LocalDate.now().minusDays(10);
         var dateTo = LocalDate.now();
@@ -57,7 +135,7 @@ public class StatisticsTest {
         //  when()
         List<Movie> movies = Lists.newArrayList();
         when(movieRepository.getProfitableMovies(eq(dateFrom.atStartOfDay()), eq(dateTo.atTime(LocalTime.MAX))))
-            .thenReturn(movies);
+                .thenReturn(movies);
 
         // WHEN
         Page<Movie> returnedMovies;
@@ -73,8 +151,8 @@ public class StatisticsTest {
     }
 
     @Test
-    @DisplayName("get the most profitable movies returns one movie")/* ok!!*/
-    public void testZz() {
+    @DisplayName("should check if returning type is null and if is equal to the expected value")
+    public void test4B() {
         // GIVEN
         var dateFrom = LocalDate.now().minusDays(10);
         var dateTo = LocalDate.now();
@@ -82,7 +160,7 @@ public class StatisticsTest {
         Movie movie = Movie.builder().id(1L).title("movieMockedTitle").build();
         List<Movie> movies = Lists.newArrayList(movie);
         when(movieRepository.getProfitableMovies(eq(dateFrom.atStartOfDay()), eq(dateTo.atTime(LocalTime.MAX))))
-            .thenReturn(movies);
+                .thenReturn(movies);
 
         // WHEN
         Page<Movie> returnedMovies;
@@ -101,40 +179,57 @@ public class StatisticsTest {
 
 
     @Test
-    @DisplayName("should throw exception if dateTo is before dateFrom")
-    public void test1A() {
-        var dateFrom = LocalDate.now().minusDays(10);
+    @DisplayName("should check if earlier realised Movie is before later released Movie")
+    public void test5A() {
+        var dateFrom = LocalDate.now().minusYears(10);
         var dateTo = LocalDate.now();
+        var movies = getMovieList();
 
-        //  when()
 
+        when(movieRepository.getSortedAccordingPremierDate(
+                eq(dateFrom), eq(dateTo), eq(false)
+        )).thenReturn(movies);
+
+
+        List<Movie> resultedList = statisticsService.getSortedPremiersDate(dateFrom, dateTo);
+
+        Assertions.assertTrue(resultedList.get(0).getReleaseDate().isBefore(resultedList.get(1).getReleaseDate()));
     }
 
     @Test
-    @DisplayName("when method returns the most often Customers")
-    public void test1B() {
-        var dateFrom = LocalDate.now().minusDays(10);
+    @DisplayName("should check if later realised Movie is after earlier released Movie")
+    public void test5B() {
+        var dateFrom = LocalDate.now().minusYears(10);
         var dateTo = LocalDate.now();
-        var minPrice = new BigDecimal("1");
+        var movies = getMovieList();
 
+
+        when(movieRepository.getSortedAccordingPremierDate(
+                eq(dateFrom), eq(dateTo), eq(false)
+        )).thenReturn(movies);
+
+
+        List<Movie> resultedList = statisticsService.getSortedPremiersDate(dateFrom, dateTo);
+
+        Assertions.assertTrue(resultedList.get(3).getReleaseDate().isAfter(resultedList.get(2).getReleaseDate()));
     }
 
-    @Test
-    @DisplayName("should throw exception if dateTo is before dateFrom")
-    public void test2A() {
-        var dateFrom = LocalDate.now().minusDays(10);
-        var dateTo = LocalDate.now();
-        var minPrice = new BigDecimal("1");
 
-
+    private List<Customer> getCustomers() {
+        return List.of(
+                Customer.builder().id(1L).build(),
+                Customer.builder().id(2L).build(),
+                Customer.builder().id(3L).build(),
+                Customer.builder().id(4L).build()
+        );
     }
-    @Test
-    @DisplayName("when method returns sorted Premier date")
-    public void test2B() {
-        var dateFrom = LocalDate.now().minusDays(10);
-        var dateTo = LocalDate.now();
-        var minPrice = new BigDecimal("1");
 
-
+    private List<Movie> getMovieList() {
+        return List.of(
+                Movie.builder().id(1L).releaseDate(LocalDate.now().minusMonths(12)).build(),
+                Movie.builder().id(2L).releaseDate(LocalDate.now().minusMonths(11)).build(),
+                Movie.builder().id(3L).releaseDate(LocalDate.now().minusMonths(10)).build(),
+                Movie.builder().id(4L).releaseDate(LocalDate.now().minusMonths(9)).build()
+        );
     }
 }

@@ -30,7 +30,8 @@ public class StatisticsServiceImpl implements StatisticsService {
     private final TicketRepository ticketRepository;
 
     @Override
-    public Page<Customer> getOftenCustomers(LocalDate dateFrom, LocalDate dateTo, BigDecimal minPrice, Pageable pageable) throws NotFoundStatisticsException {
+    public Page<Customer> getOftenCustomers(LocalDate dateFrom, LocalDate dateTo,
+                                            BigDecimal minPrice, Pageable pageable) throws NotFoundStatisticsException {
         validateDate(dateFrom, dateTo);
 
         List<Customer> customers = customerRepository.getProfitableCustomers(dateFrom.atStartOfDay(),
