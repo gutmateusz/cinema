@@ -9,14 +9,18 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.Repertoire;
-import pl.gut.mateusz.domain.dto.*;
-import pl.gut.mateusz.exception.*;
+import pl.gut.mateusz.domain.dto.ApiErrorCodeEnum;
+import pl.gut.mateusz.domain.dto.ApiResponseDto;
+import pl.gut.mateusz.domain.dto.RepertoireDto;
+import pl.gut.mateusz.exception.NotFoundCinemaHallException;
+import pl.gut.mateusz.exception.NotFoundMovieException;
+import pl.gut.mateusz.exception.NotFoundRepertoireException;
+import pl.gut.mateusz.exception.NotValidRepertoireException;
 import pl.gut.mateusz.mapper.RepertoireMapper;
 import pl.gut.mateusz.mapper.apiresponse.ApiResponseMapperNotificator;
 import pl.gut.mateusz.service.RepertoireService;
 
 import javax.validation.Valid;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Set;
 
@@ -29,7 +33,7 @@ public class RepertoireController {
     private final RepertoireMapper repertoireMapper;
 
 
-    // @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping
     public ResponseEntity<ApiResponseDto<RepertoireDto>> addRepertoire(@RequestBody @Valid RepertoireDto repertoireDto) {
         Repertoire repertoire = repertoireMapper.repertoireDtoToRepertoire(repertoireDto);
@@ -42,16 +46,17 @@ public class RepertoireController {
                     HttpStatus.BAD_REQUEST);
         } catch (NotFoundCinemaHallException | NotFoundMovieException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003,
-                    HttpStatus.BAD_REQUEST);
+                    HttpStatus.NOT_FOUND);
         }
 
         RepertoireDto dto = repertoireMapper.repertoireToRepertoireDto(repertoireToReturn);
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    // @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping("/{repertoireId}")
-    public ResponseEntity<ApiResponseDto<RepertoireDto>> updateRepertoire(@PathVariable Long repertoireId, @RequestBody @Valid RepertoireDto repertoireDto) {
+    public ResponseEntity<ApiResponseDto<RepertoireDto>> updateRepertoire(@PathVariable Long repertoireId,
+                                                                          @RequestBody @Valid RepertoireDto repertoireDto) {
         Repertoire repertoire = repertoireMapper.repertoireDtoToRepertoire(repertoireDto);
         Repertoire repertoireToReturn;
 
@@ -59,7 +64,7 @@ public class RepertoireController {
             repertoireToReturn = repertoireService.update(repertoireId, repertoire);
         } catch (NotFoundCinemaHallException | NotFoundMovieException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003,
-                    HttpStatus.BAD_REQUEST);
+                    HttpStatus.NOT_FOUND);
         } catch (NotValidRepertoireException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
                     HttpStatus.BAD_REQUEST);
@@ -106,15 +111,16 @@ public class RepertoireController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo,
             @RequestParam Integer page, @RequestParam Integer size
     ) {
-        Page<Repertoire> repertoirePage = repertoireService.getRepertoirePageInPeriod(dateFrom, dateTo, PageRequest.of(page, size));
+        Page<Repertoire> repertoirePage = repertoireService.getRepertoirePageInPeriod(dateFrom, dateTo,
+                PageRequest.of(page, size));
         Page<RepertoireDto> dto = repertoireMapper.pageRepertoireToPageRepertoireDto(repertoirePage);
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponseDto<Page<RepertoireDto>>> getRepertoirePage(@RequestParam Long movieId,
-                                                                                 @RequestParam Integer page,
-                                                                                 @RequestParam Integer size) {
+    public ResponseEntity<ApiResponseDto<Page<RepertoireDto>>> getRepertoirePageByMovieId(@RequestParam Long movieId,
+                                                                                          @RequestParam Integer page,
+                                                                                          @RequestParam Integer size) {
         Page<Repertoire> repertoirePage = repertoireService.getRepertoirePageByMovieId(movieId,
                 PageRequest.of(page, size));
 
@@ -132,5 +138,4 @@ public class RepertoireController {
         Set<RepertoireDto> dto = repertoireMapper.setRepertoireToSetRepertoireDto(repertoireSet);
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
-
 }

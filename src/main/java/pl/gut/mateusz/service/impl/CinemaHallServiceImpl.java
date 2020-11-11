@@ -58,7 +58,7 @@ public class CinemaHallServiceImpl implements CinemaHallService {
     }
 
     @Override
-    public void deleteCinemaHallFromCinema(Long cinemaHallId) throws NotFoundCinemaHallException {
+    public void deleteCinemaHall(Long cinemaHallId) throws NotFoundCinemaHallException {
         CinemaHall cinemaHall = getById(cinemaHallId);
         cinemaHall.setDeleted(true);
 

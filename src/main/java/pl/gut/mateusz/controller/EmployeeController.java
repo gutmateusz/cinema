@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.Employee;
 import pl.gut.mateusz.domain.dto.*;
@@ -27,7 +28,7 @@ public class EmployeeController {
     private final EmployeeService employeeService;
     private final EmployeeMapper employeeMapper;
 
-    // @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @PostMapping
     public ResponseEntity<ApiResponseDto<EmployeeDto>> addEmployee(@RequestBody @Valid EmployeeDto employeeDto) {
         Employee employee = employeeMapper.employeeDtoToEmployee(employeeDto);
@@ -49,7 +50,7 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    // @PreAuthorize("@securityServiceImpl.hasAccessToUser(#employeeId) || hasAnyRole('MANAGER', 'ADMIN')")
+    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#employeeId) || hasAnyRole('MANAGER', 'ADMIN')")
     @PutMapping("/{employeeId}")
     public ResponseEntity<ApiResponseDto<EmployeeDto>> updateEmployee(@PathVariable Long employeeId,
                                                                       @RequestBody EmployeeDto employeeDto) {
@@ -76,7 +77,7 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    // @PreAuthorize( hasAnyRole('MANAGER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @PutMapping("/{employeeId}/cinemas/{cinemaId}")
     public ResponseEntity<ApiResponseDto<Boolean>> changeCinemaForEmployee(@PathVariable Long employeeId,
                                                                            @PathVariable Long cinemaId) {
@@ -95,7 +96,7 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    //  @PreAuthorize("@securityServiceImpl.hasAccessToUser(#employeeId) || hasAnyRole('MANAGER', 'ADMIN')")
+    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#employeeId) || hasAnyRole('MANAGER', 'ADMIN')")
     @GetMapping("/{employeeId}")
     public ResponseEntity<ApiResponseDto<EmployeeDto>> getEmployeeById(@PathVariable Long employeeId) {
         Employee employeeToReturn;
@@ -112,7 +113,7 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    // @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @GetMapping("/cinemas/{cinemaId}")
     public ResponseEntity<ApiResponseDto<Page<EmployeeDto>>> getEmployeePageByCinemaId(@PathVariable Long cinemaId,
                                                                                        @RequestParam Integer page,
@@ -123,7 +124,7 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    //  @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @GetMapping
     public ResponseEntity<ApiResponseDto<Page<EmployeeDto>>> getEmployeePage(@RequestParam Integer page,
                                                                              @RequestParam Integer size) {
@@ -134,7 +135,7 @@ public class EmployeeController {
     }
 
     @PutMapping("/password")
-    public ResponseEntity<ApiResponseDto<Boolean>> resetPassword(@RequestParam String password) {
+    public ResponseEntity<ApiResponseDto<Boolean>> changePassword(@RequestParam String password) {
         try {
             employeeService.changePassword(password);
         } catch (NotFoundEmployeeException e) {
@@ -145,7 +146,7 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    //  @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @DeleteMapping("/{employeeId}")
     public ResponseEntity<ApiResponseDto<Boolean>> deleteEmployee(@PathVariable Long employeeId) {
         try {
@@ -160,7 +161,7 @@ public class EmployeeController {
     }
 
 
-    //   @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @PutMapping("/{employeeId}/activation")
     public ResponseEntity<ApiResponseDto<Boolean>> activateEmployeeByManager(@PathVariable Long employeeId) {
         try {
@@ -174,7 +175,7 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    //  @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @PutMapping("/{employeeId}/deactivation")
     public ResponseEntity<ApiResponseDto<Boolean>> deactivateEmployee(@PathVariable Long employeeId) {
         try {
@@ -188,7 +189,7 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    //  @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping("/{employeeId}/role")
     public ResponseEntity<ApiResponseDto<Boolean>> changeRole(@PathVariable Long employeeId, @RequestBody EmployeeRole role) {
         try {

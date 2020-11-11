@@ -62,8 +62,6 @@ public class MovieServiceImpl implements MovieService {
         return movieRepository.save(movieFromDb);
     }
 
-
-
     @Override
     public Page<Movie> getPage(Pageable pageable) {
         return movieRepository.findByAndDeleted(false, pageable);

@@ -32,5 +32,4 @@ public class AddressDto  {
     private String country;
 
     private Long cinemaId;
-
 }

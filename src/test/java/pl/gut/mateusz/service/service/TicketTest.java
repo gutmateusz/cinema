@@ -574,7 +574,7 @@ public class TicketTest {
     }
 
     @Test
-    @DisplayName("should add on site ticket in database using Spy")
+    @DisplayName("should add on site ticket in database")
     public void test2H() {
         // GIVEN
         var customerId = 1L;

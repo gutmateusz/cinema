@@ -47,7 +47,7 @@ public class PriceServiceImpl implements PriceService {
     }
 
     @Override
-    public Price updatePrice(Long priceId, Price price) {
+    public Price updatePrice(Price price) {
         return checkPriceInDb(price);
     }
 

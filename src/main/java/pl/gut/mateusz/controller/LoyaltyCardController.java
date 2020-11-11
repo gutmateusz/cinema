@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.LoyaltyCard;
 import pl.gut.mateusz.domain.dto.*;
@@ -25,7 +26,7 @@ public class LoyaltyCardController {
     private final LoyaltyCardService loyaltyCardService;
     private final LoyaltyCardMapper loyaltyCardMapper;
 
-    //   @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#loyaltyCardDto.customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @PostMapping("/customers/{customerId}")
     public ResponseEntity<ApiResponseDto<LoyaltyCardDto>> addLoyaltyCard(@PathVariable Long customerId) {
         LoyaltyCard loyaltyCardToReturn;
@@ -44,7 +45,7 @@ public class LoyaltyCardController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    //   @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#cardId) || hasAnyRole('SELLER', 'ADMIN')")
+    @PreAuthorize("@securityServiceImpl.hasAccessToLoyaltyCard(#cardId) || hasAnyRole('SELLER', 'ADMIN')")
     @GetMapping("/{cardId}")
     public ResponseEntity<ApiResponseDto<LoyaltyCardDto>> getLoyaltyCard(@PathVariable Long cardId) {
         LoyaltyCard loyaltyCardToReturn;
@@ -60,7 +61,7 @@ public class LoyaltyCardController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    // @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#cardId) || hasAnyRole('SELLER', 'ADMIN')")
+    @PreAuthorize("@securityServiceImpl.hasAccessToLoyaltyCard(#cardId) || hasAnyRole('SELLER', 'ADMIN')")
     @PutMapping("/{cardId}")
     public ResponseEntity<ApiResponseDto<LoyaltyCardDto>> updateLoyaltyCard(@PathVariable Long cardId,
                                                                             @RequestBody @Valid LoyaltyCardDto card) {
@@ -78,7 +79,7 @@ public class LoyaltyCardController {
     }
 
 
-    //  @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    @PreAuthorize("@securityServiceImpl.hasAccessToLoyaltyCard(#cardId) || hasAnyRole('SELLER', 'ADMIN')")
     @DeleteMapping("/{cardId}")
     public ResponseEntity<ApiResponseDto<Boolean>> deleteLoyaltyCard(@PathVariable Long cardId) {
         try {
@@ -91,7 +92,7 @@ public class LoyaltyCardController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    // @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @GetMapping("/customers/{customerId}")
     public ResponseEntity<ApiResponseDto<Page<LoyaltyCardDto>>> getLoyaltyCardPage(@PathVariable Long customerId,
                                                                                    @RequestParam Integer page,

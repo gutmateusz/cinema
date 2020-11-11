@@ -27,7 +27,7 @@ public class PriceController {
 
 
     @PostMapping
-    public ResponseEntity<ApiResponseDto<PriceDto>> savePrice(@RequestBody @Valid PriceDto priceDto) {
+    public ResponseEntity<ApiResponseDto<PriceDto>> addPrice(@RequestBody @Valid PriceDto priceDto) {
         Price price = priceMapper.priceDtoToPrice(priceDto);
         Price priceToReturn;
 
@@ -37,23 +37,23 @@ public class PriceController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<PriceDto>> updatePrice(@PathVariable Long id, @RequestBody @Valid PriceDto priceDto) {
+    @PutMapping
+    public ResponseEntity<ApiResponseDto<PriceDto>> updatePrice(@RequestBody @Valid PriceDto priceDto) {
         Price price = priceMapper.priceDtoToPrice(priceDto);
         Price priceToReturn;
 
-        priceToReturn = priceService.updatePrice(id, price);
+        priceToReturn = priceService.updatePrice(price);
 
         PriceDto dto = priceMapper.priceToPriceDto(priceToReturn);
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<PriceDto>> getByPriceId(@PathVariable Long id) {
+    @GetMapping("/{priceId}")
+    public ResponseEntity<ApiResponseDto<PriceDto>> getByPriceId(@PathVariable Long priceId) {
         Price priceToReturn;
 
         try {
-            priceToReturn = priceService.getPriceById(id);
+            priceToReturn = priceService.getPriceById(priceId);
         } catch (NotFoundPriceException e) {
             return ApiResponseMapperNotificator.responseEntityException(e,
                     ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.NOT_FOUND);
@@ -64,7 +64,7 @@ public class PriceController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponseDto<Set<PriceDto>>> getPrices(@RequestParam ForeignCurrency currency,
+    public ResponseEntity<ApiResponseDto<Set<PriceDto>>> getPricesByRepertoireId(@RequestParam ForeignCurrency currency,
                                                                    @RequestParam Long repertoireId) {
         Set<Price> pricesToReturn;
 
@@ -82,10 +82,10 @@ public class PriceController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<Boolean>> deletePrice(@PathVariable Long id) {
+    @DeleteMapping("/{priceId}")
+    public ResponseEntity<ApiResponseDto<Boolean>> deletePrice(@PathVariable Long priceId) {
         try {
-            priceService.deletePrice(id);
+            priceService.deletePrice(priceId);
         } catch (NotFoundPriceException e) {
             return ApiResponseMapperNotificator.responseEntityException(e,
                     ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);

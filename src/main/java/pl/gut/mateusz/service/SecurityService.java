@@ -8,4 +8,6 @@ public interface SecurityService {
     boolean hasOwnAccessOrContains(String... roles);
 
     boolean hasAccessToTicket(Long ticketId);
+
+    boolean hasAccessToLoyaltyCard(Long cardId);
 }

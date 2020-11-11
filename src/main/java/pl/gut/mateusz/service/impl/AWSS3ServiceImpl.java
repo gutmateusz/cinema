@@ -3,8 +3,8 @@ package pl.gut.mateusz.service.impl;
 import com.amazonaws.AmazonServiceException;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3Client;
+import com.amazonaws.services.s3.model.DeleteObjectRequest;
 import com.amazonaws.services.s3.model.PutObjectRequest;
-import com.amazonaws.services.s3.model.PutObjectResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,6 +49,20 @@ public class AWSS3ServiceImpl implements AWSS3Service {
         } catch (final AmazonServiceException ex) {
             log.error(ex.getMessage(), ex);
         }
+    }
+
+    @Transactional
+    @Override
+    public void removeFile(Long movieId) throws NotFoundMovieException {
+        Movie movie = findMovieById(movieId);
+
+        String urlToRemove = movie.getMovieUrl()
+                .substring(movie.getMovieUrl().lastIndexOf("/" + 1));
+
+        amazonS3.deleteObject(new DeleteObjectRequest(bucketName, urlToRemove));
+        movie.setMovieUrl(null);
+
+        movieRepository.save(movie);
     }
 
     private File convertMultiPartFileToFile(final MultipartFile multipartFile) {

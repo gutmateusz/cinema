@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dto.*;
@@ -42,7 +43,7 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    //    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
     @PutMapping("/{customerId}")
     public ResponseEntity<ApiResponseDto<UserDto>> updateCustomer(@PathVariable Long customerId,
                                                                   @RequestBody @Valid UserDto userDto) {
@@ -64,7 +65,7 @@ public class CustomerController {
     }
 
 
-    //  @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
     @GetMapping("/{customerId}")
     public ResponseEntity<ApiResponseDto<UserDto>> getCustomerById(@PathVariable Long customerId) {
         Customer customerToReturn;
@@ -80,7 +81,7 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    //  @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/current")
     public ResponseEntity<ApiResponseDto<UserDto>> getCurrentCustomer() {
         Customer customerToReturn;
@@ -96,7 +97,7 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    //  @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public ResponseEntity<ApiResponseDto<Page<UserDto>>> getCustomersPage(@RequestParam Integer page,
                                                                           @RequestParam Integer size) {
@@ -106,7 +107,7 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(customerToReturn);
     }
 
-    //  @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#id) || hasAnyRole('SELLER', 'ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponseDto<Boolean>> deleteCustomer(@PathVariable Long id) {
         try {
@@ -131,7 +132,7 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    // @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/blocking/{customerId}")
     public ResponseEntity<ApiResponseDto<Boolean>> blockCustomer(@PathVariable Long customerId) {
         try {
@@ -145,7 +146,7 @@ public class CustomerController {
     }
 
     @PutMapping("/password")
-    public ResponseEntity<ApiResponseDto<Boolean>> resetPassword(@RequestParam String password) {
+    public ResponseEntity<ApiResponseDto<Boolean>> changePassword(@RequestParam String password) {
         try {
             customerService.changeCustomerPassword(password);
         } catch (NotFoundCustomerException e) {

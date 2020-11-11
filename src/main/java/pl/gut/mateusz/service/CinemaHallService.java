@@ -16,7 +16,7 @@ public interface CinemaHallService {
 
     CinemaHall getById(Long id) throws NotFoundCinemaHallException;
 
-    void deleteCinemaHallFromCinema(Long cinemaHallId) throws NotFoundCinemaHallException;
+    void deleteCinemaHall(Long cinemaHallId) throws NotFoundCinemaHallException;
 
     Set<CinemaHall> getByCinemaId(Long cinemaId);
 

@@ -120,6 +120,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         employeeRepository.save(employee);
     }
 
+    @Transactional
     @Override
     public void changeRole(Long id, EmployeeRole role) throws NotFoundEmployeeException {
         Employee employee = getById(id);

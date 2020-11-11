@@ -246,6 +246,7 @@ public class MovieTest {
     @Test
     @DisplayName("should return correct amount of elements")
     public void test8A() {
+        // GIVEN
         var movie = getMovieDb();
         Set<Movie> movies = new HashSet<>();
         movies.add(movie);
@@ -272,7 +273,6 @@ public class MovieTest {
 
         Assertions.assertNotEquals(2, resultedMovies.size());
     }
-
 
     private Movie getMovie() {
         return Movie
@@ -343,7 +343,6 @@ public class MovieTest {
                         .posterUrl("www.mockedPOstUrl3.com")
                         .genre(Genre.COMEDY)
                         .build());
-
     }
 
 }

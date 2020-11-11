@@ -15,13 +15,15 @@ import org.springframework.test.web.servlet.MockMvc;
 import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.domain.enums.Genre;
 import pl.gut.mateusz.repository.MovieRepository;
+import pl.gut.mateusz.service.TestUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Set;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 
 @ActiveProfiles("test")
 @TestPropertySource(locations = "classpath:application-test.yml")
@@ -29,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
-public class MovieControllerTest {
+class MovieControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -40,9 +42,71 @@ public class MovieControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Test  //todo: czy dodajemy @BeforeEach na obiekcie ?
+    @DisplayName("should return saved movie")
+    void test1A() throws Exception {
+        mockMvc.perform(post("/api/movies")
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsBytes(getMovie())))
+                .andExpect(status().is(200));
+    }
+
+
     @Test
-    @DisplayName("should throw exception when does not exist")
-    public void test1() throws Exception {/* import ze springtest*/
+    @DisplayName("should throw exception if Seller tries to add Movie")
+    void test1B() throws Exception {
+        mockMvc.perform(post("/api/movies")
+                .header("Authorization", TestUtils.JWT_SELLER)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsBytes(getMovie())))
+                .andExpect(status().is(403));
+    }
+
+    @Test
+    @DisplayName("should return updated movie")
+    void test2A() throws Exception {
+        Movie movie = movieRepository.save(getMovie());
+
+        mockMvc.perform(put("/api/movies/" + movie.getId())
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsBytes(Movie.builder()
+                        .id(movie.getId())
+                        .title("title")
+                        .price(new BigDecimal("10"))
+                        .description("description")
+                        .movieUrl("https://www.youtube.com/watch?v=newMockedLink")
+                        .posterUrl("www.mockedPostUrl.com")
+                        .genre(Genre.ACTION)
+                        .releaseDate(LocalDate.now())
+                        .duration(90)
+                        .build())))
+                .andExpect(status().is(200));
+    }
+
+    @Test
+    @DisplayName("should throw exception Movie does not exist in updated movie")
+    void test2B() throws Exception {
+        mockMvc.perform(put("/api/movies/2")
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsBytes(Movie.builder()
+                        .title("title")
+                        .price(new BigDecimal("1"))
+                        .description("description")
+                        .movieUrl("https://www.youtube.com/watch?v=mocked")
+                        .posterUrl("www.movie-post.com")
+                        .genre(Genre.ACTION)
+                        .releaseDate(LocalDate.now())
+                        .duration(90)
+                        .build())))
+                .andExpect(status().is(404));
+    }
+
+    @Test
+    @DisplayName("should throw exception when movie does not exist")
+    void test3A() throws Exception {
         mockMvc.perform(get("/api/movies/1"))
                 .andExpect(status().is(404))
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
@@ -52,10 +116,9 @@ public class MovieControllerTest {
     }
 
     @Test
-    @DisplayName("should return movie")
-    public void test2() throws Exception {
-        Movie movie = movieRepository.save(Movie.builder().title("title").build());
-
+    @DisplayName("should return Movie with get method")
+    void test3B() throws Exception {
+        Movie movie = movieRepository.save(getMovie());
 
         mockMvc.perform(get("/api/movies/" + movie.getId()))
                 .andExpect(status().is(200))
@@ -65,41 +128,109 @@ public class MovieControllerTest {
     }
 
     @Test
-    @DisplayName("should return saved movie")
-    public void test3() throws Exception {
-        mockMvc.perform(post("/api/movies/")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Movie.builder()
-                        .title("title")
-                        .price(new BigDecimal("1"))
-                        .description("description")
-                        .movieUrl("www.movie.com")
-                        .posterUrl("www.movie-post.co")
-                        .genre(Genre.ACTION)
-                        .releaseDate(LocalDate.now())
-                        .duration(90)
-                        .build())))
+    @DisplayName("should delete movie")
+    void test4A() throws Exception {
+        Movie movie = movieRepository.save(getMovie());
+
+        mockMvc.perform(delete("/api/movies/" + movie.getId())
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should return updated movie")
-    public void test4() throws Exception {
-        Movie movie = movieRepository.save(Movie.builder().title("title").build());
+    @DisplayName("should throw exception in delete movie")
+    void test4B() throws Exception {
+        mockMvc.perform(delete("/api/movies/3")
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(404));
+    }
 
-        mockMvc.perform(put("/api/movies/")
+    @Test
+    @DisplayName("should return movie page")
+    void test5A() throws Exception {
+        mockMvc.perform(get("/api/movies/")
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Movie.builder()
-                        .id(movie.getId())
-                        .title("title")
-                        .price(new BigDecimal("1"))
-                        .description("description")
-                        .movieUrl("www.movie.com")
-                        .posterUrl("www.movie-post.co")
-                        .genre(Genre.ACTION)
-                        .releaseDate(LocalDate.now())
-                        .duration(90)
-                        .build())))
+                .param("page", "0")
+                .param("size", "10"))
                 .andExpect(status().is(200));
+    }
+
+    @Test
+    @DisplayName("should return all movies")
+    void test6A() throws Exception {
+        mockMvc.perform(get("/api/movies/all")
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(200));
+    }
+
+    @Test
+    @DisplayName("should return movies by autocomplete")
+    void test7A() throws Exception {
+        Movie movie = movieRepository.save(Movie.builder().id(1L).title("title").build());
+
+
+        mockMvc.perform(get("/api/movies/autocomplete")
+                .contentType(MediaType.APPLICATION_JSON)
+                .param("title", movie.getTitle()))
+                .andExpect(status().is(200));
+    }
+
+    private Movie getMovie() {
+        return Movie.builder()
+                .title("title")
+                .price(new BigDecimal("1"))
+                .description("description")
+                .movieUrl("https://www.youtube.com/watch?v=mocked")
+                .posterUrl("www.movie-post.com")
+                .genre(Genre.ACTION)
+                .releaseDate(LocalDate.now().minusYears(1))
+                .duration(90)
+                .build();
+    }
+
+    private Set<Movie> getMovieSet() {
+        return Set.of(
+                Movie
+                        .builder()
+                        .id(1L)
+                        .title("mockedTitle")
+                        .description("mockedDescription")
+                        .duration(90)
+                        .price(new BigDecimal("40"))
+                        .releaseDate(LocalDate.of(2000, 1, 1))
+                        .movieUrl("m=www.mockedUrl1.com")
+                        .posterUrl("www.mockedPOstUrl.com")
+                        .genre(Genre.ACTION)
+                        .build(),
+
+                Movie
+                        .builder()
+                        .id(2L)
+                        .title("mockedTitle2")
+                        .description("mockedDescription")
+                        .duration(60)
+                        .price(new BigDecimal("50"))
+                        .releaseDate(LocalDate.of(2000, 12, 1))
+                        .movieUrl("www.m=mockedUrl2.com")
+                        .posterUrl("www.mockedPOstUrl2.com")
+                        .genre(Genre.THRILLER)
+                        .build(),
+
+                Movie
+                        .builder()
+                        .id(3L)
+                        .title("mockedTitle3")
+                        .description("mockedDescription3")
+                        .duration(90)
+                        .price(new BigDecimal("30"))
+                        .releaseDate(LocalDate.of(2000, 11, 1))
+                        .movieUrl("www.m=mockedUrl3.com")
+                        .posterUrl("www.mockedPOstUrl3.com")
+                        .genre(Genre.COMEDY)
+                        .build());
     }
 }

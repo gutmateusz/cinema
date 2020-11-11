@@ -26,7 +26,7 @@ public class TicketController {
     private final TicketMapper ticketMapper;
 
 
-    // @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("isAuthenticated()")
     @PostMapping
     public ResponseEntity<ApiResponseDto<TicketDto>> buyByInternet(@RequestBody @Valid TicketDto ticketDto) {
         Ticket ticket = ticketMapper.ticketDtoToTicket(ticketDto);
@@ -49,19 +49,22 @@ public class TicketController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    // @PreAuthorize("hasRole('SELLER')")
+    @PreAuthorize("hasRole('SELLER')")
     @PostMapping("/customers/{customerId}")
-    public ResponseEntity<ApiResponseDto<TicketDto>> buyOnSite(@PathVariable Long customerId, @RequestBody @Valid TicketDto ticketDto) {
+    public ResponseEntity<ApiResponseDto<TicketDto>> buyOnSite(@PathVariable Long customerId,
+                                                               @RequestBody @Valid TicketDto ticketDto) {
         Ticket ticket = ticketMapper.ticketDtoToTicket(ticketDto);
         Ticket ticketToBuy;
 
         try {
             ticketToBuy = ticketService.buyOnSite(customerId, ticket);
         } catch (NotValidCinemaHallException | NotValidTicketException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00002,
+                    HttpStatus.NOT_FOUND);
         } catch (NotFoundRepertoireException | NotFoundEmployeeException | NotFoundCustomerException | NotFoundPriceException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003,
+            return ApiResponseMapperNotificator.responseEntityException(e,
+                    ApiErrorCodeEnum.API_ERROR_CODE_00003,
                     HttpStatus.NOT_FOUND);
         }
 
@@ -69,17 +72,18 @@ public class TicketController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    // @PreAuthorize("@securityServiceImpl.hasAccessToUser(#ticketDto.customerId) || hasAnyRole('SELLER', 'ADMIN')")
-    @PutMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<TicketDto>> updateTicket(@RequestBody @Valid TicketDto ticketDto, @PathVariable Long id) {
+    @PreAuthorize("@securityServiceImpl.hasAccessToTicket(#ticketId) || hasAnyRole('SELLER', 'ADMIN')")
+    @PutMapping("/{ticketId}")
+    public ResponseEntity<ApiResponseDto<TicketDto>> updateTicket(@RequestBody @Valid TicketDto ticketDto,
+                                                                  @PathVariable Long ticketId) {
         Ticket ticketToUpdate;
         Ticket ticket = ticketMapper.ticketDtoToTicket(ticketDto);
 
         try {
-            ticketToUpdate = ticketService.changeSeats(id, ticket);
+            ticketToUpdate = ticketService.changeSeats(ticketId, ticket);
         } catch (NotValidTicketException | NotValidCinemaHallException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.BAD_REQUEST);
+                    HttpStatus.NOT_FOUND);
         } catch (NotFountTicketException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
                     HttpStatus.NOT_FOUND);
@@ -116,10 +120,10 @@ public class TicketController {
     }
 
     @PreAuthorize("isAuthenticated() || hasAnyRole('SELLER', 'ADMIN')")
-    @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponseDto<Boolean>> deleteTicket(@PathVariable Long id) {
+    @DeleteMapping("/{ticketId}")
+    public ResponseEntity<ApiResponseDto<Boolean>> deleteTicket(@PathVariable Long ticketId) {
         try {
-            ticketService.deleteById(id);
+            ticketService.deleteById(ticketId);
         } catch (NotFountTicketException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
                     HttpStatus.NOT_FOUND);
@@ -128,11 +132,11 @@ public class TicketController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasAccessToTicket(#id) || hasAnyRole('SELLER', 'ADMIN')")
-    @PutMapping("/{id}/cancellation")
-    public ResponseEntity<ApiResponseDto<Boolean>> cancelTicket(@PathVariable Long id) {
+    @PreAuthorize("@securityServiceImpl.hasAccessToTicket(#ticketId) || hasAnyRole('SELLER', 'ADMIN')")
+    @PutMapping("/{ticketId}/cancellation")
+    public ResponseEntity<ApiResponseDto<Boolean>> cancelTicket(@PathVariable Long ticketId) {
         try {
-            ticketService.cancelTicket(id);
+            ticketService.cancelTicket(ticketId);
         } catch (NotValidTicketException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
                     HttpStatus.BAD_REQUEST);
@@ -145,10 +149,10 @@ public class TicketController {
     }
 
     @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
-    @PutMapping("/{id}/suspension")
-    public ResponseEntity<ApiResponseDto<Boolean>> suspendTicket(@PathVariable Long id) {
+    @PutMapping("/{ticketId}/suspension")
+    public ResponseEntity<ApiResponseDto<Boolean>> suspendTicket(@PathVariable Long ticketId) {
         try {
-            ticketService.suspendTicket(id);
+            ticketService.suspendTicket(ticketId);
         } catch (NotFountTicketException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
                     HttpStatus.NOT_FOUND);

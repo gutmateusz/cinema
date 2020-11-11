@@ -88,16 +88,13 @@ public class TicketServiceImpl implements TicketService {
             ticketFromDb.setEmployee(ticket.getEmployee());
 
         }
-
         return ticketRepository.save(ticketFromDb);
     }
-
 
     @Override
     public Page<Ticket> getPageByCustomerId(Long customerId, Pageable pageable) {
         return ticketRepository.findByCustomer_Id(customerId, pageable);
     }
-
 
     @Override
     public void deleteById(Long id) throws NotFountTicketException {
@@ -135,7 +132,7 @@ public class TicketServiceImpl implements TicketService {
         Optional<Customer> optionalCustomer = customerRepository.findByEmailAndDeleted(email, false);
 
         return optionalCustomer
-                .orElseThrow(() -> new NotFoundCustomerException(TICKET_DOES_NOT_EXIST_IN_DATABASE));
+                .orElseThrow(() -> new NotFoundCustomerException("CUST0MER_DOES_NOT_EXISTS"));
     }
 
     private Employee getLoggedSeller() throws NotFoundEmployeeException {

@@ -1,11 +1,9 @@
 package pl.gut.mateusz.mapper.impl;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dto.CinemaDto;
-import pl.gut.mateusz.mapper.AddressMapper;
 import pl.gut.mateusz.mapper.CinemaMapper;
 
 import java.util.HashSet;

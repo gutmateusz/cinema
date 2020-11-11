@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import pl.gut.mateusz.domain.dao.Movie;
@@ -30,17 +31,18 @@ public class MovieController {
     private final MovieRest movieRest;
 
 
-  //  @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping
-    public ResponseEntity<ApiResponseDto<MovieDto>> saveMovie(@RequestBody @Valid MovieDto movieDto) {
+    public ResponseEntity<ApiResponseDto<MovieDto>> addMovie(@RequestBody @Valid MovieDto movieDto) {
         Movie movie = movieMapper.movieDtoToMovie(movieDto);
         Movie movieToReturn;
 
         try {
             movieToReturn = movieService.add(movie);
         } catch (NotValidMovieException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator
+                    .responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
+                            HttpStatus.BAD_REQUEST);
         }
         MovieDto dto = movieMapper.movieToMovieDto(movieToReturn);
         return ApiResponseMapperNotificator.responseEntity(dto);
@@ -61,7 +63,7 @@ public class MovieController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-   // @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping("/{movieId}")
     public ResponseEntity<ApiResponseDto<MovieDto>> updateMovie(@PathVariable Long movieId, @RequestBody @Valid MovieDto movieDto) {
         Movie movie = movieMapper.movieDtoToMovie(movieDto);
@@ -74,14 +76,14 @@ public class MovieController {
                     HttpStatus.BAD_REQUEST);
         } catch (NotFoundMovieException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.BAD_REQUEST);
+                    HttpStatus.NOT_FOUND);
         }
 
         MovieDto dto = movieMapper.movieToMovieDto(movieToReturn);
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-   // @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @DeleteMapping("/{movieId}")
     public ResponseEntity<ApiResponseDto<Boolean>> deleteMovieById(@PathVariable Long movieId) {
         try {
@@ -94,7 +96,7 @@ public class MovieController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    // @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("isAuthenticated()")
     @GetMapping
     public ResponseEntity<ApiResponseDto<Page<MovieDto>>> getMoviePage(@RequestParam Integer page,
                                                                        @RequestParam Integer size) {
@@ -104,6 +106,7 @@ public class MovieController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/all")
     public ResponseEntity<ApiResponseDto<Set<MovieDto>>> getAllMovies() {
         Set<Movie> movieDtos = movieService.getAllMovies();
@@ -112,7 +115,7 @@ public class MovieController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-  //  @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping("/foreign/{title}")
     public ResponseEntity<ApiResponseDto<MovieDto>> loadMovieFromForeignApi(@PathVariable String title) {
         MovieDto movieResponse;

@@ -31,7 +31,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class CinemaHallServiceTest {
+public class CinemaHallTest {
 
     @Mock
     private CinemaHallRepository cinemaHallRepository;
@@ -230,7 +230,7 @@ public class CinemaHallServiceTest {
                 .thenReturn(Optional.of(cinemaHall));
 
         try {
-            cinemaHallService.deleteCinemaHallFromCinema(cinemaHallId);
+            cinemaHallService.deleteCinemaHall(cinemaHallId);
         } catch (NotFoundCinemaHallException e) {
             fail("Unexpected error", e);
         }
