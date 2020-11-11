@@ -40,8 +40,8 @@ public class CinemaHallController {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
                     HttpStatus.BAD_REQUEST);
         } catch (NotFoundCinemaException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003,
-                    HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
+                    HttpStatus.NOT_FOUND);
         }
 
         CinemaHallDto dto = cinemaHallMapper.cinemaHallToCinemaHallDto(cinemaHallToReturn);
@@ -58,11 +58,11 @@ public class CinemaHallController {
         try {
             cinemaHallToReturn = cinemaHallService.update(cinemaId, cinemaHallId, cinemaHall);
         } catch (NotValidCinemaHallException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
-        } catch (NotFoundCinemaException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
-        } catch (NotFoundCinemaHallException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003, HttpStatus.BAD_REQUEST);
+        } catch (NotFoundCinemaException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003, HttpStatus.NOT_FOUND);
+        } catch (NotFoundCinemaHallException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
         CinemaHallDto dto = cinemaHallMapper.cinemaHallToCinemaHallDto(cinemaHallToReturn);
@@ -106,7 +106,8 @@ public class CinemaHallController {
 
     @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
     @GetMapping("/page/cinemas/{cinemaId}")
-    public ResponseEntity<ApiResponseDto<Page<CinemaHallDto>>> getPageCinemaHallByCinemaId(@PathVariable Long cinemaId, @RequestParam Integer page,
+    public ResponseEntity<ApiResponseDto<Page<CinemaHallDto>>> getPageCinemaHallByCinemaId(@PathVariable Long cinemaId,
+                                                                                           @RequestParam Integer page,
                                                                                            @RequestParam Integer size) {
         Page<CinemaHall> cinemaHalls = cinemaHallService.getPageCinemaHallByCinemaId(cinemaId, PageRequest.of(page, size));
         Page<CinemaHallDto> dto = cinemaHallMapper.pageCinemaHallToPageAuditorium(cinemaHalls);

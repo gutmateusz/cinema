@@ -16,6 +16,7 @@ import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dao.CinemaHall;
 import pl.gut.mateusz.repository.CinemaHallRepository;
 import pl.gut.mateusz.repository.CinemaRepository;
+import pl.gut.mateusz.service.TestUtils;
 
 import java.util.Set;
 
@@ -28,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
-public class CinemaHallControllerTest {
+class CinemaHallControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -44,171 +45,157 @@ public class CinemaHallControllerTest {
 
 
     @Test
-    @DisplayName("should return saved CinemaHall for Cinema")
-    public void test1A() throws Exception {
-        var cinemaId = 1L;
+    @DisplayName("should save CinemaHall for Cinema")
+    void test1A() throws Exception {
+        Cinema cinema = getCinema();
+        cinemaRepository.save(cinema);
 
-        mockMvc.perform(post("api/cinema-halls/cinemas/" + cinemaId)
+        mockMvc.perform(post("/api/cinema-halls/cinemas/" + cinema.getId())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(CinemaHall.builder()
-                        .name("mockedName")
-                        .width(10)
-                        .height(10)
-                        .build())))
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .content(objectMapper.writeValueAsBytes(getCinemaHallDb())))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should throw exception in save CinemaHall for Cinema")
-    public void test1B() throws Exception {
-        var cinemaId = 1L;
-
-        mockMvc.perform(post("api/cinema-halls/cinemas/" + cinemaId)
+    @DisplayName("should throw exception by save CinemaHall for Cinema")
+    void test1B() throws Exception {
+        mockMvc.perform(post("/api/cinema-halls/cinemas/1")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(CinemaHall.builder()
-                        .name("mockedName")
-                        .width(10)
-                        .height(10)
-                        .build())))
-                .andExpect(status().is(200));
-    }
-
-    @Test
-    @DisplayName("should throw exception no 2 ??? in save CinemaHall for Cinema")
-    public void test1C() throws Exception {
-        var cinemaId = 1L;
-
-        mockMvc.perform(post("api/cinema-halls/cinema/" + cinemaId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(CinemaHall.builder()
-                        .name("mockedName")
-                        .width(10)
-                        .height(10)
-                        .build())))
-                .andExpect(status().is(200));
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .content(objectMapper.writeValueAsBytes(getCinemaHallDb())))
+                .andExpect(status().is(404));
     }
 
     @Test
     @DisplayName("should update CinemaHall for Cinema")
-    public void test2A() throws Exception {
-        var cinemaHallId = 1L;
-        var cinemaId = 1L;
+    void test2A() throws Exception {
+        Cinema cinema = getCinema();
+        cinemaRepository.save(cinema);
 
-        mockMvc.perform(put("api/cinema-halls/ " + cinemaHallId + "/cinemas/" + cinemaId)
+        CinemaHall cinemaHall = getCinemaHall();
+        cinemaHallRepository.save(cinemaHall);
+        cinemaHall.setCinema(cinema);
+        cinemaHallRepository.save(cinemaHall);
+
+        mockMvc.perform(put("/api/cinema-halls/" + cinemaHall.getId() + "/cinemas/" + cinema.getId())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(CinemaHall.builder()
-                        .name("mockedName")
-                        .width(10)
-                        .height(10)
-                        .build())))
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .content(objectMapper.writeValueAsBytes(getCinemaHallDb())))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should throw exception method update CinemaHall for Cinema")
-    public void test2B() throws Exception {
-        var cinemaHallId = 1L;
-        var cinemaId = 1L;
-
-        mockMvc.perform(put("api/cinema-halls/ " + cinemaHallId + "/cinemas/" + cinemaId)
+    @DisplayName("should throw exception by method update CinemaHall for Cinema")
+    void test2B() throws Exception {
+        mockMvc.perform(put("/api/cinema-halls/1/cinemas/1")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(CinemaHall.builder()
-                        .name("mockedName")
-                        .width(10)
-                        .height(10)
-                        .build())))
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .content(objectMapper.writeValueAsBytes(getCinemaHallDb())))
+                .andExpect(status().is(404));
+    }
+
+    @Test
+    @DisplayName("should return CinemaHall by id")
+    void test3A() throws Exception {
+        Cinema cinema = getCinema();
+        cinemaRepository.save(cinema);
+
+        CinemaHall cinemaHall = getCinemaHall();
+        cinemaHallRepository.save(cinemaHall);
+        cinemaHall.setCinema(cinema);
+        cinemaHallRepository.save(cinemaHall);
+
+        mockMvc.perform(get("/api/cinema-halls/" + cinemaHall.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .content(objectMapper.writeValueAsBytes(getCinemaHallDb())))
                 .andExpect(status().is(200));
     }
 
     @Test
     @DisplayName("should return CinemaHall by id")
-    public void test3A() throws Exception {
-        var cinemaHallId = 1L;
-
-        mockMvc.perform(get("api/cinema-halls/ " + cinemaHallId)
+    void test3B() throws Exception {
+        mockMvc.perform(get("/api/cinema-halls/1")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(CinemaHall.builder()
-                        .name("mockedName")
-                        .width(10)
-                        .height(10)
-                        .build())))
-                .andExpect(status().is(200));
-    }
-
-    @Test
-    @DisplayName("should return CinemaHall by id")
-    public void test3B() throws Exception {
-        var cinemaHallId = 1L;
-
-        mockMvc.perform(get("api/cinema-halls/ " + cinemaHallId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(CinemaHall.builder()
-                        .name("mockedName")
-                        .width(10)
-                        .height(10)
-                        .build())))
-                .andExpect(status().is(200));
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .content(objectMapper.writeValueAsBytes(getCinemaHallDb())))
+                .andExpect(status().is(404));
     }
 
     @Test
     @DisplayName("should delete by id")
     public void test4A() throws Exception {
-        var cinemaHallId = 1L;
+        Cinema cinema = getCinema();
+        cinemaRepository.save(cinema);
 
-        mockMvc.perform(get("api/cinema-halls/ " + cinemaHallId)
+        CinemaHall cinemaHall = getCinemaHall();
+        cinemaHallRepository.save(cinemaHall);
+        cinemaHall.setCinema(cinema);
+        cinemaHallRepository.save(cinemaHall);
+
+        mockMvc.perform(delete("/api/cinema-halls/" + cinemaHall.getId())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(CinemaHall.builder()
-                     // czy boolean ??
-                        .build())))
+                .header("Authorization", TestUtils.JWT_ADMIN))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should should throw exception in delete CinemaHall by id")
-    public void test4B() throws Exception {
-        var cinemaHallId = 1L;
-
-        mockMvc.perform(get("api/cinema-halls/ " + cinemaHallId)
+    @DisplayName("should should throw exception by delete CinemaHall by id")
+    void test4B() throws Exception {
+        mockMvc.perform(delete("/api/cinema-halls/1")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(CinemaHall.builder()
-                        // exception ??
-                        .build())))
+                .header("Authorization", TestUtils.JWT_ADMIN))
+                .andExpect(status().is(404));
+    }
+
+
+    @Test
+    @DisplayName("should return set of CinemaHalls  by Cinema id")
+    void test5A() throws Exception {
+        Cinema cinema = getCinema();
+        cinemaRepository.save(cinema);
+
+        Set<CinemaHall> cinemaHalls = getCinemaHallSet();
+        cinemaHallRepository.saveAll(cinemaHalls);
+        cinemaHalls.stream().peek(cinemaHall -> {
+            cinemaHall.setCinema(cinema);
+            cinemaHallRepository.save(cinemaHall);
+        });
+
+        mockMvc.perform(get("/api/cinema-halls/cinemas/" + cinema.getId())
+                .contentType(MediaType.APPLICATION_JSON)
+                .header("Authorization", TestUtils.JWT_ADMIN))
                 .andExpect(status().is(200));
     }
 
 
     @Test
-    @DisplayName("should return set of CinemaHalls  by cinemaId")
-    public void test5A() throws Exception {
-        var cinemaId = 1L;
+    @DisplayName("should return page of CinemaHalls  by Cinema id")
+    void test5B() throws Exception {
+        Cinema cinema = getCinema();
+        cinemaRepository.save(cinema);
 
-        mockMvc.perform(get("api/cinema-halls/cinemas/ " + cinemaId)
+        Set<CinemaHall> cinemaHalls = getCinemaHallSet();
+        cinemaHallRepository.saveAll(cinemaHalls);
+        cinemaHalls.stream().peek(cinemaHall -> {
+            cinemaHall.setCinema(cinema);
+            cinemaHallRepository.save(cinemaHall);
+        });
+
+        mockMvc.perform(get("/api/cinema-halls/page/cinemas/" + cinema.getId())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(CinemaHall.builder()
-                        // exception ??
-                        .build())))
-                .andExpect(status().is(200));
-    }
-
-
-    @Test
-    @DisplayName("should return page of CinemaHalls  by cinemaId")
-    public void test5B() throws Exception {
-        var cinemaId = 1L;
-
-        mockMvc.perform(put("api/cinema-halls/page/cinemas/ " + cinemaId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(CinemaHall.builder()
-                        // exception ??
-                        .build())))
+                .param("page", "0")
+                .param("size", "10")
+                .header("Authorization", TestUtils.JWT_ADMIN))
                 .andExpect(status().is(200));
     }
 
     private CinemaHall getCinemaHall() {
         return CinemaHall.builder()
-                .name("mockedCinemaHall")
-                .width(10)
-                .height(10)
+                .name("mockedCinemaHall1")
+                .width(20)
+                .height(20)
                 .build();
     }
 
