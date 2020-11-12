@@ -31,11 +31,20 @@ public class SecurityServiceImpl implements SecurityService {
 
     @Override
     public boolean hasOwnAccessToAddress(Long userId) {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+      /*  String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
         Optional<Address> userAddresses = addressRepository.findByUsers_EmailAndDeleted(email, false);
 
-        return userAddresses.isPresent();
+        return userAddresses.isPresent();*/
+
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Optional<User> optionalUser = userRepository.findByEmailAndDeleted(email, false);
+
+        Set<Address> userAddresses = addressRepository.findByUserId(userId, false);
+
+        return optionalUser.isPresent() && userAddresses
+                .stream()
+                .anyMatch(user -> user.getId().equals(userId));
     }
 
     @Override

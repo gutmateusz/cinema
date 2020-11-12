@@ -12,10 +12,25 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import pl.gut.mateusz.domain.currency.ForeignCurrency;
+import pl.gut.mateusz.domain.dao.CinemaHall;
+import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.domain.dao.Price;
+import pl.gut.mateusz.domain.dao.Repertoire;
+import pl.gut.mateusz.domain.dto.PriceDto;
+import pl.gut.mateusz.domain.enums.Genre;
+import pl.gut.mateusz.domain.enums.PriceType;
+import pl.gut.mateusz.repository.CinemaHallRepository;
+import pl.gut.mateusz.repository.MovieRepository;
 import pl.gut.mateusz.repository.PriceRepository;
+import pl.gut.mateusz.repository.RepertoireRepository;
+import pl.gut.mateusz.service.TestUtils;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ActiveProfiles("test")
@@ -24,7 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
-public class PriceControllerTest {
+class PriceControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -33,101 +48,168 @@ public class PriceControllerTest {
     private PriceRepository priceRepository;
 
     @Autowired
+    private CinemaHallRepository cinemaHallRepository;
+
+    @Autowired
+    private MovieRepository movieRepository;
+
+    @Autowired
+    private RepertoireRepository repertoireRepository;
+
+    @Autowired
     private ObjectMapper objectMapper;
 
     @Test
-    @DisplayName("should return added Price")
-    public void test1A() throws Exception {
+    @DisplayName("should add Price")
+    void test1A() throws Exception {
         mockMvc.perform(post("/api/prices")
+                .header("Authorization", TestUtils.JWT_ADMIN)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Price.builder()
-
-                        .build())))
+                .content(objectMapper.writeValueAsBytes(getPriceDto())))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should return updated Price")
-    public void test2A() throws Exception {
+    @DisplayName("should throw exception if Customer tries to add Price")
+    void test1B() throws Exception {
         mockMvc.perform(post("/api/prices")
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Price.builder()
-// zmienic metode
-                        .build())))
+                .content(objectMapper.writeValueAsBytes(getPriceDto())))
+                .andExpect(status().is(403));
+    }
+
+    @Test
+    @DisplayName("should update Price")
+    void test2A() throws Exception {
+        mockMvc.perform(put("/api/prices")
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsBytes(getPriceDto())))
                 .andExpect(status().is(200));
+    }
+
+    @Test
+    @DisplayName("should throw exception if Customer tries toupdate Price")
+    void test2b() throws Exception {
+        mockMvc.perform(put("/api/prices")
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsBytes(getPriceDto())))
+                .andExpect(status().is(403));
     }
 
     @Test
     @DisplayName("should return get Price by id")
-    public void test3A() throws Exception {
-        var priceId = 1L;
-        mockMvc.perform(post("/api/prices/" + priceId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Price.builder()
+    void test3A() throws Exception {
+        Price price = getPrice();
+        priceRepository.save(price);
 
-                        .build())))
+        mockMvc.perform(get("/api/prices/" + price.getId())
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should throw exception in method get Price by id")
-    public void test3B() throws Exception {
-        var priceId = 1L;
-
-        mockMvc.perform(post("/api/prices/" + priceId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Price.builder()
-
-                        .build())))
-                .andExpect(status().is(200));
+    @DisplayName("should throw exception by get Price by id")
+    void test3B() throws Exception {
+        mockMvc.perform(get("/api/prices/1")
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(404));
     }
 
     @Test
     @DisplayName("should return prices by Repertoire id")
-    public void test4A() throws Exception {
+    void test4A() throws Exception {
+        CinemaHall cinemaHall = cinemaHallRepository.save(getCinemaHall());
+        Movie movie = movieRepository.save(getMovie());
+        Repertoire repertoire = repertoireRepository.save(getRepertoire());
+        repertoire.setCinemaHall(cinemaHall);
+        repertoire.setMovie(movie);
+        repertoireRepository.save(repertoire);
 
-        mockMvc.perform(post("/api/prices")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Price.builder()
-
-                        .build())))
+        mockMvc.perform(get("/api/prices")
+                .param("currency", "USD")
+                .param("repertoireId", repertoire.getId().toString())
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
     @Test
     @DisplayName("should throw exception in method get Price by Repertoire id")
-    public void test4B() throws Exception {
-        mockMvc.perform(post("/api/prices")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Price.builder()
-
-                        .build())))
-                .andExpect(status().is(200));
+    void test4B() throws Exception {
+        mockMvc.perform(get("/api/prices")
+                .param("currency", "USD")
+                .param("repertoireId", "1")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(404));
     }
 
     @Test
     @DisplayName("should delete Price by id")
-    public void test5A() throws Exception {
-        var priceId = 1L;
+    void test5A() throws Exception {
+        Price price = getPrice();
+        priceRepository.save(price);
 
-        mockMvc.perform(post("/api/prices/" + priceId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Price.builder()
-
-                        .build())))
+        mockMvc.perform(get("/api/prices/" + price.getId())
+                .header("Authorization", TestUtils.JWT_SELLER)
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should throw exception in method delete Price by id")
-    public void test5B() throws Exception {
-        var priceId = 1L;
+    @DisplayName("should throw exception by method delete Price by id")
+    void test5B() throws Exception {
+        mockMvc.perform(get("/api/prices/1")
+                .header("Authorization", TestUtils.JWT_SELLER)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(404));
+    }
 
-        mockMvc.perform(post("/api/prices/" + priceId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Price.builder()
+    private Price getPrice() {
+        return Price.builder()
+                .pricePln(new BigDecimal("10"))
+                .priceValue(new BigDecimal("40"))
+                .type(PriceType.NO_DISCOUNT)
+                .currency(ForeignCurrency.USD)
+                .build();
+    }
 
-                        .build())))
-                .andExpect(status().is(200));
+    private PriceDto getPriceDto() {
+        return PriceDto.builder()
+                .pricePln("10")
+                .price("40")
+                .type(PriceType.NO_DISCOUNT)
+                .currency("USD")
+                .build();
+    }
+
+    private Movie getMovie() {
+        return Movie.builder()
+                .title("title")
+                .price(new BigDecimal("50"))
+                .description("description")
+                .movieUrl("https://www.youtube.com/watch?v=mocked1")
+                .posterUrl("www.movie-post.com")
+                .genre(Genre.ACTION)
+                .releaseDate(LocalDate.now().minusYears(1))
+                .duration(90)
+                .build();
+    }
+
+    private CinemaHall getCinemaHall() {
+        return CinemaHall.builder()
+                .name("mockedCinemaHall")
+                .height(5)
+                .height(5)
+                .build();
+    }
+
+    private Repertoire getRepertoire() {
+        return Repertoire.builder()
+                .dataTimeStart(LocalDateTime.now().minusDays(1))
+                .build();
     }
 }

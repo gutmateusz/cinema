@@ -3,6 +3,7 @@ package pl.gut.mateusz.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.currency.ForeignCurrency;
 import pl.gut.mateusz.domain.dao.Price;
@@ -26,6 +27,7 @@ public class PriceController {
     private final PriceMapper priceMapper;
 
 
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN', 'SELLER')")
     @PostMapping
     public ResponseEntity<ApiResponseDto<PriceDto>> addPrice(@RequestBody @Valid PriceDto priceDto) {
         Price price = priceMapper.priceDtoToPrice(priceDto);
@@ -37,6 +39,7 @@ public class PriceController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN', 'SELLER')")
     @PutMapping
     public ResponseEntity<ApiResponseDto<PriceDto>> updatePrice(@RequestBody @Valid PriceDto priceDto) {
         Price price = priceMapper.priceDtoToPrice(priceDto);
@@ -65,23 +68,24 @@ public class PriceController {
 
     @GetMapping
     public ResponseEntity<ApiResponseDto<Set<PriceDto>>> getPricesByRepertoireId(@RequestParam ForeignCurrency currency,
-                                                                   @RequestParam Long repertoireId) {
+                                                                                 @RequestParam Long repertoireId) {
         Set<Price> pricesToReturn;
 
         try {
             pricesToReturn = priceService.getPrices(currency, repertoireId);
         } catch (NotFoundRepertoireException e) {
             return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+                    ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.NOT_FOUND);
         } catch (PriceNotFoundException e) {
             return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
+                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
         }
 
         Set<PriceDto> dto = priceMapper.setPriceToSetPriceDto(pricesToReturn);
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN', 'SELLER')")
     @DeleteMapping("/{priceId}")
     public ResponseEntity<ApiResponseDto<Boolean>> deletePrice(@PathVariable Long priceId) {
         try {

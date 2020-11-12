@@ -15,6 +15,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import pl.gut.mateusz.domain.dao.Repertoire;
 import pl.gut.mateusz.repository.RepertoireRepository;
 
+import java.time.LocalDateTime;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -172,5 +174,11 @@ public class RepertoireControllerTest {
 
                         .build())))
                 .andExpect(status().is(200));
+    }
+
+    private Repertoire getRepertoire(){
+        return Repertoire.builder()
+                .dataTimeStart(LocalDateTime.now().minusDays(1))
+                .build();
     }
 }

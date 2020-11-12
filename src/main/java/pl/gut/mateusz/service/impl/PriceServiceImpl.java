@@ -143,10 +143,10 @@ public class PriceServiceImpl implements PriceService {
             priceReturn = optionalPrice.get();
             checkIfDeleted(priceReturn);
         } else {
-            priceReturn = priceRepository.save(price);
+            priceReturn = price;
         }
 
-        return priceReturn;
+        return priceRepository.save(priceReturn);
     }
 
     private Set<Price> getSavedAndCheckedPrices(Set<Price> prices) {

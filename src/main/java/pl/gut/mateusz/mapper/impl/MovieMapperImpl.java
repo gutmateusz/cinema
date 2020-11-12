@@ -27,7 +27,7 @@ public class MovieMapperImpl implements MovieMapper {
                     .description(movie.getDescription())
                     .duration(movie.getDuration())
                     .price(movie.getPrice() == null ? null : movie.getPrice().toString())
-                    .releaseDate(movie.getReleaseDate()== null ? null: movie.getReleaseDate().toString())
+                    .releaseDate(movie.getReleaseDate() == null ? null : movie.getReleaseDate().toString())
                     .movieUrl(movie.getMovieUrl())
                     .posterUrl(movie.getPosterUrl())
                     .genre(movie.getGenre())

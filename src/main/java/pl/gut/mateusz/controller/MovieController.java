@@ -96,7 +96,6 @@ public class MovieController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
-    @PreAuthorize("isAuthenticated()")
     @GetMapping
     public ResponseEntity<ApiResponseDto<Page<MovieDto>>> getMoviePage(@RequestParam Integer page,
                                                                        @RequestParam Integer size) {

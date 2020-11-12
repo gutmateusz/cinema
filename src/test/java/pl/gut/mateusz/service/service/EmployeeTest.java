@@ -140,7 +140,7 @@ public class EmployeeTest {
     public void test2A() {
         var employeeId = 1L;
 
-        when(employeeRepository.findByIdAndDeleted(employeeId, eq(false)))
+        when(employeeRepository.findByIdAndDeleted(eq(employeeId), eq(false)))
                 .thenReturn(Optional.empty());
 
         // WHEN THEN
@@ -485,7 +485,7 @@ public class EmployeeTest {
     }
 
     @Test
-    @DisplayName("")
+    @DisplayName("should check if method change role")
     public void test11() {
         var employeeId = 1L;
         var roleName = EmployeeRole.EMPLOYEE;

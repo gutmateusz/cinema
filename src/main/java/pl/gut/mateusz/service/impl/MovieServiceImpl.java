@@ -116,7 +116,9 @@ public class MovieServiceImpl implements MovieService {
 
         if (optionalMovie.isPresent()) {
             movieToReturn = optionalMovie.get();
-            if (movieToReturn.isDeleted() || movieToReturn.getId().equals(movie.getId())) {
+            if (movieToReturn.isDeleted() ||
+                    !movieToReturn.getMovieUrl().equals(movie.getMovieUrl()) ||
+                    !movieToReturn.getPosterUrl().equals(movie.getPosterUrl())) {
                 movieToReturn.setDeleted(false);
 
             } else {
@@ -129,15 +131,19 @@ public class MovieServiceImpl implements MovieService {
         return movieToReturn;
     }
 
-    private void addUrlPosterAndDescription(Movie movie, Movie movieToSave) {
+    private void addUrlPosterAndDescription(Movie movie, Movie movieToSave) throws NotValidMovieException {
         String movieLink = movie.getMovieUrl();
         movieToSave.setMovieUrl(linkConverter(movieLink));
         movieToSave.setPosterUrl(movie.getPosterUrl());
     }
 
-    private String linkConverter(String link) {
+    private String linkConverter(String link) throws NotValidMovieException {
+        String regex = "https://www.youtube.com/watch?v";
         String[] array = link.split("=");
 
+        if (!array[0].equals(regex)) {
+            throw new NotValidMovieException("Wrong link for youTube trailer");
+        }
         return "https://www.youtube.com/embed/".concat(array[1]);
     }
 }

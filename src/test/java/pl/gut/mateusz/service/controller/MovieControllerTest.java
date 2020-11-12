@@ -42,7 +42,7 @@ class MovieControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @Test  //todo: czy dodajemy @BeforeEach na obiekcie ?
+    @Test
     @DisplayName("should return saved movie")
     void test1A() throws Exception {
         mockMvc.perform(post("/api/movies")
@@ -72,7 +72,6 @@ class MovieControllerTest {
                 .header("Authorization", TestUtils.JWT_ADMIN)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsBytes(Movie.builder()
-                        .id(movie.getId())
                         .title("title")
                         .price(new BigDecimal("10"))
                         .description("description")
@@ -172,7 +171,6 @@ class MovieControllerTest {
     void test7A() throws Exception {
         Movie movie = movieRepository.save(Movie.builder().id(1L).title("title").build());
 
-
         mockMvc.perform(get("/api/movies/autocomplete")
                 .contentType(MediaType.APPLICATION_JSON)
                 .param("title", movie.getTitle()))
@@ -184,7 +182,7 @@ class MovieControllerTest {
                 .title("title")
                 .price(new BigDecimal("1"))
                 .description("description")
-                .movieUrl("https://www.youtube.com/watch?v=mocked")
+                .movieUrl("https://www.youtube.com/watch?v=mocked1")
                 .posterUrl("www.movie-post.com")
                 .genre(Genre.ACTION)
                 .releaseDate(LocalDate.now().minusYears(1))
