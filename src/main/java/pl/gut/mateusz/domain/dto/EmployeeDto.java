@@ -3,8 +3,6 @@ package pl.gut.mateusz.domain.dto;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
-import javax.validation.constraints.Positive;
-
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
