@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.exception.NotAgreedCustomerException;
 import pl.gut.mateusz.exception.NotFoundCustomerException;
@@ -32,6 +33,7 @@ public class CustomerServiceImpl implements CustomerService {
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
 
+    @Transactional
     @Override
     public Customer save(Customer customer) throws NotValidAgeUserException, NotValidCustomerException, NotAgreedCustomerException {
         Customer customerToReturn = resolveOrGetCustomer(customer);

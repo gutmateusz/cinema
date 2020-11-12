@@ -13,12 +13,12 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import pl.gut.mateusz.domain.dao.Customer;
-import pl.gut.mateusz.domain.dao.Role;
+import pl.gut.mateusz.domain.dto.UserDto;
 import pl.gut.mateusz.repository.CustomerRepository;
+import pl.gut.mateusz.service.TestUtils;
 
 import java.time.LocalDate;
-import java.util.List;
-import java.util.UUID;
+import java.util.Set;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
-public class CustomerControllerTest {
+class CustomerControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -42,290 +42,213 @@ public class CustomerControllerTest {
 
 
     @Test
-    @DisplayName("should return saved Customer")
-    public void test1A() throws Exception {
+    @DisplayName("should save Customer")
+    void test1A() throws Exception {
         mockMvc.perform(post("/api/customers")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        .name("mockedName")
-                        .surname("mockedSurname")
-                        .password("mockedPassword")
-                        .email("mockedEmail@mocked.com")
-                        .birthDate(LocalDate.now().minusYears(18))
-
-                        .build())))
+                .content(objectMapper.writeValueAsBytes(getUserDto())))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should throw exception in method saved Customer")
-    public void test1B() throws Exception {
+    @DisplayName("should throw exception by method saved Customer if Customer is too young")
+    void test1B() throws Exception {
+        UserDto userDto = getUserDto();
+        userDto.setBirthDate("2010-01-01");
         mockMvc.perform(post("/api/customers")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        .name("mockedName")
-                        .surname("mockedSurname")
-                        .password("mockedPassword")
-                        .email("mockedEmail@mocked.com")
-                        .birthDate(LocalDate.now().minusYears(18))
+                .content(objectMapper.writeValueAsBytes(userDto)))
+                .andExpect(status().is(400));
+    }
 
-                        .build())))
+    @Test
+    @DisplayName("should update Customer")
+    void test2A() throws Exception {
+        Customer customer = getCustomer();
+        customerRepository.save(customer);
+
+        mockMvc.perform(put("/api/customers/" + customer.getId())
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsBytes(getUserDto())))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should return updated Customer")
-    public void test2A() throws Exception {
-        var customerId = 1L;
-
-        mockMvc.perform(put("/api/customers/" + customerId)
+    @DisplayName("should throw exception by method update Customer")
+    void test2B() throws Exception {
+        mockMvc.perform(put("/api/customers/1")
+                .header("Authorization", TestUtils.JWT_ADMIN)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        .name("mockedName")
-                        .surname("mockedSurname")
-                        .password("mockedPassword")
-                        .email("mockedEmail@mocked.com")
-                        .birthDate(LocalDate.now().minusYears(18))
-
-                        .build())))
-                .andExpect(status().is(200));
-    }
-
-    @Test               //todo: czy tutaj zwracam cos czy wyjatek ?
-    @DisplayName("should throw exception in method update Customer")
-    public void test2B() throws Exception {
-        var customerId = 1L;
-
-        mockMvc.perform(put("/api/customers/" + customerId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        .name("mockedName")
-                        .surname("mockedSurname")
-                        .password("mockedPassword")
-                        .email("mockedEmail@mocked.com")
-                        .birthDate(LocalDate.now().minusYears(18))
-
-                        .build())))
-                .andExpect(status().is(200));
+                .content(objectMapper.writeValueAsBytes(getUserDto())))
+                .andExpect(status().is(404));
     }
 
     @Test
     @DisplayName("should return Customer by id")
-    public void test3A() throws Exception {
-        var customerId = 1L;
+    void test3A() throws Exception {
+        Customer customer = getCustomer();
+        customerRepository.save(customer);
 
-        mockMvc.perform(get("/api/customers/" + customerId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        .name("mockedName")
-                        .surname("mockedSurname")
-                        .password("mockedPassword")
-                        .email("mockedEmail@mocked.com")
-                        .birthDate(LocalDate.now().minusYears(18))
-
-                        .build())))
+        mockMvc.perform(get("/api/customers/" + customer.getId())
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
     @Test
     @DisplayName("should throw exception in method get Customer by id ")
-    public void test3B() throws Exception {
-        var customerId = 1L;
-
-        mockMvc.perform(get("/api/customers/" + customerId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        .name("mockedName")
-                        .surname("mockedSurname")
-                        .password("mockedPassword")
-                        .email("mockedEmail@mocked.com")
-                        .birthDate(LocalDate.now().minusYears(18))
-
-                        .build())))
-                .andExpect(status().is(200));
+    void test3B() throws Exception {
+        mockMvc.perform(get("/api/customers/1")
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(404));
     }
 
     @Test
     @DisplayName("should return current Customer ")
-    public void test4A() throws Exception {
+    void test4A() throws Exception {
+        Customer customer = getCustomer();
+        customer.setEmail("test@gmail.com");
+        customerRepository.save(customer);
 
         mockMvc.perform(get("/api/customers/current")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        .name("mockedName")
-                        .surname("mockedSurname")
-                        .password("mockedPassword")
-                        .email("mockedEmail@mocked.com")
-                        .birthDate(LocalDate.now().minusYears(18))
-
-                        .build())))
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should throw exception in method get current Customer")
-    public void test4B() throws Exception {
-
+    @DisplayName("should throw exception by method get current Customer")
+    void test4B() throws Exception {
         mockMvc.perform(get("/api/customers/current")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        .name("mockedName")
-                        .surname("mockedSurname")
-                        .password("mockedPassword")
-                        .email("mockedEmail@mocked.com")
-                        .birthDate(LocalDate.now().minusYears(18))
-
-                        .build())))
-                .andExpect(status().is(200));
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(404));
     }
 
     @Test
     @DisplayName("should return page of Customer")
-    public void test5A() throws Exception {
+    void test5A() throws Exception {
+        Set<Customer> customers = getCustomerSet();
+        customerRepository.saveAll(customers);
 
         mockMvc.perform(get("/api/customers")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-
-
-                        .build())))
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .param("page", "0")
+                .param("size", "10")
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
 
     @Test
-    @DisplayName("should delete  Customer by id")
-    public void test6A() throws Exception {
-        var id = 1L;
+    @DisplayName("should delete Customer by id")
+    void test6A() throws Exception {
+        Customer customer = getCustomer();
+        customer.setEmail("test@gmail.com");
+        customerRepository.save(customer);
 
-        mockMvc.perform(delete("/api/customers/" + id)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-
-
-                        .build())))
+        mockMvc.perform(get("/api/customers/" + customer.getId())
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
 
     @Test
     @DisplayName("should throw exception in method delete by id")
-    public void test6B() throws Exception {
-        var id = 1L;
-
-        mockMvc.perform(delete("/api/customers/" + id)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-
-
-                        .build())))
-                .andExpect(status().is(200));
+    void test6B() throws Exception {
+        mockMvc.perform(get("/api/customers/1")
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(403));
     }
 
     @Test
     @DisplayName("should activate Customer")
-    public void test7A() throws Exception {
-        var code = "mockedCode";
+    void test7A() throws Exception {
+        String code = "mockedCode";
+        Customer customer = getCustomer();
+        customer.setActivationCode(code);
+        customerRepository.save(customer);
 
         mockMvc.perform(put("/api/customers/activation/" + code)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        //boolean
-
-                        .build())))
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
     @Test
     @DisplayName("should throw exception in method activate Customer")
-    public void test7B() throws Exception {
-        var code = "mockedCode";
+    void test7B() throws Exception {
+        String code = "mockedCode";
+        Customer customer = getCustomer();
+        customer.setActivationCode(code);
+        customerRepository.save(customer);
 
-        mockMvc.perform(put("/api/customers/activation/" + code)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        //boolean
-
-                        .build())))
-                .andExpect(status().is(200));
+        mockMvc.perform(put("/api/customers/activation/" + "code")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(404));
     }
 
     @Test
     @DisplayName("should block Customer")
-    public void test8A() throws Exception {
-        var customerId = 1L;
+    void test8A() throws Exception {
+        Customer customer = getCustomer();
+        customerRepository.save(customer);
 
-        mockMvc.perform(put("/api/customers/blocking/" + customerId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        //boolean
-
-                        .build())))
+        mockMvc.perform(put("/api/customers/blocking/" + customer.getId())
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should throw exception in method block Customer")
-    public void test8B() throws Exception {
-        var customerId = 1L;
-
-        mockMvc.perform(put("/api/customers/blocking/" + customerId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        //boolean
-
-                        .build())))
-                .andExpect(status().is(200));
+    @DisplayName("should throw exception by method block Customer")
+    void test8B() throws Exception {
+        mockMvc.perform(put("/api/customers/blocking/1")
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(404));
     }
 
     @Test
     @DisplayName("should change password of Customer")
-    public void test9A() throws Exception {
+    void test9A() throws Exception {
+        Customer customer = getCustomer();
+        customer.setEmail("test@gmail.com");
+        customerRepository.save(customer);
 
         mockMvc.perform(put("/api/customers/password")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        //boolean
-
-                        .build())))
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
+                .param("password", "newPassword")
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
-    @Test //czy dobry kod responsu?
-    @DisplayName("should throw exception in method change password")
-    public void test9B() throws Exception {
-
+    @Test
+    @DisplayName("should throw exception by method change password")
+    void test9B() throws Exception {
         mockMvc.perform(put("/api/customers/password")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        //boolean
-
-                        .build())))
-                .andExpect(status().is(200));
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
+                .param("password", "newPassword")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(404));
     }
 
-    private Customer getCustomer() {
-        return Customer.builder()
-                .name("mockedName")
-                .surname("mockedSurname")
-                .password("mockedPassword")
-                .email("mocked@email.com")
+    private UserDto getUserDto() {
+        return UserDto.builder()
+                .name("mockedNameDto")
+                .surname("mockedSurnameDto")
+                .password("mockedPasswordDto")
+                .email("mockedDto@email.com")
+                .birthDate("2000-01-01")
                 .agreedWithPolicy(true)
                 .build();
     }
 
-    private Role getRole() {
-        return Role.builder().name("ROLE_CUSTOMER").build();
-    }
-
-    private void setActivationCode(Customer customer) {
-        customer.setBlocked(true);
-        customer.setActivationCode(UUID.randomUUID().toString());
-    }
-
-    private Customer getCustomerDb() {
+    private Customer getCustomer() {
         return Customer.builder()
-                .id(1L)
                 .name("mockedName11")
                 .surname("mockedSurname")
                 .password("mockedPassword")
@@ -335,10 +258,9 @@ public class CustomerControllerTest {
                 .build();
     }
 
-    private List<Customer> getCustomerList() {
-        return List.of(
+    private Set<Customer> getCustomerSet() {
+        return Set.of(
                 Customer.builder()
-                        .id(1L)
                         .name("mockedName")
                         .surname("mockedSurname")
                         .password("mockedPassword")
@@ -348,7 +270,6 @@ public class CustomerControllerTest {
                         .build(),
 
                 Customer.builder()
-                        .id(2L)
                         .name("mockedName2")
                         .surname("mockedSurname2")
                         .password("mockedPassword2")
@@ -358,7 +279,6 @@ public class CustomerControllerTest {
                         .build(),
 
                 Customer.builder()
-                        .id(3L)
                         .name("mockedName3")
                         .surname("mockedSurname3")
                         .password("mockedPassword3")
