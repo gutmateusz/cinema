@@ -26,7 +26,7 @@ public class LoyaltyCardController {
     private final LoyaltyCardService loyaltyCardService;
     private final LoyaltyCardMapper loyaltyCardMapper;
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
     @PostMapping("/customers/{customerId}")
     public ResponseEntity<ApiResponseDto<LoyaltyCardDto>> addLoyaltyCard(@PathVariable Long customerId) {
         LoyaltyCard loyaltyCardToReturn;

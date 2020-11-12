@@ -14,13 +14,16 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dao.LoyaltyCard;
+import pl.gut.mateusz.domain.dto.LoyaltyCardDto;
+import pl.gut.mateusz.repository.CustomerRepository;
 import pl.gut.mateusz.repository.LoyaltyCardRepository;
+import pl.gut.mateusz.service.TestUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
+import java.util.Set;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ActiveProfiles("test")
@@ -29,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
-public class LoyaltyCArdControllerTest {
+class LoyaltyCArdControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -40,121 +43,154 @@ public class LoyaltyCArdControllerTest {
     @Autowired
     private LoyaltyCardRepository loyaltyCardRepository;
 
+    @Autowired
+    private CustomerRepository customerRepository;
+
 
     @Test
-    @DisplayName("should return added LoyaltyCard")
-    public void test1A() throws Exception {
-        var customerId = 1L;
+    @DisplayName("should add LoyaltyCard for Customer")
+    void test1A() throws Exception {
+        Customer customer = getCustomer();
+        customerRepository.save(customer);
 
-        mockMvc.perform(post("/api/loyalty-cards/ customers/" + customerId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(LoyaltyCard.builder()
-
-                        .build())))
+        mockMvc.perform(post("/api/loyalty-cards/customers/" + customer.getId())
+                .header("Authorization", TestUtils.JWT_SELLER)
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should throw exception in method add LoyaltyCard")
-    public void test1B() throws Exception {
-        var customerId = 1L;
+    @DisplayName("should throw exception by method add LoyaltyCard")
+    void test1B() throws Exception {
+        mockMvc.perform(post("/api/loyalty-cards/customers/1")
+                .header("Authorization", TestUtils.JWT_SELLER)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(404));
+    }
 
-        mockMvc.perform(post("/api/loyalty-cards/ customers/" + customerId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(LoyaltyCard.builder()
+    @Test
+    @DisplayName("should throw exception by method add LoyaltyCard if Customer already has a Loyalty Card")
+    void test1C() throws Exception {
+        Customer customer = getCustomer();
+        customerRepository.save(customer);
+        LoyaltyCard loyaltyCard = getLoyaltyCard();
+        loyaltyCardRepository.save(loyaltyCard);
+        loyaltyCard.setCustomer(customer);
+        loyaltyCardRepository.save(loyaltyCard);
 
-                        .build())))
-                .andExpect(status().is(200));
+
+        mockMvc.perform(post("/api/loyalty-cards/customers/" + customer.getId())
+                .header("Authorization", TestUtils.JWT_SELLER)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(400));
     }
 
     @Test
     @DisplayName("should return LoyaltyCard by id")
-    public void test2A() throws Exception {
-        var cardId = 1L;
+    void test2A() throws Exception {
+        Customer customer = getCustomer();
+        customer.setEmail("test@gmail.com");
+        customerRepository.save(customer);
+        LoyaltyCard loyaltyCard = getLoyaltyCard();
+        loyaltyCardRepository.save(loyaltyCard);
+        loyaltyCard.setCustomer(customer);
+        loyaltyCardRepository.save(loyaltyCard);
 
-        mockMvc.perform(post("/api/loyalty-cards/" + cardId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(LoyaltyCard.builder()
-
-                        .build())))
+        mockMvc.perform(get("/api/loyalty-cards/" + loyaltyCard.getId())
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should throw exception in method get by id LoyaltyCard")
-    public void test2B() throws Exception {
-        var cardId = 1L;
-
-        mockMvc.perform(post("/api/loyalty-cards/" + cardId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(LoyaltyCard.builder()
-
-                        .build())))
-                .andExpect(status().is(200));
+    @DisplayName("should throw exception by method get by id LoyaltyCard")
+    void test2B() throws Exception {
+        mockMvc.perform(get("/api/loyalty-cards/1")
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(403));
     }
 
     @Test
     @DisplayName("should return updated LoyaltyCard by id")
-    public void test3A() throws Exception {
-        var cardId = 1L;
+    void test3A() throws Exception {
+        Customer customer = getCustomer();
+        customer.setEmail("test@gmail.com");
+        customerRepository.save(customer);
+        LoyaltyCard loyaltyCard = getLoyaltyCard();
+        loyaltyCardRepository.save(loyaltyCard);
+        loyaltyCard.setCustomer(customer);
+        loyaltyCardRepository.save(loyaltyCard);
 
-        mockMvc.perform(post("/api/loyalty-cards/" + cardId)
+        mockMvc.perform(put("/api/loyalty-cards/" + loyaltyCard.getId())
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(LoyaltyCard.builder()
-
-                        .build())))
+                .content(objectMapper.writeValueAsBytes(getLoyaltyCardDto())))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should throw exception in method update LoyaltyCard")
-    public void test3B() throws Exception {
-        var cardId = 1L;
+    @DisplayName("should throw exception by method update LoyaltyCard")
+    void test3B() throws Exception {
+        Customer customer = getCustomer();
+        customer.setEmail("test@gmail.com");
+        customerRepository.save(customer);
+        LoyaltyCard loyaltyCard = getLoyaltyCard();
+        loyaltyCardRepository.save(loyaltyCard);
+        loyaltyCard.setCustomer(customer);
+        loyaltyCardRepository.save(loyaltyCard);
 
-        mockMvc.perform(post("/api/loyalty-cards/" + cardId)
+        mockMvc.perform(put("/api/loyalty-cards/2")
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(LoyaltyCard.builder()
+                .content(objectMapper.writeValueAsBytes(getLoyaltyCardDto())))
+                .andExpect(status().is(403));
+    }
 
-                        .build())))
+    @Test
+    @DisplayName("should delete LoyaltyCard by id")
+    void test4A() throws Exception {
+        Customer customer = getCustomer();
+        customer.setEmail("test@gmail.com");
+        customerRepository.save(customer);
+        LoyaltyCard loyaltyCard = getLoyaltyCard();
+        loyaltyCardRepository.save(loyaltyCard);
+        loyaltyCard.setCustomer(customer);
+        loyaltyCardRepository.save(loyaltyCard);
+
+        mockMvc.perform(delete("/api/loyalty-cards/" + loyaltyCard.getId())
+                .header("Authorization", TestUtils.JWT_CUSTOMER)
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should rdelete LoyaltyCard by id")
-    public void test4A() throws Exception {
-        var cardId = 1L;
-
-        mockMvc.perform(post("/api/loyalty-cards/" + cardId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(LoyaltyCard.builder()
-
-                        .build())))
-                .andExpect(status().is(200));
-    }
-
-    @Test
-    @DisplayName("should throw exception in method delete LoyaltyCard by id")
-    public void test4B() throws Exception {
-        var cardId = 1L;
-
-        mockMvc.perform(post("/api/loyalty-cards/" + cardId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(LoyaltyCard.builder()
-
-                        .build())))
-                .andExpect(status().is(200));
+    @DisplayName("should throw exception by method delete LoyaltyCard by id")
+    void test4B() throws Exception {
+        mockMvc.perform(delete("/api/loyalty-cards/1")
+                .header("Authorization", TestUtils.JWT_SELLER)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(404));
     }
 
     @Test
     @DisplayName("should return page of LoyaltyCard")
-    public void test45A() throws Exception {
-        var customerId = 1L;
+    void test5A() throws Exception {
+        Customer customer = getCustomer();
+        customerRepository.save(customer);
 
-        mockMvc.perform(post("/api/loyalty-cards/customers/" + customerId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(LoyaltyCard.builder()
+        Set<LoyaltyCard> loyaltyCards = getLoyaltyCards();
+        loyaltyCardRepository.saveAll(loyaltyCards);
+        loyaltyCards.stream().peek(loyaltyCard -> {
+            loyaltyCard.setCustomer(customer);
+            loyaltyCardRepository.save(loyaltyCard);
+        });
 
-                        .build())))
+        mockMvc.perform(post("/api/loyalty-cards/customers/" + customer.getId())
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .param("page", "0")
+                .param("size", "10")
+                .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
@@ -165,30 +201,33 @@ public class LoyaltyCArdControllerTest {
                 .build();
     }
 
-    private LoyaltyCard getLoyaltyCardDb() {
-        return LoyaltyCard.builder()
+    private LoyaltyCardDto getLoyaltyCardDto() {
+        return LoyaltyCardDto.builder()
                 .id(1L)
-                .expirationDate(LocalDate.now().plusYears(1))
-                .discount(new BigDecimal("0.02"))
+                .expirationDate("2022-01-01")
+                .discount(new BigDecimal("0.09"))
                 .build();
     }
 
     private Customer getCustomer() {
         return Customer.builder()
-                .id(1L)
+                .name("mockedName11")
+                .surname("mockedSurname")
+                .password("mockedPassword")
+                .email("mocked@email.com")
+                .birthDate(LocalDate.now().minusYears(20))
+                .agreedWithPolicy(true)
                 .build();
     }
 
-    private List<LoyaltyCard> LoyaltyCards() {
-        return List.of(
+    private Set<LoyaltyCard> getLoyaltyCards() {
+        return Set.of(
                 LoyaltyCard.builder()
-                        .id(1L)
                         .expirationDate(LocalDate.now().plusYears(1))
                         .discount(new BigDecimal("0.02"))
                         .build(),
 
                 LoyaltyCard.builder()
-                        .id(2L)
                         .expirationDate(LocalDate.now().plusYears(2))
                         .discount(new BigDecimal("0.03"))
                         .build());
