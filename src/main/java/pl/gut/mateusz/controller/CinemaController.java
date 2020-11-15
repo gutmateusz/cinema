@@ -38,8 +38,7 @@ public class CinemaController {
         try {
             cinemaToReturn = cinemaService.save(cinema);
         } catch (NotValidCinemaException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
         }
 
         CinemaDto dto = cinemaMapper.cinemaToCinemaDto(cinemaToReturn);
@@ -56,11 +55,9 @@ public class CinemaController {
         try {
             cinemaToReturn = cinemaService.update(cinemaId, cinema);
         } catch (NotValidCinemaException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
         } catch (NotFoundCinemaException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         CinemaDto dto = cinemaMapper.cinemaToCinemaDto(cinemaToReturn);
@@ -75,8 +72,7 @@ public class CinemaController {
         try {
             cinemaToReturn = cinemaService.getById(cinemaId);
         } catch (NotFoundCinemaException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         CinemaDto dto = cinemaMapper.cinemaToCinemaDto(cinemaToReturn);
@@ -89,8 +85,7 @@ public class CinemaController {
         try {
             cinemaService.deleteById(cinemaId);
         } catch (NotFoundCinemaException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);

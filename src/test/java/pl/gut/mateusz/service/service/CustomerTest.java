@@ -86,7 +86,7 @@ public class CustomerTest {
         }).when(customerRepository).save(any());
 
         try {
-            customerService.save(customer);
+            customerService.add(customer);
         } catch (NotValidAgeUserException | NotAgreedCustomerException | NotValidCustomerException e) {
             Assertions.fail("Unexpected error", e);
         }
@@ -109,7 +109,7 @@ public class CustomerTest {
 
 
         // WHEN THEN
-        assertThatThrownBy(() -> customerService.save(customer))
+        assertThatThrownBy(() -> customerService.add(customer))
                 .isInstanceOf(NotValidCustomerException.class);
     }
 
@@ -132,7 +132,7 @@ public class CustomerTest {
         setActivationCode(customer);
 
         // WHEN THEN
-        assertThatThrownBy(() -> customerService.save(customer))
+        assertThatThrownBy(() -> customerService.add(customer))
                 .isInstanceOf(NotValidAgeUserException.class);
     }
 
@@ -156,7 +156,7 @@ public class CustomerTest {
         customer.setAgreedWithPolicy(false);
 
         // WHEN THEN
-        assertThatThrownBy(() -> customerService.save(customer))
+        assertThatThrownBy(() -> customerService.add(customer))
                 .isInstanceOf(NotAgreedCustomerException.class);
     }
 

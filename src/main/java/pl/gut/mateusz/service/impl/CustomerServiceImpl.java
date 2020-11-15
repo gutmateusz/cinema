@@ -35,7 +35,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Transactional
     @Override
-    public Customer save(Customer customer) throws NotValidAgeUserException, NotValidCustomerException, NotAgreedCustomerException {
+    public Customer add(Customer customer) throws NotValidAgeUserException, NotValidCustomerException, NotAgreedCustomerException {
         Customer customerToReturn = resolveOrGetCustomer(customer);
         customerToReturn.setPassword(passwordEncoder.encode(customer.getPassword()));
         setActivationCode(customerToReturn);

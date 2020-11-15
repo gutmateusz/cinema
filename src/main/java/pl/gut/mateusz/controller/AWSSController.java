@@ -41,8 +41,7 @@ public class AWSSController {
         try {
             awsS3Service.removeFile(movieId);
         } catch (NotFoundMovieException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e,                    HttpStatus.NOT_FOUND);
         }
 
         return new ResponseEntity<>(HttpStatus.OK);

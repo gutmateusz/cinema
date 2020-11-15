@@ -26,4 +26,6 @@ public interface AddressService {
     void deleteAddressFromCinema(Long addressId) throws NotFoundAddressException, NotValidAddressException;
 
     Address getById(Long addressId) throws NotFoundAddressException;
+
+    Set<String> getAllCities();
 }

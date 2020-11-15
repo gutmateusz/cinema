@@ -35,14 +35,9 @@ public class TicketController {
         try {
             ticketToBuy = ticketService.buyByInternet(ticket);
         } catch (NotValidTicketException | NotValidCinemaHallException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.BAD_REQUEST);
-        } catch (NotFoundCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
-        } catch (NotFoundRepertoireException | NotFoundPriceException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
+        } catch (NotFoundCustomerException | NotFoundRepertoireException | NotFoundPriceException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         TicketDto dto = ticketMapper.ticketToTicketDto(ticketToBuy);
@@ -58,14 +53,10 @@ public class TicketController {
 
         try {
             ticketToBuy = ticketService.buyOnSite(customerId, ticket);
-        } catch (NotValidCinemaHallException | NotValidTicketException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.NOT_FOUND);
-        } catch (NotFoundRepertoireException | NotFoundEmployeeException | NotFoundCustomerException | NotFoundPriceException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00003,
-                    HttpStatus.NOT_FOUND);
+        } catch (NotValidCinemaHallException | NotValidTicketException |
+                NotFoundRepertoireException | NotFoundEmployeeException |
+                NotFoundCustomerException | NotFoundPriceException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         TicketDto dto = ticketMapper.ticketToTicketDto(ticketToBuy);
@@ -81,12 +72,8 @@ public class TicketController {
 
         try {
             ticketToUpdate = ticketService.changeSeats(ticketId, ticket);
-        } catch (NotValidTicketException | NotValidCinemaHallException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.NOT_FOUND);
-        } catch (NotFountTicketException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+        } catch (NotValidTicketException | NotValidCinemaHallException | NotFountTicketException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         TicketDto dto = ticketMapper.ticketToTicketDto(ticketToUpdate);
@@ -100,8 +87,7 @@ public class TicketController {
         try {
             ticketToReturn = ticketService.getById(ticketId);
         } catch (NotFountTicketException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         TicketDto dto = ticketMapper.ticketToTicketDto(ticketToReturn);
@@ -125,8 +111,7 @@ public class TicketController {
         try {
             ticketService.deleteById(ticketId);
         } catch (NotFountTicketException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
@@ -138,11 +123,9 @@ public class TicketController {
         try {
             ticketService.cancelTicket(ticketId);
         } catch (NotValidTicketException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
         } catch (NotFountTicketException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
@@ -154,8 +137,7 @@ public class TicketController {
         try {
             ticketService.suspendTicket(ticketId);
         } catch (NotFountTicketException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }

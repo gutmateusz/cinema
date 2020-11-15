@@ -7,7 +7,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.currency.ForeignCurrency;
 import pl.gut.mateusz.domain.dao.Price;
-import pl.gut.mateusz.domain.dto.*;
+import pl.gut.mateusz.domain.dto.ApiResponseDto;
+import pl.gut.mateusz.domain.dto.PriceDto;
 import pl.gut.mateusz.exception.NotFoundPriceException;
 import pl.gut.mateusz.exception.NotFoundRepertoireException;
 import pl.gut.mateusz.exception.PriceNotFoundException;
@@ -58,8 +59,7 @@ public class PriceController {
         try {
             priceToReturn = priceService.getPriceById(priceId);
         } catch (NotFoundPriceException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         PriceDto dto = priceMapper.priceToPriceDto(priceToReturn);
@@ -73,12 +73,9 @@ public class PriceController {
 
         try {
             pricesToReturn = priceService.getPrices(currency, repertoireId);
-        } catch (NotFoundRepertoireException e) {
+        } catch (NotFoundRepertoireException | PriceNotFoundException e) {
             return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.NOT_FOUND);
-        } catch (PriceNotFoundException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+                    HttpStatus.NOT_FOUND);
         }
 
         Set<PriceDto> dto = priceMapper.setPriceToSetPriceDto(pricesToReturn);
@@ -91,8 +88,7 @@ public class PriceController {
         try {
             priceService.deletePrice(priceId);
         } catch (NotFoundPriceException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);

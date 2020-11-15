@@ -34,11 +34,9 @@ public class LoyaltyCardController {
         try {
             loyaltyCardToReturn = loyaltyCardService.add(customerId);
         } catch (NotFoundCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         } catch (NotValidLoyaltyCardException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
         }
 
         LoyaltyCardDto dto = loyaltyCardMapper.loyaltyCardToLoyaltyCardDto(loyaltyCardToReturn);
@@ -53,8 +51,7 @@ public class LoyaltyCardController {
         try {
             loyaltyCardToReturn = loyaltyCardService.getById(cardId);
         } catch (NotFoundLoyaltyCardException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         LoyaltyCardDto dto = loyaltyCardMapper.loyaltyCardToLoyaltyCardDto(loyaltyCardToReturn);
@@ -70,8 +67,7 @@ public class LoyaltyCardController {
         try {
             loyaltyCardToReturn = loyaltyCardService.update(cardId, loyaltyCard);
         } catch (NotFoundLoyaltyCardException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         LoyaltyCardDto dto = loyaltyCardMapper.loyaltyCardToLoyaltyCardDto(loyaltyCardToReturn);
@@ -85,8 +81,7 @@ public class LoyaltyCardController {
         try {
             loyaltyCardService.deleteById(cardId);
         } catch (NotFoundLoyaltyCardException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);

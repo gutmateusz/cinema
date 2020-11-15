@@ -38,7 +38,7 @@ public class MovieServiceImpl implements MovieService {
     @Override
     public Movie add(Movie movie) throws NotValidMovieException {
         Movie movieToSave = resolveOrGetMovie(movie);
-        addUrlPosterAndDescription(movie, movieToSave);
+        singBasicFields(movie, movieToSave);
 
         return movieRepository.save(movieToSave);
     }
@@ -54,10 +54,18 @@ public class MovieServiceImpl implements MovieService {
     @Override
     public Movie update(Long movieId, Movie movie) throws NotValidMovieException, NotFoundMovieException {
         Movie movieFromDb = getById(movieId);
-        Movie movieToUpdate = resolveOrGetMovie(movie);
 
-        buildMovieProperties(movieFromDb, movieToUpdate);
-        addUrlPosterAndDescription(movie, movieToUpdate);
+        if (checkDuplicatedMovieForUpdate(movie, movieFromDb)) {
+            checkIfMovieIsInDb(movie);
+            movieFromDb.setTitle(movie.getTitle());
+            movieFromDb.setDuration(movie.getDuration());
+            movieFromDb.setReleaseDate(movie.getReleaseDate());
+            movieFromDb = movie;
+            singBasicFields(movie, movieFromDb);
+
+        } else {
+            singBasicFields(movie, movieFromDb);
+        }
 
         return movieRepository.save(movieFromDb);
     }
@@ -99,15 +107,6 @@ public class MovieServiceImpl implements MovieService {
         }
     }
 
-    private void buildMovieProperties(Movie movieFromDb, Movie movieToUpdate) {
-        movieFromDb.setTitle(movieToUpdate.getTitle());
-        movieFromDb.setDuration(movieToUpdate.getDuration());
-        movieFromDb.setPrice(movieToUpdate.getPrice());
-        movieFromDb.setDescription(movieToUpdate.getDescription());
-        movieFromDb.setReleaseDate(movieToUpdate.getReleaseDate());
-        movieFromDb.setGenre(movieToUpdate.getGenre());
-    }
-
     public Movie resolveOrGetMovie(Movie movie) throws NotValidMovieException {
         Movie movieToReturn;
 
@@ -116,11 +115,8 @@ public class MovieServiceImpl implements MovieService {
 
         if (optionalMovie.isPresent()) {
             movieToReturn = optionalMovie.get();
-            if (movieToReturn.isDeleted() ||
-                    !movieToReturn.getMovieUrl().equals(movie.getMovieUrl()) ||
-                    !movieToReturn.getPosterUrl().equals(movie.getPosterUrl())) {
+            if (movieToReturn.isDeleted()) {
                 movieToReturn.setDeleted(false);
-
             } else {
                 throw new NotValidMovieException(MOVIE_ALREADY_EXISTS_IN_DATABASE);
             }
@@ -131,19 +127,36 @@ public class MovieServiceImpl implements MovieService {
         return movieToReturn;
     }
 
-    private void addUrlPosterAndDescription(Movie movie, Movie movieToSave) throws NotValidMovieException {
-        String movieLink = movie.getMovieUrl();
-        movieToSave.setMovieUrl(linkConverter(movieLink));
-        movieToSave.setPosterUrl(movie.getPosterUrl());
+    public void checkIfMovieIsInDb(Movie movie) throws NotValidMovieException {
+        Optional<Movie> optionalMovie = movieRepository.findByTitleAndDurationAndReleaseDateAndGenre(
+                movie.getTitle(), movie.getDuration(), movie.getReleaseDate(), movie.getGenre());
+
+        if (optionalMovie.isPresent()) {
+            throw new NotValidMovieException(MOVIE_ALREADY_EXISTS_IN_DATABASE);
+        }
     }
 
-    private String linkConverter(String link) throws NotValidMovieException {
+    private void singBasicFields(Movie movie, Movie movieFromDb) throws NotValidMovieException {
+        movieFromDb.setDescription(movie.getDescription());
+        movieFromDb.setPrice(movie.getPrice());
+        movieFromDb.setPosterUrl(movie.getPosterUrl());
+        movieFromDb.setMovieUrl(checkYouTubeLink(movie.getMovieUrl()));
+    }
+
+    private boolean checkDuplicatedMovieForUpdate(Movie movie, Movie movieFromDb) {
+        return !movieFromDb.getTitle().equals(movie.getTitle()) ||
+                !movieFromDb.getDuration().equals(movie.getDuration()) ||
+                !movieFromDb.getReleaseDate().equals(movie.getReleaseDate()) ||
+                !movieFromDb.getGenre().equals(movie.getGenre());
+    }
+
+    private String checkYouTubeLink(String link) throws NotValidMovieException {
         String regex = "https://www.youtube.com/watch?v";
         String[] array = link.split("=");
 
         if (!array[0].equals(regex)) {
             throw new NotValidMovieException("Wrong link for youTube trailer");
         }
-        return "https://www.youtube.com/embed/".concat(array[1]);
+        return link;
     }
 }

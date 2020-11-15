@@ -8,7 +8,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.Employee;
-import pl.gut.mateusz.domain.dto.*;
+import pl.gut.mateusz.domain.dto.ApiResponseDto;
+import pl.gut.mateusz.domain.dto.EmployeeDto;
 import pl.gut.mateusz.domain.enums.EmployeeRole;
 import pl.gut.mateusz.exception.NotFoundCinemaException;
 import pl.gut.mateusz.exception.NotFoundEmployeeException;
@@ -37,13 +38,9 @@ public class EmployeeController {
         try {
             employeeToReturn = employeeService.save(employee);
         } catch (NotValidEmployeeException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
         } catch (NotFoundCinemaException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00003,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         EmployeeDto dto = employeeMapper.employeeToEmployeeDto(employeeToReturn);
@@ -59,18 +56,10 @@ public class EmployeeController {
 
         try {
             employeeToReturn = employeeService.update(employeeId, employee);
-        } catch (NotFoundEmployeeException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+        } catch (NotFoundEmployeeException | NotFoundCinemaException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         } catch (NotValidEmployeeException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.BAD_REQUEST);
-        } catch (NotFoundCinemaException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00003,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
         }
 
         EmployeeDto dto = employeeMapper.employeeToEmployeeDto(employeeToReturn);
@@ -84,14 +73,8 @@ public class EmployeeController {
 
         try {
             employeeService.changeCinemaForEmployee(employeeId, cinemaId);
-        } catch (NotFoundCinemaException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
-        } catch (NotFoundEmployeeException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.NOT_FOUND);
+        } catch (NotFoundCinemaException | NotFoundEmployeeException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
@@ -104,9 +87,7 @@ public class EmployeeController {
         try {
             employeeToReturn = employeeService.getById(employeeId);
         } catch (NotFoundEmployeeException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         EmployeeDto dto = employeeMapper.employeeToEmployeeDto(employeeToReturn);
@@ -139,9 +120,7 @@ public class EmployeeController {
         try {
             employeeService.changePassword(password);
         } catch (NotFoundEmployeeException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
@@ -152,9 +131,7 @@ public class EmployeeController {
         try {
             employeeService.deleteById(employeeId);
         } catch (NotFoundEmployeeException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
@@ -167,9 +144,7 @@ public class EmployeeController {
         try {
             employeeService.activateByManager(employeeId);
         } catch (NotFoundEmployeeException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
@@ -181,9 +156,7 @@ public class EmployeeController {
         try {
             employeeService.deactivate(employeeId);
         } catch (NotFoundEmployeeException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
@@ -191,13 +164,12 @@ public class EmployeeController {
 
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping("/{employeeId}/role")
-    public ResponseEntity<ApiResponseDto<Boolean>> changeRole(@PathVariable Long employeeId, @RequestBody EmployeeRole role) {
+    public ResponseEntity<ApiResponseDto<Boolean>> changeRole(@PathVariable Long employeeId,
+                                                              @RequestBody EmployeeRole role) {
         try {
             employeeService.changeRole(employeeId, role);
         } catch (NotFoundEmployeeException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);

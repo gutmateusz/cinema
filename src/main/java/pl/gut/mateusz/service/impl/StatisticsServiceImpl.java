@@ -32,7 +32,7 @@ public class StatisticsServiceImpl implements StatisticsService {
     @Override
     public Page<Customer> getOftenCustomers(LocalDate dateFrom, LocalDate dateTo,
                                             BigDecimal minPrice, Pageable pageable) throws NotFoundStatisticsException {
-        validateDate(dateFrom, dateTo);
+        DateFromAndToValidator.validDate(dateFrom, dateTo);
 
         List<Customer> customers = customerRepository.getProfitableCustomers(dateFrom.atStartOfDay(),
                 dateTo.atTime(LocalTime.MAX), false, minPrice);
@@ -42,20 +42,21 @@ public class StatisticsServiceImpl implements StatisticsService {
 
     @Override
     public List<MovieGenreStatistics> getProfitableGenres(LocalDate dateFrom, LocalDate dateTo) throws NotFoundStatisticsException {
-        validateDate(dateFrom, dateTo);
+        DateFromAndToValidator.validDate(dateFrom, dateTo);
 
         return movieRepository.getMostProfitableGenre(dateFrom.atStartOfDay(), dateTo.atTime(LocalTime.MAX), false);
     }
 
     @Override
-    public List<MovieMonthsStatistics> getTicketAccordingMonthsDesc(LocalDate dateFrom, LocalDate dateTo) {
+    public List<MovieMonthsStatistics> getTicketAccordingMonthsDesc(LocalDate dateFrom, LocalDate dateTo) throws NotFoundStatisticsException {
+        DateFromAndToValidator.validDate(dateFrom, dateTo);
         return ticketRepository.getSortedTickets(dateFrom.atStartOfDay(), dateTo.atTime(LocalTime.MAX));
     }
 
 
     @Override
     public Page<Movie> getProfitableMovies(LocalDate dateFrom, LocalDate dateTo, Pageable pageable) throws NotFoundStatisticsException {
-        validateDate(dateFrom, dateTo);
+        DateFromAndToValidator.validDate(dateFrom, dateTo);
 
         List<Movie> movies = movieRepository.getProfitableMovies(dateFrom.atStartOfDay(), dateTo.atTime(LocalTime.MAX));
 
@@ -63,13 +64,8 @@ public class StatisticsServiceImpl implements StatisticsService {
     }
 
     @Override
-    public List<Movie> getSortedPremiersDate(LocalDate dateFrom, LocalDate dateTo) {
+    public List<Movie> getSortedPremiersDate(LocalDate dateFrom, LocalDate dateTo) throws NotFoundStatisticsException {
+        DateFromAndToValidator.validDate(dateFrom, dateTo);
         return movieRepository.getSortedAccordingPremierDate(dateFrom, dateTo, false);
-    }
-
-    private void validateDate(LocalDate dateFrom, LocalDate dateTo) throws NotFoundStatisticsException {
-        if (dateTo.isBefore(dateFrom)) {
-            throw new NotFoundStatisticsException("Date from is after date to");
-        }
     }
 }

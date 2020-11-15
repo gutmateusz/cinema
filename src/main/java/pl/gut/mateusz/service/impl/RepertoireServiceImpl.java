@@ -34,7 +34,7 @@ public class RepertoireServiceImpl implements RepertoireService {
 
     @Transactional
     @Override
-    public Repertoire save(Repertoire repertoire) throws NotValidRepertoireException, NotFoundCinemaHallException, NotFoundMovieException {
+    public Repertoire add(Repertoire repertoire) throws NotValidRepertoireException, NotFoundCinemaHallException, NotFoundMovieException {
         Movie movie = getMovie(repertoire.getMovie().getId());
         CinemaHall cinemaHall = getCinemaHall(repertoire.getCinemaHall().getId());
         Repertoire repertoireToSave = getOrResolve(repertoire);

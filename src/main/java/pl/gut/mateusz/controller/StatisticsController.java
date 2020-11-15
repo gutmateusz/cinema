@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dao.Movie;
-import pl.gut.mateusz.domain.dto.*;
+import pl.gut.mateusz.domain.dto.ApiResponseDto;
+import pl.gut.mateusz.domain.dto.MovieDto;
+import pl.gut.mateusz.domain.dto.UserDto;
 import pl.gut.mateusz.exception.NotFoundStatisticsException;
 import pl.gut.mateusz.mapper.CustomerMapper;
 import pl.gut.mateusz.mapper.MovieMapper;
@@ -49,8 +51,7 @@ public class StatisticsController {
         try {
             customers = statisticsService.getOftenCustomers(dateFrom, dateTo, minPrice, PageRequest.of(page, size));
         } catch (NotFoundStatisticsException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
 
         }
 
@@ -68,8 +69,7 @@ public class StatisticsController {
         try {
             genres = statisticsService.getProfitableGenres(dateFrom, dateTo);
         } catch (NotFoundStatisticsException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
 
@@ -87,8 +87,7 @@ public class StatisticsController {
         try {
             movies = statisticsService.getProfitableMovies(dateFrom, dateTo, PageRequest.of(page, size));
         } catch (NotFoundStatisticsException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         Page<MovieDto> dto = movieMapper.pageMovieToPageMovieDto(movies);
@@ -101,7 +100,12 @@ public class StatisticsController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
 
-        List<MovieMonthsStatistics> dto = statisticsService.getTicketAccordingMonthsDesc(dateFrom, dateTo);
+        List<MovieMonthsStatistics> dto;
+        try {
+            dto = statisticsService.getTicketAccordingMonthsDesc(dateFrom, dateTo);
+        } catch (NotFoundStatisticsException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
+        }
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
@@ -109,10 +113,14 @@ public class StatisticsController {
     @GetMapping("/premiers")
     public ResponseEntity<ApiResponseDto<List<Movie>>> getSortedPremiersDate(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo
-    ) {
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
 
-        List<Movie> dto = statisticsService.getSortedPremiersDate(dateFrom, dateTo);
+        List<Movie> dto;
+        try {
+            dto = statisticsService.getSortedPremiersDate(dateFrom, dateTo);
+        } catch (NotFoundStatisticsException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
+        }
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 }

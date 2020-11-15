@@ -10,18 +10,18 @@ import pl.gut.mateusz.domain.dto.ApiResponseDto;
 @Slf4j
 public class ApiResponseMapperNotificator {
 
-    public static <T> ResponseEntity<ApiResponseDto<T>> responseEntityException(Exception e, ApiErrorCodeEnum apiErrorCodeEnum, HttpStatus httpStatus) {
-        return responseEntityException(e, e.getMessage(), apiErrorCodeEnum, httpStatus);
+    public static <T> ResponseEntity<ApiResponseDto<T>> responseEntityException(Exception e, HttpStatus httpStatus) {
+        return responseEntityException(e, e.getMessage(), httpStatus);
     }
 
-    public static <T> ResponseEntity<ApiResponseDto<T>> responseEntityException(Exception e, String message, ApiErrorCodeEnum apiErrorCodeEnum, HttpStatus httpStatus) {
+    public static <T> ResponseEntity<ApiResponseDto<T>> responseEntityException(Exception e, String message, HttpStatus httpStatus) {
         ApiErrorDto apiErrorDto =
                 ApiErrorDto.builder()
-                        .apiErrorCode(apiErrorCodeEnum)
+
                         .msg(message)
                         .build();
 
-        log.error("{}" + message, apiErrorCodeEnum, e);
+        log.error("{}" + message, e);
         ApiResponseDto<T> responseDto = new ApiResponseDto<>();
 
         responseDto.setError(apiErrorDto);

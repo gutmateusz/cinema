@@ -34,13 +34,8 @@ public class AddressController {
 
         try {
             addressToReturn = addressService.addUserAddress(address);
-        } catch (NotFoundUserException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00003, HttpStatus.NOT_FOUND);
-        } catch (NotValidAddressException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.NOT_FOUND);
-
+        } catch (NotFoundUserException | NotValidAddressException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         AddressDto dto = addressMapper.addressToAddressDto(addressToReturn);
@@ -49,7 +44,8 @@ public class AddressController {
 
     @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#userId) || hasAnyRole('SELLER', 'ADMIN')")
     @PutMapping("/{addressId}/users/{userId}")
-    public ResponseEntity<ApiResponseDto<AddressDto>> updateUserAddress(@PathVariable Long addressId, @PathVariable Long userId,
+    public ResponseEntity<ApiResponseDto<AddressDto>> updateUserAddress(@PathVariable Long addressId,
+                                                                        @PathVariable Long userId,
                                                                         @RequestBody @Valid AddressDto addressDto) {
         Address address = addressMapper.addressDtoToAddress(addressDto);
         Address addressToReturn;
@@ -57,11 +53,9 @@ public class AddressController {
         try {
             addressToReturn = addressService.updateUserAddress(addressId, userId, address);
         } catch (NotFoundUserException | NotValidAddressException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
         } catch (NotFoundAddressException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         AddressDto dto = addressMapper.addressToAddressDto(addressToReturn);
@@ -81,15 +75,12 @@ public class AddressController {
 
     @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#userId) || hasAnyRole('SELLER','ADMIN')")
     @DeleteMapping("/{addressId}/users/{userId}")
-    public ResponseEntity<ApiResponseDto<Boolean>> deleteUserAddress(@PathVariable Long userId, @PathVariable Long addressId) {
+    public ResponseEntity<ApiResponseDto<Boolean>> deleteUserAddress(@PathVariable Long userId,
+                                                                     @PathVariable Long addressId) {
         try {
             addressService.deleteAddressFromUser(userId, addressId);
-        } catch (NotFoundUserException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.NOT_FOUND);
-        } catch (NotFoundAddressException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+        } catch (NotFoundUserException | NotFoundAddressException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
@@ -97,18 +88,15 @@ public class AddressController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/cinemas/{cinemaId}")
-    public ResponseEntity<ApiResponseDto<AddressDto>> addCinemaAddress(@PathVariable Long cinemaId, @RequestBody @Valid AddressDto addressDto) {
+    public ResponseEntity<ApiResponseDto<AddressDto>> addCinemaAddress(@PathVariable Long cinemaId,
+                                                                       @RequestBody @Valid AddressDto addressDto) {
         Address address = addressMapper.addressDtoToAddress(addressDto);
         Address addressToReturn;
 
         try {
             addressToReturn = addressService.addCinemaAddress(cinemaId, address);
-        } catch (NotFoundCinemaException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.NOT_FOUND);
-        } catch (NotValidAddressException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00003, HttpStatus.NOT_FOUND);
+        } catch (NotFoundCinemaException | NotValidAddressException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         AddressDto dto = addressMapper.addressToAddressDto(addressToReturn);
@@ -118,18 +106,17 @@ public class AddressController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/cinemas/{cinemaId}")
-    public ResponseEntity<ApiResponseDto<AddressDto>> updateCinemaAddress(@PathVariable Long cinemaId, @RequestBody @Valid AddressDto addressDto) {
+    public ResponseEntity<ApiResponseDto<AddressDto>> updateCinemaAddress(@PathVariable Long cinemaId,
+                                                                          @RequestBody @Valid AddressDto addressDto) {
         Address address = addressMapper.addressDtoToAddress(addressDto);
         Address addressToReturn;
 
         try {
             addressToReturn = addressService.updateCinemaAddress(cinemaId, address);
         } catch (NotFoundCinemaException | NotValidAddressException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
         } catch (NotFoundAddressException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         AddressDto dto = addressMapper.addressToAddressDto(addressToReturn);
@@ -144,8 +131,7 @@ public class AddressController {
         try {
             addressToReturn = addressService.getAddressByCinemaId(cinemaId);
         } catch (NotFoundAddressException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00001, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         AddressDto dto = addressMapper.addressToAddressDto(addressToReturn);
@@ -159,8 +145,7 @@ public class AddressController {
         try {
             addressService.deleteAddressFromCinema(addressId);
         } catch (NotValidAddressException | NotFoundAddressException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,
-                    ApiErrorCodeEnum.API_ERROR_CODE_00002, HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);

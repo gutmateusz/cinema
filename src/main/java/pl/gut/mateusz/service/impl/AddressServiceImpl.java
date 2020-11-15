@@ -137,6 +137,11 @@ public class AddressServiceImpl implements AddressService {
                 .orElseThrow(() -> new NotFoundAddressException(ADDRESS_DOES_NOT_EXIST_IN_DATABASE));
     }
 
+    @Override
+    public Set<String> getAllCities() {
+        return null;
+    }
+
     private User getCurrentUser() throws NotFoundUserException {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<User> optionalUser = userRepository.findByEmailAndDeleted(email, false);

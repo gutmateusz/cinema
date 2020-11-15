@@ -43,7 +43,7 @@ public class TicketMapperImpl implements TicketMapper {
     }
 
     @Override
-    public Set<TicketDto> listTicketToListTicketDto(Set<Ticket> tickets) {
+    public Set<TicketDto> setTicketToSetTicketDto(Set<Ticket> tickets) {
         if (tickets == null) {
             return new HashSet<>();
         } else {

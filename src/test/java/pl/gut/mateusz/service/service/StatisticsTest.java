@@ -36,7 +36,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class StatisticsTest {
+class StatisticsTest {
 
     @Mock
     private CustomerRepository customerRepository;
@@ -53,7 +53,7 @@ public class StatisticsTest {
 
     @Test
     @DisplayName("should return not null set")
-    public void test1A() {
+    void test1A() {
         // GIVEN
         var dateFrom = LocalDate.now().minusYears(1);
         var dateTo = LocalDate.now();
@@ -80,7 +80,7 @@ public class StatisticsTest {
 
     @Test
     @DisplayName("should return correct amount of elements ")
-    public void test1B() {
+    void test1B() {
         // GIVEN
         var dateFrom = LocalDate.now().minusYears(1);
         var dateTo = LocalDate.now();
@@ -106,7 +106,7 @@ public class StatisticsTest {
 
     @Test
     @DisplayName("should return correct amount of elements")
-    public void test2A() {
+    void test2A() {
         // GIVEN
         LocalDate daysBefore20 = LocalDate.now().minusDays(20);
         LocalDate now = LocalDate.now();
@@ -144,7 +144,7 @@ public class StatisticsTest {
 
     @Test
     @DisplayName("should return incorrect amount of elements")
-    public void test2B() {
+    void test2B() {
         // GIVEN
 
         // WHEN
@@ -176,8 +176,14 @@ public class StatisticsTest {
                 .thenReturn(mockedTicketAccordingMonths);
 
         // WHEN
-        List<MovieMonthsStatistics> ticketAccordingMonths
-                = statisticsService.getTicketAccordingMonthsDesc(LocalDate.now().minusDays(20), LocalDate.now());
+        List<MovieMonthsStatistics> ticketAccordingMonths;
+
+        try {
+            ticketAccordingMonths = statisticsService.getTicketAccordingMonthsDesc(LocalDate.now().minusDays(20), LocalDate.now());
+        } catch (NotFoundStatisticsException e) {
+            Assertions.fail("Unexpected error", e);
+            return;
+        }
 
         // THEN
         Assertions.assertNotNull(ticketAccordingMonths, "MovieGenreStatistics is null");
@@ -188,7 +194,7 @@ public class StatisticsTest {
 
     @Test
     @DisplayName("should return incorrect amount of elements")
-    public void test3B() {
+    void test3B() {
         // GIVEN
 
         // WHEN
@@ -200,7 +206,7 @@ public class StatisticsTest {
 
     @Test
     @DisplayName("should return correct amount of elements")
-    public void test4A() {
+    void test4A() {
         // GIVEN
         var dateFrom = LocalDate.now().minusDays(10);
         var dateTo = LocalDate.now();
@@ -225,7 +231,7 @@ public class StatisticsTest {
 
     @Test
     @DisplayName("should check if returning type is null and if is equal to the expected value")
-    public void test4B() {
+    void test4B() {
         // GIVEN
         var dateFrom = LocalDate.now().minusDays(10);
         var dateTo = LocalDate.now();
@@ -253,7 +259,7 @@ public class StatisticsTest {
 
     @Test
     @DisplayName("should check if earlier realised Movie is before later released Movie")
-    public void test5A() {
+    void test5A() {
         // GIVEN
         var dateFrom = LocalDate.now().minusYears(10);
         var dateTo = LocalDate.now();
@@ -265,7 +271,13 @@ public class StatisticsTest {
         )).thenReturn(movies);
 
         // WHEN
-        List<Movie> resultedList = statisticsService.getSortedPremiersDate(dateFrom, dateTo);
+        List<Movie> resultedList;
+        try {
+            resultedList = statisticsService.getSortedPremiersDate(dateFrom, dateTo);
+        } catch (NotFoundStatisticsException e) {
+            Assertions.fail("Unexpected error", e);
+            return;
+        }
 
         // THEN
         Assertions.assertTrue(resultedList.get(0).getReleaseDate().isBefore(resultedList.get(1).getReleaseDate()));
@@ -273,7 +285,7 @@ public class StatisticsTest {
 
     @Test
     @DisplayName("should check if later realised Movie is after earlier released Movie")
-    public void test5B() {
+    void test5B() {
         // GIVEN
         var dateFrom = LocalDate.now().minusYears(10);
         var dateTo = LocalDate.now();
@@ -285,7 +297,13 @@ public class StatisticsTest {
         )).thenReturn(movies);
 
         // WHEN
-        List<Movie> resultedList = statisticsService.getSortedPremiersDate(dateFrom, dateTo);
+        List<Movie> resultedList;
+        try {
+            resultedList = statisticsService.getSortedPremiersDate(dateFrom, dateTo);
+        } catch (NotFoundStatisticsException e) {
+            Assertions.fail("Unexpected error", e);
+            return;
+        }
 
         // THEN
         Assertions.assertTrue(resultedList.get(3).getReleaseDate().isAfter(resultedList.get(2).getReleaseDate()));

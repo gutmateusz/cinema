@@ -9,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.Repertoire;
-import pl.gut.mateusz.domain.dto.ApiErrorCodeEnum;
 import pl.gut.mateusz.domain.dto.ApiResponseDto;
 import pl.gut.mateusz.domain.dto.RepertoireDto;
 import pl.gut.mateusz.exception.NotFoundCinemaHallException;
@@ -40,13 +39,11 @@ public class RepertoireController {
         Repertoire repertoireToReturn;
 
         try {
-            repertoireToReturn = repertoireService.save(repertoire);
+            repertoireToReturn = repertoireService.add(repertoire);
         } catch (NotValidRepertoireException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
         } catch (NotFoundCinemaHallException | NotFoundMovieException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         RepertoireDto dto = repertoireMapper.repertoireToRepertoireDto(repertoireToReturn);
@@ -62,15 +59,10 @@ public class RepertoireController {
 
         try {
             repertoireToReturn = repertoireService.update(repertoireId, repertoire);
-        } catch (NotFoundCinemaHallException | NotFoundMovieException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00003,
-                    HttpStatus.NOT_FOUND);
+        } catch (NotFoundCinemaHallException | NotFoundMovieException | NotFoundRepertoireException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         } catch (NotValidRepertoireException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.BAD_REQUEST);
-        } catch (NotFoundRepertoireException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
         }
 
         RepertoireDto dto = repertoireMapper.repertoireToRepertoireDto(repertoireToReturn);
@@ -84,8 +76,7 @@ public class RepertoireController {
         try {
             repertoireToReturn = repertoireService.getById(repertoireId);
         } catch (NotFoundRepertoireException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         RepertoireDto dto = repertoireMapper.repertoireToRepertoireDto(repertoireToReturn);
@@ -98,8 +89,7 @@ public class RepertoireController {
         try {
             repertoireService.deleteById(repertoireId);
         } catch (NotFoundRepertoireException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);

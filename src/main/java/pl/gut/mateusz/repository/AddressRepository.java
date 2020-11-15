@@ -26,4 +26,6 @@ public interface AddressRepository extends JpaRepository<Address, Long> {
     Optional<Address> findByIdAndDeleted(Long addressId, boolean deleted);
 
     Optional<Address>findByUsers_EmailAndDeleted(String email, boolean delete);
+
+
 }

@@ -17,9 +17,9 @@ public interface StatisticsService {
 
     List<MovieGenreStatistics> getProfitableGenres(LocalDate dateFrom, LocalDate dateTo) throws NotFoundStatisticsException;
 
-    List<MovieMonthsStatistics> getTicketAccordingMonthsDesc(LocalDate dateFrom, LocalDate dateTo);
+    List<MovieMonthsStatistics> getTicketAccordingMonthsDesc(LocalDate dateFrom, LocalDate dateTo) throws NotFoundStatisticsException;
 
     Page<Movie> getProfitableMovies(LocalDate dateFrom, LocalDate dateTo, Pageable pageable) throws NotFoundStatisticsException;
 
-    List<Movie> getSortedPremiersDate(LocalDate dateFrom, LocalDate dateTo);
+    List<Movie> getSortedPremiersDate(LocalDate dateFrom, LocalDate dateTo) throws NotFoundStatisticsException;
 }

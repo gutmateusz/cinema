@@ -12,7 +12,7 @@ public interface TicketMapper {
 
     Ticket ticketDtoToTicket(TicketDto ticketDto);
 
-    Set<TicketDto> listTicketToListTicketDto(Set<Ticket> tickets);
+    Set<TicketDto> setTicketToSetTicketDto(Set<Ticket> tickets);
 
     Page<TicketDto> pageTicketToPageTicketDto(Page<Ticket> tickets);
 

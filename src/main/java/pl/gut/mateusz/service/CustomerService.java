@@ -16,7 +16,7 @@ import java.util.Set;
 public interface CustomerService {
 
     @CachePut(cacheNames = "customer", key = "#result.id")
-    Customer save(Customer customer) throws NotValidAgeUserException, NotValidCustomerException, NotAgreedCustomerException;
+    Customer add(Customer customer) throws NotValidAgeUserException, NotValidCustomerException, NotAgreedCustomerException;
 
     @CachePut(cacheNames = "customer", key = "#result.id")
     Customer update(Long customerId, Customer customer) throws NotValidCustomerException, NotFoundCustomerException, NotValidAgeUserException, NotAgreedCustomerException;

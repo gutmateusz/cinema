@@ -9,7 +9,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import pl.gut.mateusz.domain.dao.Movie;
-import pl.gut.mateusz.domain.dto.*;
+import pl.gut.mateusz.domain.dto.ApiResponseDto;
+import pl.gut.mateusz.domain.dto.MovieDto;
 import pl.gut.mateusz.domain.foreign_api_movies.MovieApi;
 import pl.gut.mateusz.exception.NotFoundMovieException;
 import pl.gut.mateusz.exception.NotValidMovieException;
@@ -41,8 +42,7 @@ public class MovieController {
             movieToReturn = movieService.add(movie);
         } catch (NotValidMovieException e) {
             return ApiResponseMapperNotificator
-                    .responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                            HttpStatus.BAD_REQUEST);
+                    .responseEntityException(e, HttpStatus.BAD_REQUEST);
         }
         MovieDto dto = movieMapper.movieToMovieDto(movieToReturn);
         return ApiResponseMapperNotificator.responseEntity(dto);
@@ -55,8 +55,7 @@ public class MovieController {
         try {
             movieToReturn = movieService.getById(movieId);
         } catch (NotFoundMovieException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         MovieDto dto = movieMapper.movieToMovieDto(movieToReturn);
@@ -72,11 +71,9 @@ public class MovieController {
         try {
             movieToReturn = movieService.update(movieId, movie);
         } catch (NotValidMovieException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00002,
-                    HttpStatus.BAD_REQUEST);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
         } catch (NotFoundMovieException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         MovieDto dto = movieMapper.movieToMovieDto(movieToReturn);
@@ -89,8 +86,7 @@ public class MovieController {
         try {
             movieService.deleteById(movieId);
         } catch (NotFoundMovieException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, ApiErrorCodeEnum.API_ERROR_CODE_00001,
-                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);

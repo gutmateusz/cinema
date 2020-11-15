@@ -66,7 +66,7 @@ public class RepertoireTest {
                 .thenReturn(Optional.empty());
 
         // WHEN THEN
-        assertThatThrownBy(() -> repertoireService.save(repertoire))
+        assertThatThrownBy(() -> repertoireService.add(repertoire))
                 .isInstanceOf(NotFoundMovieException.class);
     }
 
@@ -86,7 +86,7 @@ public class RepertoireTest {
                 .thenReturn(Optional.empty());
 
         // WHEN THEN
-        assertThatThrownBy(() -> repertoireService.save(repertoire))
+        assertThatThrownBy(() -> repertoireService.add(repertoire))
                 .isInstanceOf(NotFoundCinemaHallException.class);
     }
 
@@ -121,7 +121,7 @@ public class RepertoireTest {
         }).when(repertoireRepository).save(any());
 
         try {
-            repertoireService.save(repertoire);
+            repertoireService.add(repertoire);
         } catch (NotValidRepertoireException | NotFoundMovieException | NotFoundCinemaHallException e) {
             Assertions.fail("Unexpected error", e);
         }
@@ -151,7 +151,7 @@ public class RepertoireTest {
 
 
         try {
-            repertoireService.save(repertoire);
+            repertoireService.add(repertoire);
         } catch (NotValidRepertoireException | NotFoundMovieException | NotFoundCinemaHallException e) {
             Assertions.fail("Unexpected error", e);
         }
