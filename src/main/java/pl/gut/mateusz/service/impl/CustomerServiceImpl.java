@@ -91,13 +91,13 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public void activate(String activationCode) throws NotFoundCustomerException {
+    public void activate(String activationCode) {
         Optional<Customer> optionalCustomer = customerRepository.findByActivationCode(activationCode);
 
         optionalCustomer.map(customer -> {
             customer.setBlocked(false);
             return customerRepository.save(customer);
-        }).orElseThrow(() -> new NotFoundCustomerException(CUSTOMER_DOES_NOT_EXIST_IN_DATABASE));
+        });
     }
 
 

@@ -167,16 +167,6 @@ public class AddressServiceImpl implements AddressService {
         return addressToReturn;
     }
 
-/*    private void restoreOrThrowExceptionCinema(Address addressToReturn) throws NotValidAddressException {
-        if (addressToReturn.getCinema() == null) {
-            if (addressToReturn.isDeleted()) {
-                addressToReturn.setDeleted(false);
-            }
-        } else {
-            throw new NotValidAddressException(ADDRESS_ALREADY_EXISTS_IN_DATABASE + " for an another cinema");
-        }
-    }*/
-
     private void restoreOrThrowExceptionCinema(Address addressToReturn) throws NotValidAddressException {
         if (addressToReturn.getCinema() == null && addressToReturn.isDeleted()) {
             addressToReturn.setDeleted(false);

@@ -6,7 +6,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.Address;
-import pl.gut.mateusz.domain.dto.*;
+import pl.gut.mateusz.domain.dto.AddressDto;
+import pl.gut.mateusz.domain.dto.ApiResponseDto;
 import pl.gut.mateusz.exception.NotFoundAddressException;
 import pl.gut.mateusz.exception.NotFoundCinemaException;
 import pl.gut.mateusz.exception.NotFoundUserException;
@@ -103,7 +104,6 @@ public class AddressController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/cinemas/{cinemaId}")
     public ResponseEntity<ApiResponseDto<AddressDto>> updateCinemaAddress(@PathVariable Long cinemaId,
@@ -137,7 +137,6 @@ public class AddressController {
         AddressDto dto = addressMapper.addressToAddressDto(addressToReturn);
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
-
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{addressId}/cinemas")

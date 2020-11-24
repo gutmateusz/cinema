@@ -16,7 +16,6 @@ import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dao.LoyaltyCard;
 import pl.gut.mateusz.exception.NotFoundCustomerException;
 import pl.gut.mateusz.exception.NotFoundLoyaltyCardException;
-import pl.gut.mateusz.exception.NotValidCinemaException;
 import pl.gut.mateusz.exception.NotValidLoyaltyCardException;
 import pl.gut.mateusz.repository.CustomerRepository;
 import pl.gut.mateusz.repository.LoyaltyCardRepository;
@@ -27,7 +26,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -35,7 +33,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class LoyaltyCardTest {
+class LoyaltyCardTest {
 
     @Mock
     private LoyaltyCardRepository loyaltyCardRepository;
@@ -48,10 +46,12 @@ public class LoyaltyCardTest {
 
 
     @Test
-    @DisplayName("should throw exception if a Customer has already LoyaltyCard ")
-    public void test1A() {
+    @DisplayName("should throw exception if customer has already loyalty card ")
+    void test1A() {
+        // GIVEN
         var customerId = 1L;
 
+        // WHEN
         when(loyaltyCardRepository.findByCustomer_IdAndDeleted(eq(customerId), eq(false)))
                 .thenReturn(Optional.of(getLoyaltyCardDb()));
 
@@ -61,11 +61,13 @@ public class LoyaltyCardTest {
     }
 
     @Test
-    @DisplayName("should save only once")
-    public void test1B() {
+    @DisplayName("should add loyalty card for customer and check if method has been invoked only once")
+    void test1B() {
+        // GIVEN
         var customerId = 1L;
         var customer = getCustomer();
 
+        // WHEN
         when(loyaltyCardRepository.findByCustomer_IdAndDeleted(eq(customerId), eq(false)))
                 .thenReturn(Optional.empty());
 
@@ -84,31 +86,35 @@ public class LoyaltyCardTest {
     }
 
     @Test
-    @DisplayName("should throw exception if LoyaltyCard does not exist")
-    public void test2A() {
-        var loyaltyCard = 1L;
+    @DisplayName("should throw exception if loyalty card does not exist")
+    void test2A() {
+        // GIVEN
+        var customerId = 1L;
 
-        when(loyaltyCardRepository.findByIdAndDeleted(eq(loyaltyCard), eq(false)))
+        // WHEN
+        when(loyaltyCardRepository.findByCustomer_IdAndDeleted(eq(customerId), eq(false)))
                 .thenReturn(Optional.empty());
 
         // THEN
-        assertThatThrownBy(() -> loyaltyCardService.getById(loyaltyCard))
+        assertThatThrownBy(() -> loyaltyCardService.getByCustomerId(customerId))
                 .isInstanceOf(NotFoundLoyaltyCardException.class);
     }
 
     @Test
-    @DisplayName("should return LoyaltyCard with correct id")
-    public void test2B() {
-        var loyaltyCardId = 1L;
+    @DisplayName("should return loyalty card with correct id")
+    void test2B() {
+        // GIVEN
+        var customerId = 1L;
         var loyaltyCard = getLoyaltyCardDb();
 
-        when(loyaltyCardRepository.findByIdAndDeleted(eq(loyaltyCardId), eq(false)))
+        // WHEN
+        when(loyaltyCardRepository.findByCustomer_IdAndDeleted(eq(customerId), eq(false)))
                 .thenReturn(Optional.of(loyaltyCard));
 
         // THEN
         LoyaltyCard lCard;
         try {
-            lCard = loyaltyCardService.getById(loyaltyCardId);
+            lCard = loyaltyCardService.getByCustomerId(customerId);
         } catch (NotFoundLoyaltyCardException e) {
             Assertions.fail("Unexpected error", e);
             return;
@@ -118,35 +124,38 @@ public class LoyaltyCardTest {
     }
 
     @Test
-    @DisplayName("should invoke only once")
-    public void test3A() {
+    @DisplayName("should update loyalty card and invoke method save method")
+    void test3A() {
+        // GIVEN
         var cardId = 1L;
         var loyaltyCardDb = getLoyaltyCardDb();
         var loyaltyCard = getLoyaltyCard();
         loyaltyCard.setExpirationDate(LocalDate.now().plusMonths(3));
 
+        // WHEN
         when(loyaltyCardRepository.findByIdAndDeleted(eq(cardId), eq(false)))
                 .thenReturn(Optional.of(loyaltyCardDb));
 
-
-        // THEN
         try {
             loyaltyCardService.update(cardId, loyaltyCard);
         } catch (NotFoundLoyaltyCardException e) {
             Assertions.fail("Unexpected error", e);
         }
+
+        // THEN
         Mockito.verify(loyaltyCardRepository).save(any());
     }
 
     @Test
-    @DisplayName("should delete LoyaltyCard")
-    public void test4A() {
+    @DisplayName("should delete loyalty card and check if status of card is deleted")
+    void test4A() {
+        // GIVEN
         var cardId = 1L;
         var loyaltyCard = getLoyaltyCard();
 
+        // WHEN
         when(loyaltyCardRepository.findByIdAndDeleted(eq(cardId), eq(false)))
                 .thenReturn(Optional.of(loyaltyCard));
-
 
         try {
             loyaltyCardService.deleteById(cardId);
@@ -154,16 +163,19 @@ public class LoyaltyCardTest {
             Assertions.fail("Unexpected error", e);
         }
 
+        // THEN
         Assertions.assertTrue(loyaltyCard.isDeleted(), "Can not delete LoyaltyCard");
     }
 
     @Test
-    @DisplayName("check if method returns correct ticket page size")
-    public void test5A() {
+    @DisplayName("should check if number of customer loyalty cards on page is correct")
+    void test5A() {
+        // GIVEN
         var customerId = 1L;
         Page<LoyaltyCard> foundPage = new PageImpl<>(LoyaltyCards());
         Pageable pageable = PageRequest.of(0, 10);
 
+        // WHEN
         when(loyaltyCardRepository.findByCustomer_Id(eq(customerId), eq(pageable)))
                 .thenReturn(foundPage);
 
@@ -174,12 +186,14 @@ public class LoyaltyCardTest {
     }
 
     @Test
-    @DisplayName("check if method returns incorrect ticket page size")
-    public void test5B() {
+    @DisplayName("check if number of loyalty cards is wrong")
+    void test5B() {
+        // GIVEN
         var customerId = 1L;
         Page<LoyaltyCard> foundPage = new PageImpl<>(LoyaltyCards());
         Pageable pageable = PageRequest.of(0, 10);
 
+        // WHEN
         when(loyaltyCardRepository.findByCustomer_Id(eq(customerId), eq(pageable)))
                 .thenReturn(foundPage);
 

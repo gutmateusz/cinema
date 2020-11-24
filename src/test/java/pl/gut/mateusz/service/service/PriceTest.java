@@ -58,7 +58,7 @@ class PriceTest {
 
 
     @Test
-    @DisplayName("check if Price has been added")
+    @DisplayName("check if price has been added and if it has correct id")
     void test1A() {
         // GIVEN
         var price = getPrice();
@@ -76,16 +76,82 @@ class PriceTest {
             return priceArg;
         }).when(priceRepository).save(any());
 
-        Price savedPrice = priceService.savePrice(price);
+        Price savedPrice = priceService.add(price);
 
         // THEN
-        Assertions.assertTrue(executed[0], "Price has not been saved");
+        Assertions.assertTrue(executed[0], "price has not been added");
         Assertions.assertEquals(1L, savedPrice.getId());
     }
 
     @Test
-    @DisplayName("should return not deleted price in method savePrice")
+    @DisplayName("should check if added price is not deleted")
     void test1B() {
+        // GIVEN
+        var price = getPrice();
+        var priceDb = getPriceDb();
+
+        // WHEN
+        when(priceRepository.findByPricePlnAndPriceValueAndTypeAndCurrency(
+                price.getPricePln(), price.getPriceValue(), price.getType(), price.getCurrency()
+        )).thenReturn(Optional.of(priceDb));
+
+        boolean[] executed = new boolean[]{false};
+        doAnswer(invocation -> {
+            Price priceArg = invocation.getArgument(0);
+            priceArg.setId(1L);
+            priceArg.setDeleted(false);
+            executed[0] = true;
+            return priceArg;
+        }).when(priceRepository).save(any());
+
+        Price priceArg = priceService.add(price);
+
+        // THEN
+        Assertions.assertFalse(priceArg.isDeleted());
+    }
+
+
+    @Test
+    @DisplayName("should throw exception if price does not exist")
+    void test2A() {
+        // GIVEN
+        var priceId = 1L;
+
+        // WHEN
+        when(priceRepository.findByIdAndDeleted(eq(priceId), eq(false)))
+                .thenReturn(Optional.empty());
+
+        // THEN
+        assertThatThrownBy(() -> priceService.getById(priceId))
+                .isInstanceOf(NotFoundPriceException.class);
+    }
+
+    @Test
+    @DisplayName("should check if method returns price with correct id")
+    void test2B() {
+        // GIVEN
+        var priceId = 1L;
+        var priceDb = getPriceDb();
+
+        // WHEN
+        when(priceRepository.findByIdAndDeleted(eq(priceId), eq(false)))
+                .thenReturn(Optional.of(priceDb));
+
+        Price price;
+        try {
+            price = priceService.getById(priceId);
+        } catch (NotFoundPriceException e) {
+            Assertions.fail("Unexpected error", e);
+            return;
+        }
+
+        // THEN
+        Assertions.assertEquals(1L, price.getId());
+    }
+
+    @Test
+    @DisplayName("should check if updated price has correct id")
+    void test3A() {
         // GIVEN
         var price = getPrice();
         var priceDb = getPriceDb();
@@ -94,104 +160,62 @@ class PriceTest {
         // WHEN
         when(priceRepository.findByPricePlnAndPriceValueAndTypeAndCurrency(
                 price.getPricePln(), price.getPriceValue(), price.getType(), price.getCurrency()
-        )).thenReturn(Optional.of(priceDb));
+        )).thenReturn(Optional.empty());
 
-        Price price1Arg = priceService.savePrice(price);
+        boolean[] executed = new boolean[]{false};
+        doAnswer(invocation -> {
+            Price priceArg = invocation.getArgument(0);
+            priceArg.setId(1L);
+            executed[0] = true;
+            return priceArg;
+        }).when(priceRepository).save(any());
+
+        Price priceRet = priceService.update(price);
 
         // THEN
-        Assertions.assertFalse(price1Arg.isDeleted());
-    }
-
-
-    @Test
-    @DisplayName("should throw exception if Price does not exist")
-    void test2A() {
-        // GIVEN
-        var priceId = 1L;
-
-        when(priceRepository.findByIdAndDeleted(eq(priceId), eq(false)))
-                .thenReturn(Optional.empty());
-
-        // WHEN THEN
-        assertThatThrownBy(() -> priceService.getPriceById(priceId))
-                .isInstanceOf(NotFoundPriceException.class);
-    }
-
-    @Test
-    @DisplayName("should return Price by id")
-    void test2B() {
-        // GIVEN
-        var priceId = 1L;
-        var priceDb = getPriceDb();
-
-        when(priceRepository.findByIdAndDeleted(eq(priceId), eq(false)))
-                .thenReturn(Optional.of(priceDb));
-
-        Price price;
-        try {
-            price = priceService.getPriceById(priceId);
-        } catch (NotFoundPriceException e) {
-            Assertions.fail("Unexpected error", e);
-            return;
-        }
-
-        Assertions.assertEquals(1, price.getId());
-    }
-
-    @Test
-    @DisplayName("should return updated price")
-    void test3A() {
-        // GIVEN
-        var price = getPrice();
-        var priceDb = getPriceDb();
-        priceDb.setDeleted(true);
-
-        when(priceRepository.findByPricePlnAndPriceValueAndTypeAndCurrency(
-                price.getPricePln(), price.getPriceValue(), price.getType(), price.getCurrency()
-        )).thenReturn(Optional.of(priceDb));
-
-        Price priceRet = priceService.updatePrice(price);
-
         Assertions.assertEquals(1, priceRet.getId());
     }
 
     @Test
-    @DisplayName("should invoke only once")
+    @DisplayName("should price has been deleted and save method has been invoked only once")
     void test4A() {
         // GIVEN
         var priceId = 1L;
         var priceDb = getPriceDb();
 
+        // WHEN
         when(priceRepository.findByIdAndDeleted(eq(priceId), eq(false))
         ).thenReturn(Optional.of(priceDb));
 
         try {
-            priceService.deletePrice(priceId);
+            priceService.delete(priceId);
         } catch (NotFoundPriceException e) {
             Assertions.fail("Unexpected error", e);
             return;
         }
 
+        // THEN
         Mockito.verify(priceRepository, times(1)).save(any());
     }
 
     @Test
-    @DisplayName("should throw exception if Repertoire does not exist")
+    @DisplayName("should throw exception if repertoire for price does not exist")
     void test5A() {
         // GIVEN
         var repertoireId = 1L;
         var currency = ForeignCurrency.PL;
 
+        // WHEN
         when(repertoireRepository.findByIdAndDeleted(eq(repertoireId), eq(false)))
                 .thenReturn(Optional.empty());
 
-        // WHEN THEN
-        assertThatThrownBy(() -> priceService.getPrices(currency, repertoireId))
+        // THEN
+        assertThatThrownBy(() -> priceService.getByRepertoireId(currency, repertoireId))
                 .isInstanceOf(NotFoundRepertoireException.class);
     }
 
     @Test
-    @DisplayName("should throw exception if Movie does not exist")
+    @DisplayName("should throw exception if movie for price does not exist")
     void test5B() {
         // GIVEN
         var repertoireId = 1L;
@@ -201,19 +225,20 @@ class PriceTest {
         repertoire.setMovie(movie);
         var currency = ForeignCurrency.PL;
 
+        // WHEN
         when(repertoireRepository.findByIdAndDeleted(eq(repertoireId), eq(false)))
                 .thenReturn(Optional.of(repertoire));
 
         when(movieRepository.findByIdAndDeleted(eq(repertoire.getMovie().getId()), eq(false)))
                 .thenReturn(Optional.empty());
 
-        // WHEN THEN
-        assertThatThrownBy(() -> priceService.getPrices(currency, repertoireId))
+        // WHEN
+        assertThatThrownBy(() -> priceService.getByRepertoireId(currency, repertoireId))
                 .isInstanceOf(PriceNotFoundException.class);
     }
 
     @Test
-    @DisplayName("should return correct set of Price")
+    @DisplayName("should returns correct set of prices")
     void test5C() {
         // GIVEN
         BigDecimal moviePrice = new BigDecimal("100");
@@ -262,7 +287,7 @@ class PriceTest {
         // WHEN
         Set<Price> prices;
         try {
-            prices = priceService.getPrices(ForeignCurrency.USD, 1L);
+            prices = priceService.getByRepertoireId(ForeignCurrency.USD, 1L);
         } catch (NotFoundRepertoireException | PriceNotFoundException e) {
             Assertions.fail("Unexpected error", e);
             return;

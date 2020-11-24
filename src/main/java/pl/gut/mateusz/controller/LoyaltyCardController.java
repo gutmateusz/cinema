@@ -43,13 +43,13 @@ public class LoyaltyCardController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasAccessToLoyaltyCard(#cardId) || hasAnyRole('SELLER', 'ADMIN')")
-    @GetMapping("/{cardId}")
-    public ResponseEntity<ApiResponseDto<LoyaltyCardDto>> getLoyaltyCard(@PathVariable Long cardId) {
+    @PreAuthorize("@securityServiceImpl.hasAccessToLoyaltyCard(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    @GetMapping("/customers/{customerId}")
+    public ResponseEntity<ApiResponseDto<LoyaltyCardDto>> getLoyaltyCard(@PathVariable Long customerId) {
         LoyaltyCard loyaltyCardToReturn;
 
         try {
-            loyaltyCardToReturn = loyaltyCardService.getById(cardId);
+            loyaltyCardToReturn = loyaltyCardService.getByCustomerId(customerId);
         } catch (NotFoundLoyaltyCardException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
@@ -88,7 +88,7 @@ public class LoyaltyCardController {
     }
 
     @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
-    @GetMapping("/customers/{customerId}")
+    @GetMapping("/customers-page/{customerId}")
     public ResponseEntity<ApiResponseDto<Page<LoyaltyCardDto>>> getLoyaltyCardPage(@PathVariable Long customerId,
                                                                                    @RequestParam Integer page,
                                                                                    @RequestParam Integer size) {

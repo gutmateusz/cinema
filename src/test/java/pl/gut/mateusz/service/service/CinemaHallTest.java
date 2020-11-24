@@ -31,7 +31,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class CinemaHallTest {
+class CinemaHallTest {
 
     @Mock
     private CinemaHallRepository cinemaHallRepository;
@@ -44,30 +44,31 @@ public class CinemaHallTest {
 
 
     @Test
-    @DisplayName("should throw exception if Cinema does not exist")
-    public void test1() {
+    @DisplayName("should throw exception if cinema for cinema hall does not exist")
+    void test1A() {
         // GIVEN
         var cinemaId = 1L;
         var cinemaHall = getCinemaHall();
 
+        //WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.empty());
 
-        //WHEN THEN
-
+        // THEN
         assertThatThrownBy(() -> cinemaHallService.add(cinemaId, cinemaHall))
                 .isInstanceOf(NotFoundCinemaException.class);
     }
 
     @Test
-    @DisplayName("should add cinemaHall to db")
-    public void test1a() {
+    @DisplayName("should add cinema hall and execute method")
+    void test1B() {
         // GIVEN
         var cinemaId = 1L;
         var cinema = getCinema();
         cinema.setId(cinemaId);
         var cinemaHall = getCinemaHall();
 
+        //WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.of(cinema));
 
@@ -97,8 +98,8 @@ public class CinemaHallTest {
     }
 
     @Test
-    @DisplayName("should throw exception if cinemaHall already exists in db")
-    public void test1b() {
+    @DisplayName("should throw exception if cinema hall already exists")
+    void test1C() {
         // GIVEN
         var cinemaId = 1L;
         var cinema = getCinema();
@@ -106,6 +107,7 @@ public class CinemaHallTest {
         var cinemaHall = getCinemaHall();
         cinemaHall.setDeleted(false);
 
+        // WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.of(cinema));
 
@@ -113,31 +115,34 @@ public class CinemaHallTest {
                 cinemaHall.getName(), cinemaHall.getWidth(), cinemaHall.getHeight(), cinemaId
         )).thenReturn(Optional.of(cinemaHall));
 
+        // THEN
         assertThatThrownBy(() -> cinemaHallService.add(cinemaId, cinemaHall))
                 .isInstanceOf(NotValidCinemaHallException.class);
     }
 
     @Test
-    @DisplayName("should throw exception if CinemaHall does not exist in database")
-    public void test2() {
+    @DisplayName("should throw exception if cinema hall does not exist")
+    void test2A() {
         // GIVEN
         var id = 1L;
 
+        // WHEN
         when(cinemaHallRepository.findByIdAndDeleted(eq(id), eq(false)))
                 .thenReturn(Optional.empty());
 
-
+        // THEN
         assertThatThrownBy(() -> cinemaHallService.getById(id))
                 .isInstanceOf(NotFoundCinemaHallException.class);
     }
 
     @Test
-    @DisplayName("should return correct CinemaHall")
-    public void test2b() {
+    @DisplayName("should return correct cinema hall")
+    void test2B() {
         // GIVEN
         var id = 1L;
         var cinemaHall = getCinemaHall();
 
+        // WHEN
         when(cinemaHallRepository.findByIdAndDeleted(eq(id), eq(false)))
                 .thenReturn(Optional.of(cinemaHall));
 
@@ -150,19 +155,21 @@ public class CinemaHallTest {
         }
 
         // THEN
-        Assertions.assertEquals(cinemaHall, cinemaHallReturn, "No CinemaHall with id");
+        Assertions.assertEquals(cinemaHall, cinemaHallReturn, "No cinema hall with id");
     }
 
 
     @Test
-    @DisplayName("should throw exception if the new CinemaHall exists in database")
-    public void test3() {
+    @DisplayName("should throw exception if the cinema hall already exists")
+    void test3A() {
+        // GIVEN
         var cinemaId = 1L;
         var cinema = getCinema();
         var cinemaHallId = 1L;
         var cinemaHallDb = getCinemaHallDb();
         var cinemaHall = getCinemaHall();
 
+        // WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.of(cinema));
         when(cinemaHallRepository.findByIdAndDeleted(eq(cinemaHallId), eq(false)))
@@ -172,21 +179,23 @@ public class CinemaHallTest {
                         cinemaHall.getName(), cinemaHall.getWidth(), cinemaHall.getHeight(), cinemaId
                 )).thenReturn(Optional.of(cinemaHall));
 
-
+        // THEN
         assertThatThrownBy(() -> cinemaHallService.update(cinemaId, cinemaHallId, cinemaHall))
                 .isInstanceOf(NotValidCinemaHallException.class);
     }
 
 
     @Test
-    @DisplayName("should invoke update method")
-    public void test3b() {
+    @DisplayName("should cinema hall and invoke save method only once")
+    void test3B() {
+        // GIVEN
         var cinemaId = 1L;
         var cinema = getCinema();
         var cinemaHallId = 1L;
         var cinemaHallDb = getCinemaHallDb();
         var cinemaHallToUpdate = getCinemaHall();
 
+        // WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.of(cinema));
         when(cinemaHallRepository.findByIdAndDeleted(eq(cinemaHallId), eq(false)))
@@ -215,17 +224,19 @@ public class CinemaHallTest {
         }
 
         // THEN
-        Assertions.assertTrue(executed[0], "CinemaHall has not been updated");
+        Assertions.assertTrue(executed[0], "cinema hall has not been updated");
     }
 
 
     @Test
-    @DisplayName("should delete CinemaHall by id")
-    public void test3c() {
+    @DisplayName("should delete cinema hall")
+    void test4A() {
+        // GIVEN
         var cinemaHallId = 1L;
         var cinemaHall = getCinemaHall();
         cinemaHall.setDeleted(true);
 
+        // WHEN
         when(cinemaHallRepository.findByIdAndDeleted(eq(cinemaHallId), eq(false)))
                 .thenReturn(Optional.of(cinemaHall));
 
@@ -235,15 +246,18 @@ public class CinemaHallTest {
             fail("Unexpected error", e);
         }
 
-        Assertions.assertTrue(cinemaHall.isDeleted(), "");
+        // THEN
+        Assertions.assertTrue(cinemaHall.isDeleted(), "cinema hall should not exist");
     }
 
     @Test
-    @DisplayName("should return set ofCinemaHalls by cinemaId")
-    public void test4() {
+    @DisplayName("should return cinema halls for cinema")
+    void test5A() {
+        // GIVEN
         var cinemaId = 1L;
         var cinemaHalls = getCinemaHallSet();
 
+        // WHEN
         when(cinemaHallRepository.findByDeletedAndCinema_Id(eq(false), eq(cinemaId)))
                 .thenReturn(cinemaHalls);
 
@@ -251,58 +265,65 @@ public class CinemaHallTest {
 
         resultSet = cinemaHallService.getByCinemaId(cinemaId);
 
+        // THEN
         Assertions.assertEquals(cinemaHalls, resultSet);
     }
 
 
     @Test
-    @DisplayName("should return empty set ofCinemaHalls by cinemaId")
-    public void test4a() {
+    @DisplayName("should return no cinema halls for cinema")
+    void test5B() {
+        // GIVEN
         var cinemaId = 1L;
         var cinemaHalls = Collections.<CinemaHall>emptySet();
 
+        // WHEN
         when(cinemaHallRepository.findByDeletedAndCinema_Id(eq(false), eq(cinemaId)))
                 .thenReturn(cinemaHalls);
 
-        Set<CinemaHall> resultSet;
+        Set<CinemaHall> resultSet = cinemaHallService.getByCinemaId(cinemaId);
 
-        resultSet = cinemaHallService.getByCinemaId(cinemaId);
-
+        // THEN
         Assert.isTrue(resultSet.isEmpty());
     }
 
     @Test
-    @DisplayName("should return page of the CinemaHall by cinemaId")
-    public void test5() {
+    @DisplayName("should return correct number of elements in page of cinema hall from cinema")
+    void test6A() {
+        // GIVEN
         var cinemaId = 1L;
         List<CinemaHall> cinemaHallList = new ArrayList<>(getCinemaHallSet());
-
         Page<CinemaHall> foundPage = new PageImpl<>(cinemaHallList);
+
+        // WHEN
         when(cinemaHallRepository.findByCinema_IdAndDeleted(eq(cinemaId), eq(false), any()))
                 .thenReturn(foundPage);
 
         Pageable pageable = PageRequest.of(1, 10);
         Page<CinemaHall> foundResult = cinemaHallService.getPageCinemaHallByCinemaId(cinemaId, pageable);
 
+        // THEN
         Assertions.assertEquals(3, foundResult.getSize());
     }
 
     @Test
-    @DisplayName("should return empty page of the CinemaHall by cinemaId")
-    public void test5a() {
+    @DisplayName("should return incorrect number of elements in page of cinema hall from cinema")
+    void test6B() {
+        // GIVEN
         var cinemaId = 1L;
         List<CinemaHall> cinemaHallList = Collections.emptyList();
-
         Page<CinemaHall> foundPage = new PageImpl<>(cinemaHallList);
+
+        // WHEN
         when(cinemaHallRepository.findByCinema_IdAndDeleted(eq(cinemaId), eq(false), any()))
                 .thenReturn(foundPage);
 
         Pageable pageable = PageRequest.of(1, 10);
         Page<CinemaHall> foundResult = cinemaHallService.getPageCinemaHallByCinemaId(cinemaId, pageable);
 
+        // THEN
         Assertions.assertNotEquals(3, foundResult.getSize());
     }
-
 
     private CinemaHall getCinemaHall() {
         return CinemaHall.builder()

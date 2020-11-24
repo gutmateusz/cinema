@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dao.Employee;
-import pl.gut.mateusz.domain.enums.EmployeeRole;
 import pl.gut.mateusz.exception.NotFoundCinemaException;
 import pl.gut.mateusz.exception.NotFoundEmployeeException;
 import pl.gut.mateusz.exception.NotValidEmployeeException;
@@ -36,7 +35,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Transactional
     @Override
-    public Employee save(Employee employee) throws NotValidEmployeeException, NotFoundCinemaException {
+    public Employee add(Employee employee) throws NotValidEmployeeException, NotFoundCinemaException {
         Cinema cinema = getCinemaForAdd(employee.getCinema().getId());
         Employee employeeToSave = resolveOrGetEmployee(employee);
         employeeToSave.setCinema(cinema);
@@ -55,7 +54,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Transactional
     @Override
-    public Employee update(Long employeeId, Employee employee) throws NotFoundEmployeeException, NotValidEmployeeException, NotFoundCinemaException {
+    public Employee update(Long employeeId, Employee employee) throws NotFoundEmployeeException, NotValidEmployeeException {
         Employee employeeFromDb = getById(employeeId);
 
         if (!employeeFromDb.getEmail().equals(employee.getEmail())) {
@@ -120,12 +119,13 @@ public class EmployeeServiceImpl implements EmployeeService {
         employeeRepository.save(employee);
     }
 
+
     @Transactional
     @Override
-    public void changeRole(Long id, EmployeeRole role) throws NotFoundEmployeeException {
+    public void changeRole(Long id, String roleName) throws NotFoundEmployeeException {
         Employee employee = getById(id);
         employee.getRoles().clear();
-        roleRepository.findByName(role.getStrName()).ifPresent(addRole -> employee.getRoles().add(addRole));
+        roleRepository.findByName(roleName).ifPresent(addRole -> employee.getRoles().add(addRole));
 
         employeeRepository.save(employee);
     }
@@ -146,40 +146,26 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         if (optionalEmployee.isPresent()) {
             employeeToReturn = optionalEmployee.get();
-            if (employeeToReturn.isDeleted()) {
-                employeeToReturn.setDeleted(false);
-            } else {
-                throw new NotValidEmployeeException(EMPLOYEE_ALREADY_EXISTS_IN_DATABASE);
-            }
+            recoverOrThrowException(employeeToReturn);
         } else {
             employeeToReturn = employee;
         }
         return employeeToReturn;
     }
 
-    private Employee checkIfExistsInDb(Employee employee) throws NotValidEmployeeException {
-        Employee employeeToReturn;
-
-        Optional<Employee> optionalEmployee = employeeRepository
-                .findByNameAndSurnameAndBirthDateAndEmail(employee.getName(), employee.getSurname(),
-                        employee.getBirthDate(), employee.getEmail());
-
-        if (optionalEmployee.isEmpty()) {
-            employeeToReturn = employee;
-
+    private void recoverOrThrowException(Employee employeeToReturn) throws NotValidEmployeeException {
+        if (employeeToReturn.isDeleted()) {
+            employeeToReturn.setDeleted(false);
         } else {
             throw new NotValidEmployeeException(EMPLOYEE_ALREADY_EXISTS_IN_DATABASE);
         }
-        return employeeToReturn;
     }
 
-    private void buildEmployee(Employee employee, Employee employeeDb) throws NotValidEmployeeException {
-        Employee employeeToUpdate = checkIfExistsInDb(employee);
-
-        employeeDb.setName(employeeToUpdate.getName());
-        employeeDb.setSurname(employeeToUpdate.getSurname());
-        employeeDb.setEmail(employeeToUpdate.getEmail());
-        employeeDb.setBirthDate(employeeToUpdate.getBirthDate());
+    private void buildEmployee(Employee employee, Employee employeeDb) {
+        employeeDb.setName(employee.getName());
+        employeeDb.setSurname(employee.getSurname());
+        employeeDb.setEmail(employee.getEmail());
+        employeeDb.setBirthDate(employee.getBirthDate());
     }
 
     private void checkEmailToUpdate(String email) throws NotValidEmployeeException {
@@ -189,7 +175,6 @@ public class EmployeeServiceImpl implements EmployeeService {
             throw new NotValidEmployeeException(EMPLOYEE_ALREADY_EXISTS_IN_DATABASE);
         }
     }
-
 
     private Employee grantEmployeeRole(Employee employee) {
         if (employee.getRoles() != null) {

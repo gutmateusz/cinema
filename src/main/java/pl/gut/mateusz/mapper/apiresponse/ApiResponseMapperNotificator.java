@@ -3,7 +3,6 @@ package pl.gut.mateusz.mapper.apiresponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import pl.gut.mateusz.domain.dto.ApiErrorCodeEnum;
 import pl.gut.mateusz.domain.dto.ApiErrorDto;
 import pl.gut.mateusz.domain.dto.ApiResponseDto;
 

@@ -8,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.Cinema;
-import pl.gut.mateusz.domain.dto.ApiErrorCodeEnum;
 import pl.gut.mateusz.domain.dto.ApiResponseDto;
 import pl.gut.mateusz.domain.dto.CinemaDto;
 import pl.gut.mateusz.exception.NotFoundCinemaException;
@@ -36,7 +35,7 @@ public class CinemaController {
         Cinema cinemaToReturn;
 
         try {
-            cinemaToReturn = cinemaService.save(cinema);
+            cinemaToReturn = cinemaService.add(cinema);
         } catch (NotValidCinemaException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
         }

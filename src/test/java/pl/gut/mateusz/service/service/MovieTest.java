@@ -30,7 +30,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class MovieTest {
+class MovieTest {
 
     @Mock
     private MovieRepository movieRepository;
@@ -40,27 +40,31 @@ public class MovieTest {
 
 
     @Test
-    @DisplayName("should throw exception if Movie already exists in database")
-    public void test1A() {
+    @DisplayName("should throw exception if movie already exists")
+    void test1A() {
+        // GIVE
         var movie = getMovie();
         var movieDb = getMovieDb();
         movieDb.setDeleted(false);
 
+        // WHEN
         when(movieRepository.findByTitleAndDurationAndReleaseDateAndGenre(
                 movie.getTitle(), movie.getDuration(), movie.getReleaseDate(), movie.getGenre()
         )).thenReturn(Optional.of(movieDb));
 
-        // WHEN THEN
+        // WHEN
         assertThatThrownBy(() -> movieService.add(movie))
                 .isInstanceOf(NotValidMovieException.class);
     }
 
 
     @Test
-    @DisplayName("should invoke only once")
-    public void test1B() {
+    @DisplayName("should add movie and invoke method save")
+    void test1B() {
+        // GIVEN
         var movie = getMovie();
 
+        // WHEN
         when(movieRepository.findByTitleAndDurationAndReleaseDateAndGenre(
                 movie.getTitle(), movie.getDuration(), movie.getReleaseDate(), movie.getGenre()
         )).thenReturn(Optional.empty());
@@ -71,30 +75,35 @@ public class MovieTest {
             Assertions.fail("Unexpected error", e);
         }
 
+        // THEN
         Mockito.verify(movieRepository).save(movie);
     }
 
 
     @Test
-    @DisplayName("should throw exception if Movie does not exists")
-    public void test2A() {
+    @DisplayName("should throw exception if movie does not exists")
+    void test2A() {
+        // GIVEN
         var movieId = 1L;
 
+        // WHEN
         when(movieRepository.findByIdAndDeleted(eq(movieId), eq(false)))
                 .thenReturn(Optional.empty());
 
-        // WHEN THEN
+        // THEN
         assertThatThrownBy(() -> movieService.getById(movieId))
                 .isInstanceOf(NotFoundMovieException.class);
     }
 
 
     @Test
-    @DisplayName("should return movie by id")
-    public void test2B() {
+    @DisplayName("should return correct id")
+    void test2B() {
+        // GIVEN
         var movieId = 1L;
         var movieDb = getMovieDb();
 
+        // WHEN
         when(movieRepository.findByIdAndDeleted(eq(movieId), eq(false)))
                 .thenReturn(Optional.of(movieDb));
 
@@ -104,34 +113,36 @@ public class MovieTest {
             Assertions.fail("Unexpected error", e);
         }
 
+        // THEN
         Assertions.assertEquals(movieId, movieDb.getId());
     }
 
 
     @Test
-    @DisplayName("should throw exception if movie by id does not exist")
-    public void test3A() {
+    @DisplayName("should throw exception if movie does not exist")
+    void test3A() {
+        // GIVEN
         var movieId = 1L;
         var movie = getMovie();
 
-
+        // WHEN
         when(movieRepository.findByIdAndDeleted(eq(movieId), eq(false)))
                 .thenReturn(Optional.empty());
 
-        // WHEN THEN
+        // THEN
         assertThatThrownBy(() -> movieService.update(movieId, movie))
                 .isInstanceOf(NotFoundMovieException.class);
     }
 
-
     @Test
-    @DisplayName("should return the same id")
-    public void test3B() {
+    @DisplayName("should check updated movie return correct id")
+    void test3B() {
+        // GIVEN
         var movieId = 1L;
         var movie = getMovie();
         var movieDb = getMovieDb();
 
-
+        // WHEN
         when(movieRepository.findByIdAndDeleted(eq(movieId), eq(false)))
                 .thenReturn(Optional.of(movieDb));
 
@@ -141,18 +152,19 @@ public class MovieTest {
             Assertions.fail("Unexpected error", e);
         }
 
+        // THEN
         Assertions.assertEquals(movieId, movieDb.getId());
     }
 
-
     @Test
-    @DisplayName("should invoke only once")
-    public void test3C() {
+    @DisplayName("should update movie and check if save method has been invoked only once")
+    void test3C() {
+        // GIVEN
         var movieId = 1L;
         var movie = getMovie();
         var movieDb = getMovieDb();
 
-
+        // WHEN
         when(movieRepository.findByIdAndDeleted(eq(movieId), eq(false)))
                 .thenReturn(Optional.of(movieDb));
 
@@ -162,48 +174,57 @@ public class MovieTest {
             Assertions.fail("Unexpected error", e);
         }
 
+        // THEN
         Mockito.verify(movieRepository, times(1)).save(any());
     }
 
 
     @Test
-    @DisplayName("should return correct size of page")
-    public void test4A() {
+    @DisplayName("should return correct employee number on page")
+    void test4A() {
+        // GIVEN
         List<Movie> movies = new ArrayList<>(getMovieSet());
         Page<Movie> foundPage = new PageImpl<>(movies);
         Pageable pageable = PageRequest.of(0, 10);
 
+        // WHEN
         when(movieRepository.findByAndDeleted(false, pageable))
                 .thenReturn(foundPage);
 
         Page<Movie> foundPageResult = movieService.getPage(pageable);
 
+        // THEN
         Assertions.assertEquals(3, foundPageResult.getSize());
     }
 
 
     @Test
-    @DisplayName("should return incorrect size of page")
-    public void test4B() {
+    @DisplayName("should return wrong employee number on page")
+    void test4B() {
+        //GIVEN
         List<Movie> movies = new ArrayList<>(getMovieSet());
         Page<Movie> foundPage = new PageImpl<>(movies);
         Pageable pageable = PageRequest.of(0, 10);
 
+        // WHEN
         when(movieRepository.findByAndDeleted(false, pageable))
                 .thenReturn(foundPage);
 
         Page<Movie> foundPageResult = movieService.getPage(pageable);
 
+        // THEN
         Assertions.assertNotEquals(4, foundPageResult.getSize());
     }
 
 
     @Test
-    @DisplayName("should soft delete Movie")
-    public void test6A() {
+    @DisplayName("should check if movie is deleted")
+    void test5A() {
+        // GIVEN
         var movieId = 1L;
         var movieDb = getMovieDb();
 
+        // WHEN
         when(movieRepository.findByIdAndDeleted(eq(movieId), eq(false)))
                 .thenReturn(Optional.of(movieDb));
 
@@ -213,64 +234,76 @@ public class MovieTest {
             Assertions.fail("Unexpected error", e);
         }
 
+        // THEN
         Assertions.assertTrue(movieDb.isDeleted());
     }
 
     @Test
-    @DisplayName("should return not null")
-    public void test7A() {
+    @DisplayName("should check if resulted set is not null")
+    void test6A() {
+        // GIVEN
         Set<Movie> movies = getMovieSet();
 
+        // WHEN
         when(movieRepository.findByAndDeleted(eq(false)))
                 .thenReturn(movies);
 
         Set<Movie> resultedMovies = movieService.getAllMovies();
 
+        // THEN
         Assertions.assertNotNull(resultedMovies);
     }
 
     @Test
-    @DisplayName("should return correct amount of elements")
-    public void test7B() {
+    @DisplayName("should check if movie number on page is correct")
+    void test6B() {
+        // GIVEN
         Set<Movie> movies = getMovieSet();
 
+        // WHEN
         when(movieRepository.findByAndDeleted(eq(false)))
                 .thenReturn(movies);
 
         Set<Movie> resultedMovies = movieService.getAllMovies();
 
+        // THEN
         Assertions.assertEquals(3, resultedMovies.size());
     }
 
 
     @Test
-    @DisplayName("should return correct amount of elements")
-    public void test8A() {
+    @DisplayName("should check if movie number on page is correct")
+    void test7A() {
         // GIVEN
         var movie = getMovieDb();
         Set<Movie> movies = new HashSet<>();
         movies.add(movie);
 
+        // WHEN
         when(movieRepository.getByTitleForAutoComplete(eq(movie.getTitle()), eq(false)))
                 .thenReturn(movies);
 
         Set<Movie> resultedMovies = movieService.getMoviesByTitle(movie.getTitle());
 
+        // THEN
         Assertions.assertEquals(1, resultedMovies.size());
     }
 
     @Test
-    @DisplayName("should return incorrect amount of elements")
-    public void test8B() {
+    @DisplayName("should check if resulted movie number is correct")
+    void test7B() {
+        // GIVEN
         var movie = getMovieDb();
         Set<Movie> movies = new HashSet<>();
         movies.add(movie);
 
+        // WHEN
         when(movieRepository.getByTitleForAutoComplete(eq(movie.getTitle()), eq(false)))
                 .thenReturn(movies);
 
         Set<Movie> resultedMovies = movieService.getMoviesByTitle(movie.getTitle());
 
+        // THEN
         Assertions.assertNotEquals(2, resultedMovies.size());
     }
 
@@ -282,7 +315,7 @@ public class MovieTest {
                 .duration(90)
                 .price(new BigDecimal("40"))
                 .releaseDate(LocalDate.of(2000, 1, 1))
-                .movieUrl("www.m=mockedUrl.com")
+                .movieUrl("https://www.youtube.com/watch?v=mocked1")
                 .posterUrl("www.mockedPOstUrl.com")
                 .genre(Genre.ACTION)
                 .build();
@@ -298,7 +331,7 @@ public class MovieTest {
                 .price(new BigDecimal("40"))
                 .releaseDate(LocalDate.of(2000, 1, 1))
                 .movieUrl("www.m=mockedUrl.com")
-                .posterUrl("www.mockedPOstUrl.com")
+                .posterUrl("https://www.youtube.com/watch?v=mocked2")
                 .genre(Genre.ACTION)
                 .build();
     }
@@ -313,7 +346,7 @@ public class MovieTest {
                         .duration(90)
                         .price(new BigDecimal("40"))
                         .releaseDate(LocalDate.of(2000, 1, 1))
-                        .movieUrl("m=www.mockedUrl1.com")
+                        .movieUrl("https://www.youtube.com/watch?v=mocked3")
                         .posterUrl("www.mockedPOstUrl.com")
                         .genre(Genre.ACTION)
                         .build(),
@@ -326,7 +359,7 @@ public class MovieTest {
                         .duration(60)
                         .price(new BigDecimal("50"))
                         .releaseDate(LocalDate.of(2000, 12, 1))
-                        .movieUrl("www.m=mockedUrl2.com")
+                        .movieUrl("https://www.youtube.com/watch?v=mocked4")
                         .posterUrl("www.mockedPOstUrl2.com")
                         .genre(Genre.THRILLER)
                         .build(),
@@ -339,10 +372,9 @@ public class MovieTest {
                         .duration(90)
                         .price(new BigDecimal("30"))
                         .releaseDate(LocalDate.of(2000, 11, 1))
-                        .movieUrl("www.m=mockedUrl3.com")
+                        .movieUrl("https://www.youtube.com/watch?v=mocked5")
                         .posterUrl("www.mockedPOstUrl3.com")
                         .genre(Genre.COMEDY)
                         .build());
     }
-
 }

@@ -34,7 +34,7 @@ public class PriceController {
         Price price = priceMapper.priceDtoToPrice(priceDto);
         Price priceToReturn;
 
-        priceToReturn = priceService.savePrice(price);
+        priceToReturn = priceService.add(price);
 
         PriceDto dto = priceMapper.priceToPriceDto(priceToReturn);
         return ApiResponseMapperNotificator.responseEntity(dto);
@@ -46,7 +46,7 @@ public class PriceController {
         Price price = priceMapper.priceDtoToPrice(priceDto);
         Price priceToReturn;
 
-        priceToReturn = priceService.updatePrice(price);
+        priceToReturn = priceService.update(price);
 
         PriceDto dto = priceMapper.priceToPriceDto(priceToReturn);
         return ApiResponseMapperNotificator.responseEntity(dto);
@@ -57,7 +57,7 @@ public class PriceController {
         Price priceToReturn;
 
         try {
-            priceToReturn = priceService.getPriceById(priceId);
+            priceToReturn = priceService.getById(priceId);
         } catch (NotFoundPriceException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
@@ -72,7 +72,7 @@ public class PriceController {
         Set<Price> pricesToReturn;
 
         try {
-            pricesToReturn = priceService.getPrices(currency, repertoireId);
+            pricesToReturn = priceService.getByRepertoireId(currency, repertoireId);
         } catch (NotFoundRepertoireException | PriceNotFoundException e) {
             return ApiResponseMapperNotificator.responseEntityException(e,
                     HttpStatus.NOT_FOUND);
@@ -86,7 +86,7 @@ public class PriceController {
     @DeleteMapping("/{priceId}")
     public ResponseEntity<ApiResponseDto<Boolean>> deletePrice(@PathVariable Long priceId) {
         try {
-            priceService.deletePrice(priceId);
+            priceService.delete(priceId);
         } catch (NotFoundPriceException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }

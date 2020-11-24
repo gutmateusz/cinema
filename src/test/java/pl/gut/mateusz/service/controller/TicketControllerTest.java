@@ -64,9 +64,8 @@ class TicketControllerTest {
     private ObjectMapper objectMapper;
 
     @Test
-    @DisplayName("should but Ticket by internet ")
+    @DisplayName("should buy ticket by internet")
     void test1A() throws Exception {
-        // GIVEN
         customerRepository.save(getCustomer());
         Price price = priceRepository.save(getPrice());
         Movie movie = movieRepository.save(getMovie());
@@ -75,8 +74,6 @@ class TicketControllerTest {
 
         TicketDto ticketDto = getTicketDto(price.getId(), null, repertoire.getId());
 
-
-        // THEN
         mockMvc.perform(post("/api/tickets")
                 .header("Authorization", TestUtils.JWT_CUSTOMER)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -85,12 +82,11 @@ class TicketControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method buy by Internet")
+    @DisplayName("should throw exception if price or customer or repertoire does not exist in method" +
+            "buy by internet")
     void test1B() throws Exception {
-        // GIVEN
         TicketDto ticketDto = getTicketDto(3L, null, 3L);
 
-        // THEN
         mockMvc.perform(post("/api/tickets")
                 .header("Authorization", TestUtils.JWT_CUSTOMER)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -98,11 +94,9 @@ class TicketControllerTest {
                 .andExpect(status().is(404));
     }
 
-
     @Test
-    @DisplayName("should buy Ticket on site")
+    @DisplayName("should buy ticket on site")
     void test2A() throws Exception {
-        // GIVEN
         Customer customer = customerRepository.save(getCustomer());
         Price price = priceRepository.save(getPrice());
         Movie movie = movieRepository.save(getMovie());
@@ -112,7 +106,6 @@ class TicketControllerTest {
 
         TicketDto ticketDto = getTicketDto(price.getId(), customer.getId(), repertoire.getId());
 
-        // THEN
         mockMvc.perform(post("/api/tickets/customers/" + customer.getId())
                 .header("Authorization", TestUtils.JWT_SELLER)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -121,7 +114,8 @@ class TicketControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method buy by on site")
+    @DisplayName("should throw exception if price or customer or repertoire does not exist in method" +
+            "buy on site")
     void test2B() throws Exception {
         mockMvc.perform(post("/api/tickets/customers/1")
                 .header("Authorization", TestUtils.JWT_SELLER)
@@ -131,7 +125,7 @@ class TicketControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception if Customer tries buy in method buy by on site ")
+    @DisplayName("should throw exception if customer tries buy in method buy by on site ")
     void test2C() throws Exception {
         mockMvc.perform(post("/api/tickets/customers/1")
                 .header("Authorization", TestUtils.JWT_CUSTOMER)
@@ -141,9 +135,8 @@ class TicketControllerTest {
     }
 
     @Test
-    @DisplayName("should update Ticket")
+    @DisplayName("should update ticket")
     void test3A() throws Exception {
-        // GIVEN
         Customer customer = customerRepository.save(getCustomer());
         Price price = priceRepository.save(getPrice());
         Movie movie = movieRepository.save(getMovie());
@@ -158,12 +151,10 @@ class TicketControllerTest {
         saveOperation.setPrice(price);
         ticketRepository.save(saveOperation);
 
-
         TicketDto ticketDto = getTicketDto(price.getId(), customer.getId(), repertoire.getId());
         ticketDto.setRowNo(3);
         ticketDto.setColumnNo(3);
 
-        // THEN
         mockMvc.perform(put("/api/tickets/" + saveOperation.getId())
                 .header("Authorization", TestUtils.JWT_SELLER)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -172,7 +163,7 @@ class TicketControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method update Ticket")
+    @DisplayName("should throw exception if price or customer or repertoire does not exist in update method")
     void test3B() throws Exception {
         TicketDto ticketDto = getTicketDto(1L, 1L, 1L);
         ticketDto.setColumnNo(4);
@@ -185,9 +176,8 @@ class TicketControllerTest {
     }
 
     @Test
-    @DisplayName("should return Ticket by getById method")
+    @DisplayName("should return ticket by method get")
     void test4A() throws Exception {
-        // GIVEN
         Customer customer = customerRepository.save(getCustomer());
         Price price = priceRepository.save(getPrice());
         Movie movie = movieRepository.save(getMovie());
@@ -202,7 +192,6 @@ class TicketControllerTest {
         saveOperation.setPrice(price);
         ticketRepository.save(saveOperation);
 
-        // THEN
         mockMvc.perform(get("/api/tickets/" + savedFirst.getId())
                 .header("Authorization", TestUtils.JWT_SELLER)
                 .contentType(MediaType.APPLICATION_JSON))
@@ -210,7 +199,7 @@ class TicketControllerTest {
     }
 
     @Test
-    @DisplayName("should exception by getById method")
+    @DisplayName("should throw exception in method get")
     void test4B() throws Exception {
         mockMvc.perform(get("/api/tickets/1")
                 .header("Authorization", TestUtils.JWT_SELLER)
@@ -219,9 +208,8 @@ class TicketControllerTest {
     }
 
     @Test
-    @DisplayName("should return page of Ticket by Customer id")
+    @DisplayName("should return ticket page by customer")
     void test5A() throws Exception {
-        // GIVEN
         Customer customer = customerRepository.save(getCustomer());
         Price price = priceRepository.save(getPrice());
         Movie movie = movieRepository.save(getMovie());
@@ -235,7 +223,6 @@ class TicketControllerTest {
         saveOperation.setRepertoire(repertoire);
         saveOperation.setPrice(price);
         ticketRepository.save(saveOperation);
-
 
         mockMvc.perform(get("/api/tickets/customers/" + customer.getId())
                 .header("Authorization", TestUtils.JWT_SELLER)
@@ -246,7 +233,7 @@ class TicketControllerTest {
     }
 
     @Test
-    @DisplayName("should delete Ticket by id by Seller")
+    @DisplayName("should delete ticket")
     void test6A() throws Exception {
         // GIVEN
         Customer customer = customerRepository.save(getCustomer());
@@ -270,7 +257,7 @@ class TicketControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method delete Ticket by id")
+    @DisplayName("should throw exception if ticket does not exist in method delete")
     void test6B() throws Exception {
         mockMvc.perform(delete("/api/tickets/1")
                 .header("Authorization", TestUtils.JWT_SELLER)
@@ -279,9 +266,8 @@ class TicketControllerTest {
     }
 
     @Test
-    @DisplayName("should cancel Ticket by id")
+    @DisplayName("should cancel ticket")
     void test7A() throws Exception {
-        // GIVEN
         Customer customer = customerRepository.save(getCustomer());
         Price price = priceRepository.save(getPrice());
         Movie movie = movieRepository.save(getMovie());
@@ -303,7 +289,7 @@ class TicketControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method cancel Ticket by id")
+    @DisplayName("should throw exception if ticket does not exist in method cancel")
     void test7B() throws Exception {
         mockMvc.perform(put("/api/tickets/1/cancellation")
                 .header("Authorization", TestUtils.JWT_SELLER)
@@ -312,9 +298,8 @@ class TicketControllerTest {
     }
 
     @Test
-    @DisplayName("should suspend Ticket by id")
+    @DisplayName("should suspend ticket")
     void test8A() throws Exception {
-        // GIVEN
         Customer customer = customerRepository.save(getCustomer());
         Price price = priceRepository.save(getPrice());
         Movie movie = movieRepository.save(getMovie());
@@ -336,7 +321,7 @@ class TicketControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method suspend Ticket by id")
+    @DisplayName("should throw exception if ticket does not exist in method suspend")
     void test8B() throws Exception {
         mockMvc.perform(put("/api/tickets/1/suspension")
                 .header("Authorization", TestUtils.JWT_SELLER)

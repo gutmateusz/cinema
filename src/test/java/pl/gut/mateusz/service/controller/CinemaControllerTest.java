@@ -29,6 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
 class CinemaControllerTest {
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -43,7 +44,7 @@ class CinemaControllerTest {
 
 
     @Test
-    @DisplayName("should save Cinema")
+    @DisplayName("should add cinema")
     void test1A() throws Exception {
         mockMvc.perform(post("/api/cinemas")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -53,8 +54,8 @@ class CinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception if Cinema already exists in database with save method")
-    public void test1B() throws Exception {
+    @DisplayName("should throw exception if cinema already exists in add method")
+    void test1B() throws Exception {
         Cinema cinema = Cinema.builder().name(getCinemaDto().getName()).build();
         cinemaRepository.save(cinema);
 
@@ -66,7 +67,7 @@ class CinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should update Cinema")
+    @DisplayName("should update cinema")
     void test2A() throws Exception {
         Cinema cinema = cinemaRepository.save(getCinema());
 
@@ -78,7 +79,7 @@ class CinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception if Cinema does not exists with update method")
+    @DisplayName("should throw exception if cinema does not exist in update method")
     void test2B() throws Exception {
         mockMvc.perform(put("/api/cinemas/1")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -88,7 +89,7 @@ class CinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should return Cinema by id")
+    @DisplayName("should return cinema by id")
     void test3A() throws Exception {
         Cinema cinema = cinemaRepository.save(getCinema());
 
@@ -99,7 +100,7 @@ class CinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception if Cinema does not exist by get method")
+    @DisplayName("should throw exception if cinema does not exist by id")
     void test3B() throws Exception {
         mockMvc.perform(get("/api/cinemas/1")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -108,7 +109,7 @@ class CinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should delete Cinema by id")
+    @DisplayName("should delete cinema by id")
     void test4A() throws Exception {
         Cinema cinema = cinemaRepository.save(getCinema());
 
@@ -119,9 +120,8 @@ class CinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception if Cinema does not exist with delete method")
+    @DisplayName("should throw exception if cinema does not exist in delete method")
     void test4B() throws Exception {
-
         mockMvc.perform(delete("/api/cinemas/1")
                 .header("Authorization", TestUtils.JWT_ADMIN)
                 .contentType(MediaType.APPLICATION_JSON))
@@ -129,7 +129,7 @@ class CinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should return Cinema page by city")
+    @DisplayName("should return cinema page by city")
     void test5A() throws Exception {
         String city = "mockedCity";
 
@@ -144,7 +144,6 @@ class CinemaControllerTest {
         address1.setCinema(cinema1);
         addressRepository.save(address1);
 
-
         Cinema cinema2 = Cinema.builder().name("cinema2").build();
         cinemaRepository.save(cinema2);
         Address address2 = Address.builder().street("street2").city(city).build();
@@ -153,7 +152,6 @@ class CinemaControllerTest {
         cinema2.setAddress(address2);
         address2.setCinema(cinema2);
         addressRepository.save(address2);
-
 
         Cinema cinema3 = Cinema.builder().name("cinema3").build();
         cinemaRepository.save(cinema3);
@@ -164,7 +162,6 @@ class CinemaControllerTest {
         address3.setCinema(cinema3);
         addressRepository.save(address3);
 
-
         Cinema cinema4 = Cinema.builder().name("cinema4").build();
         cinemaRepository.save(cinema4);
         Address address4 = Address.builder().street("street4").city(city).build();
@@ -173,7 +170,6 @@ class CinemaControllerTest {
         cinema4.setAddress(address4);
         address4.setCinema(cinema4);
         addressRepository.save(address4);
-
 
         mockMvc.perform(get("/api/cinemas")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -184,7 +180,7 @@ class CinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should return Cinema set by city")
+    @DisplayName("should return cinema set by city")
     void test6A() throws Exception {
         String city = "mockedCity";
 
@@ -199,7 +195,6 @@ class CinemaControllerTest {
         address1.setCinema(cinema1);
         addressRepository.save(address1);
 
-
         Cinema cinema2 = Cinema.builder().name("cinema2").build();
         cinemaRepository.save(cinema2);
         Address address2 = Address.builder().street("street2").city(city).build();
@@ -208,7 +203,6 @@ class CinemaControllerTest {
         cinema2.setAddress(address2);
         address2.setCinema(cinema2);
         addressRepository.save(address2);
-
 
         Cinema cinema3 = Cinema.builder().name("cinema3").build();
         cinemaRepository.save(cinema3);
@@ -219,7 +213,6 @@ class CinemaControllerTest {
         address3.setCinema(cinema3);
         addressRepository.save(address3);
 
-
         Cinema cinema4 = Cinema.builder().name("cinema4").build();
         cinemaRepository.save(cinema4);
         Address address4 = Address.builder().street("street4").city(city).build();
@@ -229,7 +222,6 @@ class CinemaControllerTest {
         address4.setCinema(cinema4);
         addressRepository.save(address4);
 
-
         mockMvc.perform(get("/api/cinemas/cities")
                 .contentType(MediaType.APPLICATION_JSON)
                 .param("city", city))
@@ -237,7 +229,7 @@ class CinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should return all Cinemas")
+    @DisplayName("should return all cinemas")
     void test7A() throws Exception {
         String city = "mockedCity";
 

@@ -14,7 +14,6 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import pl.gut.mateusz.domain.dao.Address;
-import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dao.User;
 import pl.gut.mateusz.domain.dto.AddressDto;
 import pl.gut.mateusz.repository.AddressRepository;
@@ -26,7 +25,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
 @ActiveProfiles("test")
@@ -52,9 +51,8 @@ class AddressCustomerControllerTest {
 
 
     @Test
-    @DisplayName("should save an address for User")
+    @DisplayName("should add address for user")
     void test1A() throws Exception {
-        // GIVEN
         User user = userRepository.save(getUser());
         Address addressToSave = getAddress();
         Address addressDb = getAddress();
@@ -68,7 +66,6 @@ class AddressCustomerControllerTest {
         addresses.add(getAddress());
         user.setAddresses(addresses);
 
-
         mockMvc.perform(post("/api/addresses/users")
                 .header("Authorization", TestUtils.JWT_CUSTOMER)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -78,7 +75,7 @@ class AddressCustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception during saving address for User")
+    @DisplayName("should throw exception if user does not exist")
     void test1B() throws Exception {
         mockMvc.perform(post("/api/addresses/users")
                 .header("Authorization", TestUtils.JWT_CUSTOMER)
@@ -89,9 +86,8 @@ class AddressCustomerControllerTest {
 
 
     @Test
-    @DisplayName("should update address for User")
+    @DisplayName("should update address for user")
     void test2A() throws Exception {
-        // GIVEN
         User user = userRepository.save(getUser());
         Address savedAddress = addressRepository.save(getAddress());
 
@@ -116,7 +112,7 @@ class AddressCustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by update address method for User")
+    @DisplayName("should throw exception if user does not exist in update method")
     void test2B() throws Exception {
 
         mockMvc.perform(post("/api/addresses/users")
@@ -127,9 +123,8 @@ class AddressCustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should return Addresses for User")
+    @DisplayName("should return addresses from user")
     void test3A() throws Exception {
-        // GIVEN
         User user = userRepository.save(getUser());
         Address savedAddress = addressRepository.save(getAddress());
         Set<User> users = new HashSet<>();
@@ -149,9 +144,8 @@ class AddressCustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by get method Addresses for User")
+    @DisplayName("should throw exception if user has no permission to check addresses")
     void test3B() throws Exception {
-        // GIVEN
         User user = userRepository.save(getUser());
 
         mockMvc.perform(get("/api/addresses/users/1" + user.getId())
@@ -161,9 +155,8 @@ class AddressCustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should delete user address")
+    @DisplayName("should delete address form user")
     void test4A() throws Exception {
-        // GIVEN
         User user = userRepository.save(getUser());
         Address savedAddress = addressRepository.save(getAddress());
         Set<User> users = new HashSet<>();
@@ -183,9 +176,8 @@ class AddressCustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method delete user address")
+    @DisplayName("should throw exception if user wants to delete address")
     void test4B() throws Exception {
-        // GIVEN
         User user = userRepository.save(getUser());
 
         mockMvc.perform(delete("/api/addresses/1/users/" + user.getId())

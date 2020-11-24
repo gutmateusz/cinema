@@ -14,7 +14,7 @@ public class MovieRestImpl implements MovieRest {
 
     @Override
     public MovieApi loadMovieByTitle(String title) {
-        String url = "http://www.omdbapi.com/?t=" + title + "&apikey=510c31e6";
+        String url = "http://www.omdbapi.com/?t=" + title + "HERE CAN WRITE CODE FROM www.omdbapi.com";
 
         return restTemplate.getForObject(url, MovieApi.class);
     }

@@ -60,9 +60,6 @@ public class MovieServiceImpl implements MovieService {
             movieFromDb.setTitle(movie.getTitle());
             movieFromDb.setDuration(movie.getDuration());
             movieFromDb.setReleaseDate(movie.getReleaseDate());
-            movieFromDb = movie;
-            singBasicFields(movie, movieFromDb);
-
         } else {
             singBasicFields(movie, movieFromDb);
         }

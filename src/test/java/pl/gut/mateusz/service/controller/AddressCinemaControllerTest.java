@@ -46,7 +46,7 @@ class AddressCinemaControllerTest {
     private CinemaRepository cinemaRepository;
 
     @Test
-    @DisplayName("should save Address for Cinema")
+    @DisplayName("should add address for cinema")
     void test1A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -59,7 +59,7 @@ class AddressCinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method save Address for Cinema")
+    @DisplayName("should throw exception if cinema has already address")
     void test5B() throws Exception {
         mockMvc.perform(post("/api/addresses/cinemas/1")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -69,7 +69,7 @@ class AddressCinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should update Address for Cinema")
+    @DisplayName("should update address for cinema")
     void test6A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -89,7 +89,7 @@ class AddressCinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by update address for Cinema")
+    @DisplayName("should throw exception another cinema has given address")
     void test6B() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -107,7 +107,7 @@ class AddressCinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should get Address by cinema id")
+    @DisplayName("should return address for cinema")
     void test7A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -126,7 +126,7 @@ class AddressCinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception if Address for Cinema does not exist")
+    @DisplayName("should throw exception if address for cinema does not exist")
     void test7B() throws Exception {
         mockMvc.perform(get("/api/addresses/cinemas/1")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -135,7 +135,7 @@ class AddressCinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should delete Address from Cinema")
+    @DisplayName("should delete address from cinema")
     void test8A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -154,7 +154,7 @@ class AddressCinemaControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception if can not delete Address from Cinema")
+    @DisplayName("should throw exception if can not delete address from cinema")
     void test8B() throws Exception {
         mockMvc.perform(delete("/api/addresses/1/cinemas")
                 .header("Authorization", TestUtils.JWT_ADMIN)

@@ -52,7 +52,7 @@ class StatisticsTest {
 
 
     @Test
-    @DisplayName("should return not null set")
+    @DisplayName("should return not null customer page")
     void test1A() {
         // GIVEN
         var dateFrom = LocalDate.now().minusYears(1);
@@ -79,7 +79,7 @@ class StatisticsTest {
     }
 
     @Test
-    @DisplayName("should return correct amount of elements ")
+    @DisplayName("should return customer page with content equals to zero")
     void test1B() {
         // GIVEN
         var dateFrom = LocalDate.now().minusYears(1);
@@ -88,10 +88,11 @@ class StatisticsTest {
         Pageable pageable = PageRequest.of(0, 10);
         List<Customer> customers = List.of();
 
+        // WHEN
         when(customerRepository.getProfitableCustomers(
                 eq(dateFrom.atStartOfDay()), eq(dateTo.atTime(LocalTime.MAX)), eq(false), eq(minPrice)
         )).thenReturn(customers);
-        // WHEN
+
         Page<Customer> customerPage;
         try {
             customerPage = statisticsService.getOftenCustomers(dateFrom, dateTo, minPrice, pageable);
@@ -105,7 +106,7 @@ class StatisticsTest {
     }
 
     @Test
-    @DisplayName("should return correct amount of elements")
+    @DisplayName("should check if returned object is not null and return correct number of genres")
     void test2A() {
         // GIVEN
         LocalDate daysBefore20 = LocalDate.now().minusDays(20);
@@ -123,11 +124,12 @@ class StatisticsTest {
         mockedStatistics.add(new MovieGenreStatisticsMocked(Genre.DRAMA, new BigDecimal(15)));
         mockedStatistics.add(new MovieGenreStatisticsMocked(Genre.SCIENCE_FICTION, new BigDecimal(25)));
 
-        when(movieRepository.getMostProfitableGenre(eq(daysBefore20.atStartOfDay()), eq(now.atTime(LocalTime.MAX)), eq(false)))
+        when(movieRepository.getMostProfitableGenre(eq(daysBefore20.atStartOfDay()),
+                eq(now.atTime(LocalTime.MAX)), eq(false)))
                 .thenReturn(mockedStatistics);
 
         // WHEN
-        List<MovieGenreStatistics> movieGenreStatistics = null;
+        List<MovieGenreStatistics> movieGenreStatistics;
         try {
             movieGenreStatistics = statisticsService.getProfitableGenres(LocalDate.now().minusDays(20), LocalDate.now());
         } catch (NotFoundStatisticsException e) {
@@ -141,20 +143,8 @@ class StatisticsTest {
                 , "It should be MovieGenreStatistics: " + mockedStatistics.size());
     }
 
-
     @Test
-    @DisplayName("should return incorrect amount of elements")
-    void test2B() {
-        // GIVEN
-
-        // WHEN
-
-        // THEN
-
-    }
-
-    @Test
-    @DisplayName("should return correct amount of elements")
+    @DisplayName("should check if object is null and return correct number of tickets")
     void test3A() {
         // GIVEN
         LocalDate daysBefore20 = LocalDate.now().minusDays(20);
@@ -191,21 +181,8 @@ class StatisticsTest {
                 , "It should be MovieGenreStatistics: " + mockedTicketAccordingMonths.size());
     }
 
-
     @Test
-    @DisplayName("should return incorrect amount of elements")
-    void test3B() {
-        // GIVEN
-
-        // WHEN
-
-        // THEN
-
-    }
-
-
-    @Test
-    @DisplayName("should return correct amount of elements")
+    @DisplayName("should check if returned movies are not null")
     void test4A() {
         // GIVEN
         var dateFrom = LocalDate.now().minusDays(10);
@@ -230,7 +207,8 @@ class StatisticsTest {
     }
 
     @Test
-    @DisplayName("should check if returning type is null and if is equal to the expected value")
+    @DisplayName("should check if profitable movies are not null," +
+            "returned object has content and content size equals to zero")
     void test4B() {
         // GIVEN
         var dateFrom = LocalDate.now().minusDays(10);
@@ -256,15 +234,13 @@ class StatisticsTest {
         Assertions.assertEquals(1, returnedMovies.getContent().size());
     }
 
-
     @Test
-    @DisplayName("should check if earlier realised Movie is before later released Movie")
+    @DisplayName("should check movies are sorted acctorind to premier date")
     void test5A() {
         // GIVEN
         var dateFrom = LocalDate.now().minusYears(10);
         var dateTo = LocalDate.now();
         var movies = getMovieList();
-
 
         when(movieRepository.getSortedAccordingPremierDate(
                 eq(dateFrom), eq(dateTo), eq(false)
@@ -284,19 +260,18 @@ class StatisticsTest {
     }
 
     @Test
-    @DisplayName("should check if later realised Movie is after earlier released Movie")
+    @DisplayName("should check if elements in resulted list are sorted")
     void test5B() {
         // GIVEN
         var dateFrom = LocalDate.now().minusYears(10);
         var dateTo = LocalDate.now();
         var movies = getMovieList();
 
-
+        // WHEN
         when(movieRepository.getSortedAccordingPremierDate(
                 eq(dateFrom), eq(dateTo), eq(false)
         )).thenReturn(movies);
 
-        // WHEN
         List<Movie> resultedList;
         try {
             resultedList = statisticsService.getSortedPremiersDate(dateFrom, dateTo);

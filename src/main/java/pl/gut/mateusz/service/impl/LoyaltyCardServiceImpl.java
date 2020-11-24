@@ -40,8 +40,8 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
     }
 
     @Override
-    public LoyaltyCard getById(Long loyaltyCardId) throws NotFoundLoyaltyCardException {
-        Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository.findByIdAndDeleted(loyaltyCardId, false);
+    public LoyaltyCard getByCustomerId(Long customerId) throws NotFoundLoyaltyCardException {
+        Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository.findByCustomer_IdAndDeleted(customerId, false);
 
         return optionalLoyaltyCard
                 .orElseThrow(() -> new NotFoundLoyaltyCardException(LOYALTY_CARD_DOES_NOT_EXIST_IN_DATABASE));
@@ -57,7 +57,6 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
         return loyaltyCardRepository.save(loyaltyCardDb);
     }
 
-
     @Override
     public void deleteById(Long loyaltyCardId) throws NotFoundLoyaltyCardException {
         LoyaltyCard loyaltyCard = getById(loyaltyCardId);
@@ -69,6 +68,13 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
     @Override
     public Page<LoyaltyCard> getPageByCustomerId(Long customerId, Pageable pageable) {
         return loyaltyCardRepository.findByCustomer_Id(customerId, pageable);
+    }
+
+    private LoyaltyCard getById(Long cardId) throws NotFoundLoyaltyCardException {
+        Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository.findByIdAndDeleted(cardId, false);
+
+        return optionalLoyaltyCard
+                .orElseThrow(() -> new NotFoundLoyaltyCardException(LOYALTY_CARD_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     private Customer getCustomerFromDB(Long customerId) throws NotFoundCustomerException {
@@ -84,6 +90,12 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
         Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository
                 .findByCustomer_IdAndDeleted(customerId, false);
 
+        loyaltyCardToReturn = checkIfCustomerHasCard(optionalLoyaltyCard);
+        return loyaltyCardToReturn;
+    }
+
+    private LoyaltyCard checkIfCustomerHasCard(Optional<LoyaltyCard> optionalLoyaltyCard) throws NotValidLoyaltyCardException {
+        LoyaltyCard loyaltyCardToReturn;
         if (optionalLoyaltyCard.isPresent()) {
             throw new NotValidLoyaltyCardException("Customer already has an active loyalty card");
         } else {

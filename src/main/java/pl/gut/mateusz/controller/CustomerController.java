@@ -62,7 +62,6 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-
     @PreAuthorize("@securityServiceImpl.hasAccessToUser(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
     @GetMapping("/{customerId}")
     public ResponseEntity<ApiResponseDto<UserDto>> getCustomerById(@PathVariable Long customerId) {
@@ -117,11 +116,7 @@ public class CustomerController {
 
     @PutMapping("/activation/{code}")
     public ResponseEntity<ApiResponseDto<Boolean>> activateCustomer(@PathVariable String code) {
-        try {
-            customerService.activate(code);
-        } catch (NotFoundCustomerException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
-        }
+        customerService.activate(code);
 
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }

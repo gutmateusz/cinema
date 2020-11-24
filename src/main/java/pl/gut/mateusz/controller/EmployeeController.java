@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.Employee;
 import pl.gut.mateusz.domain.dto.ApiResponseDto;
 import pl.gut.mateusz.domain.dto.EmployeeDto;
-import pl.gut.mateusz.domain.enums.EmployeeRole;
+import pl.gut.mateusz.domain.dto.PasswordDto;
+import pl.gut.mateusz.domain.dto.RoleDto;
 import pl.gut.mateusz.exception.NotFoundCinemaException;
 import pl.gut.mateusz.exception.NotFoundEmployeeException;
 import pl.gut.mateusz.exception.NotValidEmployeeException;
@@ -36,7 +37,7 @@ public class EmployeeController {
         Employee employeeToReturn;
 
         try {
-            employeeToReturn = employeeService.save(employee);
+            employeeToReturn = employeeService.add(employee);
         } catch (NotValidEmployeeException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
         } catch (NotFoundCinemaException e) {
@@ -47,7 +48,7 @@ public class EmployeeController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#employeeId) || hasAnyRole('MANAGER', 'ADMIN', 'SELLER')")
+    @PreAuthorize("@securityServiceImpl.hasAccessToUser(#employeeId) || hasAnyRole('MANAGER', 'ADMIN')")
     @PutMapping("/{employeeId}")
     public ResponseEntity<ApiResponseDto<EmployeeDto>> updateEmployee(@PathVariable Long employeeId,
                                                                       @RequestBody EmployeeDto employeeDto) {
@@ -56,7 +57,7 @@ public class EmployeeController {
 
         try {
             employeeToReturn = employeeService.update(employeeId, employee);
-        } catch (NotFoundEmployeeException | NotFoundCinemaException e) {
+        } catch (NotFoundEmployeeException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         } catch (NotValidEmployeeException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.BAD_REQUEST);
@@ -116,9 +117,10 @@ public class EmployeeController {
     }
 
     @PutMapping("/password")
-    public ResponseEntity<ApiResponseDto<Boolean>> changePassword(@RequestParam String password) {
+    public ResponseEntity<ApiResponseDto<Boolean>> changePassword(@RequestBody PasswordDto password) {
+        String passwordStr = password.getPassword();
         try {
-            employeeService.changePassword(password);
+            employeeService.changePassword(passwordStr);
         } catch (NotFoundEmployeeException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
@@ -165,9 +167,10 @@ public class EmployeeController {
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping("/{employeeId}/role")
     public ResponseEntity<ApiResponseDto<Boolean>> changeRole(@PathVariable Long employeeId,
-                                                              @RequestBody EmployeeRole role) {
+                                                              @RequestBody RoleDto role) {
+        String name = role.getRoleName();
         try {
-            employeeService.changeRole(employeeId, role);
+            employeeService.changeRole(employeeId, name);
         } catch (NotFoundEmployeeException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }

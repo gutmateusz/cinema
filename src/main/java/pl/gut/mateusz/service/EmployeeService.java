@@ -3,15 +3,14 @@ package pl.gut.mateusz.service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import pl.gut.mateusz.domain.dao.Employee;
-import pl.gut.mateusz.domain.enums.EmployeeRole;
 import pl.gut.mateusz.exception.NotFoundCinemaException;
 import pl.gut.mateusz.exception.NotFoundEmployeeException;
 import pl.gut.mateusz.exception.NotValidEmployeeException;
 
 public interface EmployeeService {
-    Employee save(Employee employee) throws NotValidEmployeeException, NotFoundCinemaException;
+    Employee add(Employee employee) throws NotValidEmployeeException, NotFoundCinemaException;
 
-    Employee update(Long employeeId, Employee employee) throws NotFoundEmployeeException, NotValidEmployeeException, NotFoundCinemaException;
+    Employee update(Long employeeId, Employee employee) throws NotFoundEmployeeException, NotValidEmployeeException;
 
     Employee getById(Long id) throws NotFoundEmployeeException;
 
@@ -29,5 +28,5 @@ public interface EmployeeService {
 
     void deactivate(Long id) throws NotFoundEmployeeException;
 
-    void changeRole(Long id, EmployeeRole role) throws NotFoundEmployeeException;
+    void changeRole(Long id, String roleName) throws NotFoundEmployeeException;
 }

@@ -60,7 +60,7 @@ class PriceControllerTest {
     private ObjectMapper objectMapper;
 
     @Test
-    @DisplayName("should add Price")
+    @DisplayName("should add price")
     void test1A() throws Exception {
         mockMvc.perform(post("/api/prices")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -70,7 +70,7 @@ class PriceControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception if Customer tries to add Price")
+    @DisplayName("should throw exception if customer tries to add price")
     void test1B() throws Exception {
         mockMvc.perform(post("/api/prices")
                 .header("Authorization", TestUtils.JWT_CUSTOMER)
@@ -90,7 +90,7 @@ class PriceControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception if Customer tries toupdate Price")
+    @DisplayName("should throw exception if customer tries to update price")
     void test2b() throws Exception {
         mockMvc.perform(put("/api/prices")
                 .header("Authorization", TestUtils.JWT_CUSTOMER)
@@ -100,7 +100,7 @@ class PriceControllerTest {
     }
 
     @Test
-    @DisplayName("should return get Price by id")
+    @DisplayName("should return price by id")
     void test3A() throws Exception {
         Price price = getPrice();
         priceRepository.save(price);
@@ -112,7 +112,7 @@ class PriceControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by get Price by id")
+    @DisplayName("should throw exception if price does not exist")
     void test3B() throws Exception {
         mockMvc.perform(get("/api/prices/1")
                 .header("Authorization", TestUtils.JWT_CUSTOMER)
@@ -121,7 +121,7 @@ class PriceControllerTest {
     }
 
     @Test
-    @DisplayName("should return prices by Repertoire id")
+    @DisplayName("should return prices by repertoire")
     void test4A() throws Exception {
         CinemaHall cinemaHall = cinemaHallRepository.save(getCinemaHall());
         Movie movie = movieRepository.save(getMovie());
@@ -138,7 +138,7 @@ class PriceControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception in method get Price by Repertoire id")
+    @DisplayName("should throw exception if repertoire does not exist in method get prices")
     void test4B() throws Exception {
         mockMvc.perform(get("/api/prices")
                 .param("currency", "USD")
@@ -148,7 +148,7 @@ class PriceControllerTest {
     }
 
     @Test
-    @DisplayName("should delete Price by id")
+    @DisplayName("should delete price")
     void test5A() throws Exception {
         Price price = getPrice();
         priceRepository.save(price);
@@ -160,7 +160,7 @@ class PriceControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method delete Price by id")
+    @DisplayName("should throw exception if price does not exist in get method")
     void test5B() throws Exception {
         mockMvc.perform(get("/api/prices/1")
                 .header("Authorization", TestUtils.JWT_SELLER)

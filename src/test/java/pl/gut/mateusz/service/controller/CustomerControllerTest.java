@@ -42,7 +42,7 @@ class CustomerControllerTest {
 
 
     @Test
-    @DisplayName("should save Customer")
+    @DisplayName("should add customer")
     void test1A() throws Exception {
         mockMvc.perform(post("/api/customers")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -51,7 +51,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method saved Customer if Customer is too young")
+    @DisplayName("should throw exception customer is too young")
     void test1B() throws Exception {
         UserDto userDto = getUserDto();
         userDto.setBirthDate("2010-01-01");
@@ -62,7 +62,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should update Customer")
+    @DisplayName("should update customer")
     void test2A() throws Exception {
         Customer customer = getCustomer();
         customerRepository.save(customer);
@@ -75,7 +75,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method update Customer")
+    @DisplayName("should throw exception if customer does not exist in update method")
     void test2B() throws Exception {
         mockMvc.perform(put("/api/customers/1")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -85,7 +85,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should return Customer by id")
+    @DisplayName("should return customer by id")
     void test3A() throws Exception {
         Customer customer = getCustomer();
         customerRepository.save(customer);
@@ -97,7 +97,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception in method get Customer by id ")
+    @DisplayName("should throw exception in get method")
     void test3B() throws Exception {
         mockMvc.perform(get("/api/customers/1")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -106,7 +106,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should return current Customer ")
+    @DisplayName("should return current customer ")
     void test4A() throws Exception {
         Customer customer = getCustomer();
         customer.setEmail("test@gmail.com");
@@ -119,7 +119,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method get current Customer")
+    @DisplayName("should throw exception if current customer does not exist")
     void test4B() throws Exception {
         mockMvc.perform(get("/api/customers/current")
                 .header("Authorization", TestUtils.JWT_CUSTOMER)
@@ -128,7 +128,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should return page of Customer")
+    @DisplayName("should return customer page")
     void test5A() throws Exception {
         Set<Customer> customers = getCustomerSet();
         customerRepository.saveAll(customers);
@@ -141,9 +141,8 @@ class CustomerControllerTest {
                 .andExpect(status().is(200));
     }
 
-
     @Test
-    @DisplayName("should delete Customer by id")
+    @DisplayName("should delete customer")
     void test6A() throws Exception {
         Customer customer = getCustomer();
         customer.setEmail("test@gmail.com");
@@ -155,9 +154,8 @@ class CustomerControllerTest {
                 .andExpect(status().is(200));
     }
 
-
     @Test
-    @DisplayName("should throw exception in method delete by id")
+    @DisplayName("should throw exception if customer does not exist in delte method")
     void test6B() throws Exception {
         mockMvc.perform(get("/api/customers/1")
                 .header("Authorization", TestUtils.JWT_CUSTOMER)
@@ -166,7 +164,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should activate Customer")
+    @DisplayName("should activate customer")
     void test7A() throws Exception {
         String code = "mockedCode";
         Customer customer = getCustomer();
@@ -179,7 +177,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception in method activate Customer")
+    @DisplayName("should throw exception if customer does not exist in activate method")
     void test7B() throws Exception {
         String code = "mockedCode";
         Customer customer = getCustomer();
@@ -192,7 +190,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should block Customer")
+    @DisplayName("should block customer")
     void test8A() throws Exception {
         Customer customer = getCustomer();
         customerRepository.save(customer);
@@ -204,7 +202,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method block Customer")
+    @DisplayName("should throw exception if customer does not exist in block method")
     void test8B() throws Exception {
         mockMvc.perform(put("/api/customers/blocking/1")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -213,7 +211,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should change password of Customer")
+    @DisplayName("should change password for customer")
     void test9A() throws Exception {
         Customer customer = getCustomer();
         customer.setEmail("test@gmail.com");
@@ -227,7 +225,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method change password")
+    @DisplayName("should throw exception if customer does not exist in change password method")
     void test9B() throws Exception {
         mockMvc.perform(put("/api/customers/password")
                 .header("Authorization", TestUtils.JWT_CUSTOMER)

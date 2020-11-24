@@ -48,7 +48,7 @@ class LoyaltyCArdControllerTest {
 
 
     @Test
-    @DisplayName("should add LoyaltyCard for Customer")
+    @DisplayName("should add loyalty card for customer")
     void test1A() throws Exception {
         Customer customer = getCustomer();
         customerRepository.save(customer);
@@ -60,7 +60,7 @@ class LoyaltyCArdControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method add LoyaltyCard")
+    @DisplayName("should throw exception in method add loyalty card")
     void test1B() throws Exception {
         mockMvc.perform(post("/api/loyalty-cards/customers/1")
                 .header("Authorization", TestUtils.JWT_SELLER)
@@ -69,7 +69,7 @@ class LoyaltyCArdControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method add LoyaltyCard if Customer already has a Loyalty Card")
+    @DisplayName("should throw exception if customer already has active loyalty card")
     void test1C() throws Exception {
         Customer customer = getCustomer();
         customerRepository.save(customer);
@@ -86,7 +86,7 @@ class LoyaltyCArdControllerTest {
     }
 
     @Test
-    @DisplayName("should return LoyaltyCard by id")
+    @DisplayName("should return customer loyalty card")
     void test2A() throws Exception {
         Customer customer = getCustomer();
         customer.setEmail("test@gmail.com");
@@ -96,23 +96,23 @@ class LoyaltyCArdControllerTest {
         loyaltyCard.setCustomer(customer);
         loyaltyCardRepository.save(loyaltyCard);
 
-        mockMvc.perform(get("/api/loyalty-cards/" + loyaltyCard.getId())
+        mockMvc.perform(get("/api/customers/" + customer.getId())
                 .header("Authorization", TestUtils.JWT_CUSTOMER)
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should throw exception by method get by id LoyaltyCard")
+    @DisplayName("should throw exception if customer does not have loyalty card")
     void test2B() throws Exception {
-        mockMvc.perform(get("/api/loyalty-cards/1")
+        mockMvc.perform(get("/api/customers/1")
                 .header("Authorization", TestUtils.JWT_CUSTOMER)
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(403));
     }
 
     @Test
-    @DisplayName("should return updated LoyaltyCard by id")
+    @DisplayName("should update loyalty card")
     void test3A() throws Exception {
         Customer customer = getCustomer();
         customer.setEmail("test@gmail.com");
@@ -130,7 +130,7 @@ class LoyaltyCArdControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method update LoyaltyCard")
+    @DisplayName("should throw exception loyalty card does not exist in update method")
     void test3B() throws Exception {
         Customer customer = getCustomer();
         customer.setEmail("test@gmail.com");
@@ -148,7 +148,7 @@ class LoyaltyCArdControllerTest {
     }
 
     @Test
-    @DisplayName("should delete LoyaltyCard by id")
+    @DisplayName("should delete loyalty card")
     void test4A() throws Exception {
         Customer customer = getCustomer();
         customer.setEmail("test@gmail.com");
@@ -165,7 +165,7 @@ class LoyaltyCArdControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method delete LoyaltyCard by id")
+    @DisplayName("should throw exception if oyalty card does not exist in method delete")
     void test4B() throws Exception {
         mockMvc.perform(delete("/api/loyalty-cards/1")
                 .header("Authorization", TestUtils.JWT_SELLER)
@@ -174,7 +174,7 @@ class LoyaltyCArdControllerTest {
     }
 
     @Test
-    @DisplayName("should return page of LoyaltyCard")
+    @DisplayName("should return loyalty card page")
     void test5A() throws Exception {
         Customer customer = getCustomer();
         customerRepository.save(customer);

@@ -35,7 +35,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class AddressTest {
+class AddressTest {
 
     @Spy
     private AddressRepository addressRepository;
@@ -51,8 +51,8 @@ public class AddressTest {
 
 
     @Test
-    @DisplayName("should throw exception if user does not exist OK")
-    public void test1A() {
+    @DisplayName("should throw exception if user does not exist")
+    void test1A() {
         // GIVEN
         Address address = getAddress();
         Authentication mockAuthentication = mock(Authentication.class);
@@ -71,8 +71,8 @@ public class AddressTest {
     }
 
     @Test
-    @DisplayName("should throw exception if cinema has an address OK")
-    public void test1B() {
+    @DisplayName("should throw exception if cinema has already address")
+    void test1B() {
         // GIVEN
         Authentication mockAuthentication = mock(Authentication.class);
         SecurityContext securityMock = mock(SecurityContext.class);
@@ -93,13 +93,14 @@ public class AddressTest {
                 address.getCountry()
         )).thenReturn(Optional.of(addressDb));
 
+        // THEN
         assertThatThrownBy(() -> addressService.addUserAddress(address))
                 .isInstanceOf(NotValidAddressException.class);
     }
 
     @Test
-    @DisplayName("should add Address for User")
-    public void tes1() {
+    @DisplayName("should add address for user and invoke method only once")
+    void tes1C() {
         // GIVEN
         String mockedEmail = "mocked@email.com";
         Address addressDb = getAddress();
@@ -129,6 +130,7 @@ public class AddressTest {
         Authentication mockAuthentication = mock(Authentication.class);
         SecurityContext securityMock = mock(SecurityContext.class);
 
+        // WHEN
         when(mockAuthentication.getName()).thenReturn(mockedEmail);
         when(securityMock.getAuthentication()).thenReturn(mockAuthentication);
         SecurityContextHolder.setContext(securityMock);
@@ -139,12 +141,13 @@ public class AddressTest {
             Assertions.fail("Unexpected exception", e);
         }
 
+        //THEN
         Mockito.verify(addressRepository).save(any());
     }
 
     @Test
     @DisplayName("should throw exception if user does not exist for update")
-    public void test2AA() {
+    void test2A() {
         // GIVEN
         Address address = getAddress();
         var userId = 1L;
@@ -159,8 +162,8 @@ public class AddressTest {
     }
 
     @Test
-    @DisplayName("should update Address for User")
-    public void tes2A() {
+    @DisplayName("should update the address for user and invoke save method twice")
+    void tes2B() {
         // GIVEN
         Address addressDb = getAddress();
         addressDb.setNumber(1);
@@ -201,23 +204,26 @@ public class AddressTest {
 
 
     @Test
-    @DisplayName("should returns all Addresses of User")
-    public void tes3A() {
+    @DisplayName("should returns all addresses from user")
+    void tes3A() {
+        // GIVEN
         var userId = 1L;
-
         var addresses = Sets.<Address>newHashSet(getAddress());
+
+        //WHEN
         when(addressRepository.findByUserId(eq(userId), eq(false)))
                 .thenReturn(addresses);
 
         Set<Address> returnedAddresses = addressService.getAddressesByUserId(userId);
 
+        //THEN
         Assertions.assertNotNull(returnedAddresses, "Addresses should not be null");
-        Assertions.assertEquals(1, returnedAddresses.size(), "It should be on address");
+        Assertions.assertEquals(1, returnedAddresses.size(), "should not one address");
     }
 
     @Test
-    @DisplayName("should returns no Addresses of User -->")
-    public void tes3AA() {
+    @DisplayName("should not return any addresses from user")
+    void tes3B() {
         var userId = 1L;
 
         when(addressRepository.findByUserId(eq(userId), eq(false)))
@@ -225,12 +231,12 @@ public class AddressTest {
 
         Set<Address> returnedAddresses = addressService.getAddressesByUserId(userId);
 
-        Assertions.assertEquals(0, returnedAddresses.size(), "It should be on address");
+        Assertions.assertEquals(0, returnedAddresses.size(), "should not be any addresses");
     }
 
     @Test
-    @DisplayName("should delete Address from User -->  ok")
-    public void tes3B() {
+    @DisplayName("should save address and invoke save method only once")
+    void tes4A() {
         var userId = 1L;
         var addressId = 1L;
 
@@ -266,8 +272,9 @@ public class AddressTest {
     }
 
     @Test
-    @DisplayName("should throw exception if cinema does not exist --> ok")
-    public void test6AA() {
+    @DisplayName("should throw exception if cinema does not exist")
+    void test5A() {
+        // GIVEN
         var cinemaId = 1L;
         var address = getAddress();
 
@@ -282,8 +289,9 @@ public class AddressTest {
     }
 
     @Test
-    @DisplayName("should throw exception if cinema is already assigned to an another address")
-    public void test5AAA() {
+    @DisplayName("should throw exception if cinema is already assigned to another address")
+    void test6A() {
+        // GIVEN
         var cinema = getCinema();
         var address = getAddress();
         cinema.setAddress(address);
@@ -299,8 +307,8 @@ public class AddressTest {
 
 
     @Test
-    @DisplayName("should add Address for Cinema")
-    public void tes6A() {
+    @DisplayName("should add address for cinema and invoke save ethod")
+    void tes7A() {
         // GIVEN
         var cinemaId = 1L;
         Address address = getAddress();
@@ -320,8 +328,8 @@ public class AddressTest {
     }
 
     @Test
-    @DisplayName("should update Address for Cinema")
-    public void tes5A() {
+    @DisplayName("should update address for cinema and invoke save method twice")
+    void tes8A() {
         // GIVEN
         var cinemaId = 1L;
         Address address = getAddress();
@@ -342,20 +350,23 @@ public class AddressTest {
     }
 
     @Test
-    @DisplayName("should throw exception if Address by cinemaId has not been found")
-    public void tes7A() {
+    @DisplayName("should throw exception if address for cinema does not exist")
+    void tes9A() {
+        // GIVEN
         var cinemaId = 1L;
 
+        // WHEN
         when(addressRepository.findByCinema_IdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.empty());
 
+        // THEN
         assertThatThrownBy(() -> addressService.getAddressByCinemaId(cinemaId))
                 .isInstanceOf(NotFoundAddressException.class);
     }
 
     @Test
-    @DisplayName("should return Address by cinemaById")
-    public void tes7Aa() {
+    @DisplayName("should return address for cinema")
+    void tes9B() {
         // GIVEN
         var cinemaId = 1L;
         var address = getAddress();
@@ -378,44 +389,50 @@ public class AddressTest {
     }
 
     @Test
-    @DisplayName("should throw exception if can not find address in deleteAddressFromCinema method ")
-    public void tes8A() {
+    @DisplayName("should throw exception if address for delete does not exist")
+    void tes10A() {
+        // GIVEN
         var addressId = 1L;
 
+        // WHEN
         when(addressRepository.findByIdAndDeleted(eq(addressId), eq(false)))
                 .thenReturn(Optional.empty());
 
+        // THEN
         assertThatThrownBy(() -> addressService.deleteAddressFromCinema(addressId))
                 .isInstanceOf(NotFoundAddressException.class);
     }
 
     @Test
-    @DisplayName("should throw exception if Address does not have any cinema in deleteAddressFromCinema method")
-    public void tes8Aa() {
+    @DisplayName("should throw exception address is not assigned to cinema")
+    void tes11A() {
+        // GIVEN
         var addressId = 1L;
         var address = getAddress();
         address.setCinema(null);
 
+        // WHEN
         when(addressRepository.findByIdAndDeleted(eq(addressId), eq(false)))
                 .thenReturn(Optional.of(address));
 
-
+        // THEN
         assertThatThrownBy(() -> addressService.deleteAddressFromCinema(addressId))
                 .isInstanceOf(NotValidAddressException.class);
     }
 
     @Test
-    @DisplayName("should delete address from Cinema")
-    public void tes8Aab() {
+    @DisplayName("should delete address from cinema and invoke save method only once")
+    void tes11B() {
+        // GIVEN
         var addressId = 1L;
         var address = getAddress();
         var cinema = getCinema();
         address.setCinema(cinema);
 
+        // WHEN
         when(addressRepository.findByIdAndDeleted(eq(addressId), eq(false)))
                 .thenReturn(Optional.of(address));
 
-        // THEN
         try {
             addressService.deleteAddressFromCinema(addressId);
         } catch (NotFoundAddressException | NotValidAddressException e) {
@@ -427,13 +444,15 @@ public class AddressTest {
     }
 
     @Test
-    @DisplayName("should delete address from Cinema")
-    public void tes8AaC() {
+    @DisplayName("should delete address from cinema")
+    void tes11C() {
+        // GIVEN
         var addressId = 1L;
         var address = getAddress();
         var cinema = getCinema();
         address.setCinema(cinema);
 
+        // WHEN
         when(addressRepository.findByIdAndDeleted(eq(addressId), eq(false)))
                 .thenReturn(Optional.of(address));
 
@@ -445,7 +464,6 @@ public class AddressTest {
             return addressArg;
         }).when(addressRepository).save(any());
 
-        // THEN
         try {
             addressService.deleteAddressFromCinema(addressId);
         } catch (NotFoundAddressException | NotValidAddressException e) {
@@ -457,20 +475,24 @@ public class AddressTest {
     }
 
     @Test
-    @DisplayName("should throw exception if can not find Address by addressId")
-    public void tes9A() {
+    @DisplayName("should throw exception address does not exist for cinema")
+    void tes11D() {
+        // GIVEN
         var addressId = 1L;
 
+        // WHEN
         when(addressRepository.findByIdAndDeleted(eq(addressId), eq(false)))
                 .thenReturn(Optional.empty());
 
+        // THEN
         assertThatThrownBy(() -> addressService.deleteAddressFromCinema(addressId))
                 .isInstanceOf(NotFoundAddressException.class);
     }
 
     @Test
-    @DisplayName("should get Address by addressId")
-    public void tes9Aa() {
+    @DisplayName("should return address by id")
+    void tes11E() {
+        // WHEN
         var addressId = 1L;
         var address = getAddress();
 
@@ -488,7 +510,7 @@ public class AddressTest {
         }
 
         // THEN
-        Assertions.assertEquals(address, returnedAddress, "No address for cinema");
+        Assertions.assertEquals(address, returnedAddress, "address should be equal");
     }
 
     private User getUser() {

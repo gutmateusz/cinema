@@ -8,7 +8,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -40,7 +39,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class CustomerTest {
+class CustomerTest {
 
     @Mock
     private CustomerRepository customerRepository;
@@ -54,17 +53,16 @@ public class CustomerTest {
     @InjectMocks
     private CustomerServiceImpl customerService;
 
-    @Spy
-    private CustomerRepository customerRepositorySpy;
-
 
     @Test
-    @DisplayName("should add Customer to Db and grant id")
-    public void test1A() {
+    @DisplayName("should add customer and execute method")
+    void test1A() {
+        // GIVEN
         var customer = getCustomer();
         customer.setBirthDate(LocalDate.now().minusYears(20));
         var role = getRole();
 
+        // WHEN
         when(customerRepository.findByNameAndSurnameAndBirthDateAndEmail(
                 customer.getName(), customer.getSurname(), customer.getBirthDate(),
                 customer.getEmail()
@@ -81,6 +79,7 @@ public class CustomerTest {
         doAnswer(invocation -> {
             Customer customerIn = invocation.getArgument(0);
             customerIn.setId(1L);
+            customerIn.setPassword(passwordEncoder.encode(customer.getPassword()));
             executed[0] = true;
             return customerIn;
         }).when(customerRepository).save(any());
@@ -90,36 +89,41 @@ public class CustomerTest {
         } catch (NotValidAgeUserException | NotAgreedCustomerException | NotValidCustomerException e) {
             Assertions.fail("Unexpected error", e);
         }
+
         // THEN
-        Assertions.assertTrue(executed[0], "Customer has not been updated");
+        Assertions.assertTrue(executed[0], "Customer has not been added");
     }
 
 
     @Test
-    @DisplayName("should throw exception if Customer exists")
-    public void test1B() {
+    @DisplayName("should throw exception if customer already exists")
+    void test1B() {
+        // GIVEN
         var customer = getCustomer();
         customer.setBirthDate(LocalDate.now().minusYears(20));
         customer.setDeleted(false);
 
+        // WHEN
         when(customerRepository.findByNameAndSurnameAndBirthDateAndEmail(
                 customer.getName(), customer.getSurname(), customer.getBirthDate(),
                 customer.getEmail()
         )).thenReturn(Optional.of(customer));
 
 
-        // WHEN THEN
+        // THEN
         assertThatThrownBy(() -> customerService.add(customer))
                 .isInstanceOf(NotValidCustomerException.class);
     }
 
     @Test
-    @DisplayName("should throw exception if Customer is too young")
-    public void test1C() {
+    @DisplayName("should throw exception if customer is too young to add")
+    void test1C() {
+        // GIVEN
         var customer = getCustomer();
         customer.setBirthDate(LocalDate.now().minusYears(12));
         var role = getRole();
 
+        // WHEN
         when(customerRepository.findByNameAndSurnameAndBirthDateAndEmail(
                 customer.getName(), customer.getSurname(), customer.getBirthDate(),
                 customer.getEmail()
@@ -131,18 +135,20 @@ public class CustomerTest {
         customer.setRoles(Sets.newHashSet(role));
         setActivationCode(customer);
 
-        // WHEN THEN
+        // THEN
         assertThatThrownBy(() -> customerService.add(customer))
                 .isInstanceOf(NotValidAgeUserException.class);
     }
 
     @Test
-    @DisplayName("should throw exception if Customer does not agree with policy")
-    public void test1D() {
+    @DisplayName("should throw exception if customer does not agree with policy")
+    void test1D() {
+        // GIVEN
         var customer = getCustomer();
         customer.setBirthDate(LocalDate.now().minusYears(14));
         var role = getRole();
 
+        // WHEN
         when(customerRepository.findByNameAndSurnameAndBirthDateAndEmail(
                 customer.getName(), customer.getSurname(), customer.getBirthDate(),
                 customer.getEmail()
@@ -155,15 +161,15 @@ public class CustomerTest {
         setActivationCode(customer);
         customer.setAgreedWithPolicy(false);
 
-        // WHEN THEN
+        // THEN
         assertThatThrownBy(() -> customerService.add(customer))
                 .isInstanceOf(NotAgreedCustomerException.class);
     }
 
 
     @Test
-    @DisplayName("should throw method if Customer is too young in update method")
-    public void test2A() {
+    @DisplayName("should throw exception if customer is too young in update method")
+    void test2A() {
         var customerId = 1L;
         var customer = getCustomer();
         customer.setBirthDate(LocalDate.now().minusYears(12));
@@ -175,35 +181,40 @@ public class CustomerTest {
 
 
     @Test
-    @DisplayName("should throw exception if the given mail address is already taken")
-    public void test2B() {
+    @DisplayName("should throw exception if other customer is assigned to mail")
+    void test2B() {
+        // GIVEN
         var customerId = 1L;
         var customer = getCustomer();
         customer.setBirthDate(LocalDate.now().minusYears(14));
         customer.setAgreedWithPolicy(true);
         Customer customerDb = Customer.builder().id(customerId).email("mockedName@gmail.com").build();
 
+        // WHEN
         when(customerRepository.findByIdAndDeleted(eq(customerId), eq(false)))
                 .thenReturn(Optional.of(customerDb));
 
         when(customerRepository.findByEmailAndDeleted(eq(customer.getEmail()), eq(false)))
                 .thenReturn(Optional.of(customerDb));
 
-        // WHEN THEN
+        // THEN
         assertThatThrownBy(() -> customerService.update(customerId, customer))
                 .isInstanceOf(NotValidCustomerException.class);
     }
 
 
     @Test
-    @DisplayName("should update Customer")
-    public void test2C() {
+    @DisplayName("should update customer and execute")
+    void test2C() {
+        // GIVEN
         var customerId = 1L;
         var customer = getCustomer();
         customer.setBirthDate(LocalDate.now().minusYears(14));
         customer.setAgreedWithPolicy(true);
         Customer customerDb = Customer.builder().id(customerId).email("mockedName@gmail.com").build();
 
+
+        // WHEN
         when(customerRepository.findByIdAndDeleted(eq(customerId), eq(false)))
                 .thenReturn(Optional.of(customerDb));
 
@@ -223,28 +234,31 @@ public class CustomerTest {
         } catch (NotFoundCustomerException | NotAgreedCustomerException | NotValidAgeUserException | NotValidCustomerException e) {
             Assertions.fail("Unexpected error", e);
         }
-        Assertions.assertTrue(executed[0], "Customer has not been updated");
+
+        // THEN
+        Assertions.assertTrue(executed[0], "customer has not been updated");
     }
 
 
     @Test
-    @DisplayName("should throw exception if Customer does not exist ")
-    public void test3A() {
+    @DisplayName("should throw exception if customer does not exist")
+    void test3A() {
         // GIVEN
         var customerId = 1L;
 
+        // WHEN
         when(customerRepository.findByIdAndDeleted(eq(customerId), eq(false)))
                 .thenReturn(Optional.empty());
 
-        // WHEN THEN
+        // THEN
         assertThatThrownBy(() -> customerService.getById(customerId))
                 .isInstanceOf(NotFoundCustomerException.class);
     }
 
 
     @Test
-    @DisplayName("should return Customer if exists")
-    public void test3B() {
+    @DisplayName("should return correct customer")
+    void test3B() {
         // GIVEN
         var customerId = 1L;
         var customer = getCustomerDb();
@@ -261,57 +275,69 @@ public class CustomerTest {
             return;
         }
 
+        // THEN
         Assertions.assertEquals(customer, resultCustomer);
     }
 
 
     @Test
-    @DisplayName("should return current Customer")
-    public void test4A() {
+    @DisplayName("should return current customer and check if incoming mail is equal to user")
+    void test4A() {
+        // GIVEN
         Authentication mockAuthentication = mock(Authentication.class);
         SecurityContext securityMock = mock(SecurityContext.class);
         var customer = Customer.builder().email(mockAuthentication.getName()).build();
 
+        // WHEN
         when(securityMock.getAuthentication()).thenReturn(mockAuthentication);
 
+        // THEN
         Assertions.assertEquals(securityMock.getAuthentication().getName(), customer.getEmail());
     }
 
 
     @Test
-    @DisplayName("should return correct amount of elements")
-    public void test5A() {
+    @DisplayName("should return correct number on customer page")
+    void test5A() {
+        // GIVE
         Page<Customer> foundPage = new PageImpl<>(getCustomerList());
         Pageable pageable = PageRequest.of(0, 10);
 
+        // WHEN
         when(customerRepository.findByAndDeleted(eq(false), any()))
                 .thenReturn(foundPage);
 
         Page<Customer> customerPage = customerService.getCustomerPage(pageable);
 
+        // THEN
         Assertions.assertEquals(3, customerPage.getSize());
     }
 
     @Test
-    @DisplayName("should return incorrect amount of elements")
-    public void test5B() {
+    @DisplayName("should return correct number on customer page")
+    void test5B() {
+        // GIVEN
         Page<Customer> foundPage = new PageImpl<>(getCustomerList());
         Pageable pageable = PageRequest.of(0, 10);
 
+        // WHEN
         when(customerRepository.findByAndDeleted(eq(false), any()))
                 .thenReturn(foundPage);
 
         Page<Customer> customerPage = customerService.getCustomerPage(pageable);
 
+        // THEN
         Assertions.assertNotEquals(30, customerPage.getSize());
     }
 
     @Test
-    @DisplayName("should delete Customer")
-    public void test6A() {
+    @DisplayName("should  soft delete customer and check if customer is deleted and invoke save method")
+    void test6A() {
+        // GIVEN
         var customerId = 1L;
         var customerDb = getCustomerDb();
 
+        // WHEN
         when(customerRepository.findByIdAndDeleted(eq(customerId), eq(false)))
                 .thenReturn(Optional.of(customerDb));
 
@@ -323,15 +349,17 @@ public class CustomerTest {
 
         // THEN
         Mockito.verify(customerRepository).save(eq(customerDb));
-        Assertions.assertTrue(customerDb.isDeleted(), "Customer has not been soft deleted");
+        Assertions.assertTrue(customerDb.isDeleted(), "customer has not been soft deleted");
     }
 
     @Test
-    @DisplayName("should return false state of the Customer")
-    public void test6B() {
+    @DisplayName("should return is it is false customer is deleted")
+    void test6B() {
+        // GIVEN
         var customerId = 1L;
         var customerDb = getCustomerDb();
 
+        // WHEN
         when(customerRepository.findByIdAndDeleted(eq(customerId), eq(false)))
                 .thenReturn(Optional.of(customerDb));
 
@@ -342,39 +370,38 @@ public class CustomerTest {
         }
 
         // THEN
-        Assertions.assertNotEquals(false, customerDb.isDeleted(), "Customer has not been soft deleted");
+        Assertions.assertNotEquals(false, customerDb.isDeleted(), "customer has not been soft deleted");
     }
 
     @Test
-    @DisplayName("should activate Customer")
-    public void test7A() {
+    @DisplayName("should activate customer")
+    void test7A() {
+        // GIVEN
         var activationCode = "mockedCode11";
         var customer = getCustomer();
         customer.setActivationCode(activationCode);
 
-
+        // WHEN
         when(customerRepository.findByActivationCode(activationCode))
                 .thenReturn(Optional.of(customer));
 
-        try {
-            customerService.activate(activationCode);
-        } catch (NotFoundCustomerException e) {
-            return;
-        }
+        customerService.activate(activationCode);
 
-        Assertions.assertNotEquals(true, customer.isBlocked(), "Customer is not blocked");
+        // THEN
+        Assertions.assertNotEquals(true, customer.isBlocked(), "Customer is not activated");
     }
 
     @Test
-    @DisplayName("should change a password and has been invoked once")
-    public void tes8A() {
+    @DisplayName("should change and check if method has been invoked once and new and old passwords are not the same")
+    void tes8A() {
+        // GIVEN
         var passwordToChange = "mockedPassword2";
         var customer = getCustomer();
-
 
         Authentication mockAuthentication = mock(Authentication.class);
         SecurityContext securityMock = mock(SecurityContext.class);
 
+        // WHEN
         when(securityMock.getAuthentication()).thenReturn(mockAuthentication);
         SecurityContextHolder.setContext(securityMock);
 
@@ -387,13 +414,14 @@ public class CustomerTest {
             fail("Unexpected exception", e);
         }
 
+        // THEN
         Mockito.verify(customerRepository).save(eq(customer));
         Assertions.assertNotEquals(passwordToChange, customer.getPassword());
     }
 
     @Test
-    @DisplayName("should throw exception if Customer does not exists in block method")
-    public void test9A() {
+    @DisplayName("should throw exception if customer does not exist for block method")
+    void test9A() {
         // GIVEN
         var customerId = 1L;
 
@@ -403,12 +431,11 @@ public class CustomerTest {
         // WHEN THEN
         assertThatThrownBy(() -> customerService.block(customerId))
                 .isInstanceOf(NotFoundCustomerException.class);
-
     }
 
     @Test
-    @DisplayName("should block Customer")
-    public void test9B() {
+    @DisplayName("should check if customer has been blocked")
+    void test9B() {
         // GIVEN
         var customerId = 1L;
         var customerDb = getCustomerDb();
@@ -425,7 +452,6 @@ public class CustomerTest {
 
         Assertions.assertTrue(customerDb.isBlocked());
     }
-
 
     private Customer getCustomer() {
         return Customer.builder()

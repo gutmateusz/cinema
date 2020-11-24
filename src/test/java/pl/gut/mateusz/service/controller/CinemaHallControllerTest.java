@@ -45,7 +45,7 @@ class CinemaHallControllerTest {
 
 
     @Test
-    @DisplayName("should save CinemaHall for Cinema")
+    @DisplayName("should add cinema hall for cinema")
     void test1A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -58,7 +58,7 @@ class CinemaHallControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by save CinemaHall for Cinema")
+    @DisplayName("should throw exception cinema does not exist in add method")
     void test1B() throws Exception {
         mockMvc.perform(post("/api/cinema-halls/cinemas/1")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -68,7 +68,7 @@ class CinemaHallControllerTest {
     }
 
     @Test
-    @DisplayName("should update CinemaHall for Cinema")
+    @DisplayName("should update cinema hall for cinema")
     void test2A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -86,7 +86,7 @@ class CinemaHallControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method update CinemaHall for Cinema")
+    @DisplayName("should throw exception if cinema hall does not exist in update method")
     void test2B() throws Exception {
         mockMvc.perform(put("/api/cinema-halls/1/cinemas/1")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -96,7 +96,7 @@ class CinemaHallControllerTest {
     }
 
     @Test
-    @DisplayName("should return CinemaHall by id")
+    @DisplayName("should return cinema hall by id")
     void test3A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -114,7 +114,7 @@ class CinemaHallControllerTest {
     }
 
     @Test
-    @DisplayName("should return CinemaHall by id")
+    @DisplayName("should throw exception if cinema hall does not exist by id")
     void test3B() throws Exception {
         mockMvc.perform(get("/api/cinema-halls/1")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -124,8 +124,8 @@ class CinemaHallControllerTest {
     }
 
     @Test
-    @DisplayName("should delete by id")
-    public void test4A() throws Exception {
+    @DisplayName("should delete cinema hall")
+    void test4A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
 
@@ -141,7 +141,7 @@ class CinemaHallControllerTest {
     }
 
     @Test
-    @DisplayName("should should throw exception by delete CinemaHall by id")
+    @DisplayName("should throw exception if cinema hall does not exist in delete method")
     void test4B() throws Exception {
         mockMvc.perform(delete("/api/cinema-halls/1")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -149,9 +149,8 @@ class CinemaHallControllerTest {
                 .andExpect(status().is(404));
     }
 
-
     @Test
-    @DisplayName("should return set of CinemaHalls  by Cinema id")
+    @DisplayName("should return set of cinema hall by cinema id")
     void test5A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -171,7 +170,7 @@ class CinemaHallControllerTest {
 
 
     @Test
-    @DisplayName("should return page of CinemaHalls  by Cinema id")
+    @DisplayName("should return page of cinema hall by cinema")
     void test5B() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);

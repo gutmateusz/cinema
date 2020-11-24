@@ -43,7 +43,7 @@ class MovieControllerTest {
     private ObjectMapper objectMapper;
 
     @Test
-    @DisplayName("should return saved movie")
+    @DisplayName("should add movie")
     void test1A() throws Exception {
         mockMvc.perform(post("/api/movies")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -54,7 +54,7 @@ class MovieControllerTest {
 
 
     @Test
-    @DisplayName("should throw exception if Seller tries to add Movie")
+    @DisplayName("should throw exception if seller tries to add movie")
     void test1B() throws Exception {
         mockMvc.perform(post("/api/movies")
                 .header("Authorization", TestUtils.JWT_SELLER)
@@ -64,7 +64,7 @@ class MovieControllerTest {
     }
 
     @Test
-    @DisplayName("should return updated movie")
+    @DisplayName("should update movie")
     void test2A() throws Exception {
         Movie movie = movieRepository.save(getMovie());
 
@@ -85,7 +85,7 @@ class MovieControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception Movie does not exist in updated movie")
+    @DisplayName("should throw exception if movie does not exist in method update")
     void test2B() throws Exception {
         mockMvc.perform(put("/api/movies/2")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -104,7 +104,7 @@ class MovieControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception when movie does not exist")
+    @DisplayName("should throw exception if movie does not exist")
     void test3A() throws Exception {
         mockMvc.perform(get("/api/movies/1"))
                 .andExpect(status().is(404))
@@ -115,7 +115,7 @@ class MovieControllerTest {
     }
 
     @Test
-    @DisplayName("should return Movie with get method")
+    @DisplayName("should return movie by id")
     void test3B() throws Exception {
         Movie movie = movieRepository.save(getMovie());
 
@@ -138,7 +138,7 @@ class MovieControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception in delete movie")
+    @DisplayName("should throw exception if movie does not exist in method delete")
     void test4B() throws Exception {
         mockMvc.perform(delete("/api/movies/3")
                 .header("Authorization", TestUtils.JWT_ADMIN)

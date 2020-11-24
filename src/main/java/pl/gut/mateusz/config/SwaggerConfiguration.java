@@ -32,9 +32,9 @@ public class SwaggerConfiguration {
     public Docket swaggerSpringfoxDocket() {
         log.debug("Starting Swagger");
         Contact contact = new Contact(
-                "Matyas Albert-Nagy",
-                "https://justrocket.de",
-                "matyas@justrocket.de");
+                "Mateusz Gut",
+                ".....",
+                "....");
 
         List<VendorExtension> vext = new ArrayList<>();
         ApiInfo apiInfo = new ApiInfo(

@@ -30,7 +30,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class CinemaTest {
+class CinemaTest {
 
     @Mock
     private CinemaRepository cinemaRepository;
@@ -40,23 +40,25 @@ public class CinemaTest {
 
 
     @Test
-    @DisplayName("should throw exception if cinema is not deleted")
-    public void test1() {
+    @DisplayName("should throw exception if cinema already exists")
+    void test1A() {
+        // GIVEN
         var cinema = getCinema();
         var cinemaDb = getCinemaDb();
         cinemaDb.setDeleted(false);
 
+        // WHEN
         when(cinemaRepository.findByName(cinema.getName()))
                 .thenReturn(Optional.of(cinemaDb));
 
         // THEN
-        assertThatThrownBy(() -> cinemaService.save(cinema))
+        assertThatThrownBy(() -> cinemaService.add(cinema))
                 .isInstanceOf(NotValidCinemaException.class);
     }
 
     @Test
-    @DisplayName("should add Cinema to database")
-    public void test1a() {
+    @DisplayName("should add cinema and invoke method")
+    void test1B() {
         var cinema = getCinema();
         var cinemaDb = getCinemaDb();
         cinemaDb.setDeleted(true);
@@ -73,33 +75,38 @@ public class CinemaTest {
         }).when(cinemaRepository).save(any());
 
         try {
-            cinemaService.save(cinema);
+            cinemaService.add(cinema);
         } catch (NotValidCinemaException e) {
             Assertions.fail("Unexpected error", e);
         }
 
         // THEN
-        Assertions.assertTrue(executed[0], "Cinema has not been saved");
+        Assertions.assertTrue(executed[0], "cinema has not been saved");
     }
 
     @Test
-    @DisplayName("should throw exception if can not find Cinema by id")
-    public void test2() {
+    @DisplayName("should throw exception cinema does not exist")
+    void test2A() {
+        // GIVEN
         var cinemaId = 1L;
 
+        // WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.empty());
 
+        // THEN
         assertThatThrownBy(() -> cinemaService.getById(cinemaId))
                 .isInstanceOf(NotFoundCinemaException.class);
     }
 
     @Test
-    @DisplayName("should return Cinema by id")
-    public void test2a() {
+    @DisplayName("should return correct cinema")
+    void test2B() {
+        // GIVEN
         var cinemaId = 1L;
         var cinema = getCinemaDb();
 
+        // WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.of(cinema));
 
@@ -112,17 +119,19 @@ public class CinemaTest {
         }
 
         // THEN
-        Assertions.assertEquals(cinema, cinemaReturn, "No Cinema with id");
+        Assertions.assertEquals(cinema.getId(), cinemaReturn.getId(), "No cinema with id");
     }
 
     @Test
-    @DisplayName("should throw exception if method cinema exists in database")
-    public void test3() {
+    @DisplayName("should throw exception if method cinema already exists")
+    void test3A() {
+        // GIVEN
         var cinemaId = 1L;
         var cinema = getCinema();
         var cinemaDb = getCinemaDb();
         cinemaDb.setDeleted(false);
 
+        // WHEN
         when(cinemaRepository.findByName(cinema.getName()))
                 .thenReturn(Optional.of(cinemaDb));
 
@@ -132,13 +141,15 @@ public class CinemaTest {
     }
 
     @Test
-    @DisplayName("should throw exception if Cinema to update does not exist")
-    public void test3a() {
+    @DisplayName("should throw exception if cinema to update does not exist")
+    void test3B() {
+        // GIVEN
         var cinemaId = 1L;
         var cinema = getCinema();
         var cinemaDb = getCinemaDb();
         cinemaDb.setDeleted(true);
 
+        // WHEN
         when(cinemaRepository.findByName(cinema.getName()))
                 .thenReturn(Optional.of(cinemaDb));
 
@@ -151,14 +162,16 @@ public class CinemaTest {
     }
 
     @Test
-    @DisplayName("should call method only once")
-    public void test3b() {
+    @DisplayName("should update cinema and invoke save method only once")
+    void test3C() {
+        // GIVEN
         var cinemaId = 1L;
         var cinema = getCinema();
         cinema.setName("MockedCinema");
         var cinemaDb = getCinemaDb();
         cinemaDb.setDeleted(true);
 
+        // WHEN
         when(cinemaRepository.findByName(cinema.getName()))
                 .thenReturn(Optional.of(cinemaDb));
 
@@ -185,13 +198,14 @@ public class CinemaTest {
     }
 
     @Test
-    @DisplayName("should throw exception if can not find Cinema by Id in delete method")
-    public void test4() {
+    @DisplayName("should throw exception if cinema for to delete does not exist")
+    void test4A() {
+        // GIVEN
         var cinemaId = 1L;
 
+        // WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.empty());
-
 
         // THEN
         assertThatThrownBy(() -> cinemaService.deleteById(cinemaId))
@@ -199,15 +213,16 @@ public class CinemaTest {
     }
 
     @Test
-    @DisplayName("should be invoke only once")
-    public void test4a() {
+    @DisplayName("should delete cinema and invoke save method only once")
+    void test4B() {
+        // GIVEN
         var cinemaId = 1L;
         var cinema = getCinemaDb();
         cinema.setDeleted(true);
 
+        // WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.of(cinema));
-
 
         try {
             cinemaService.deleteById(cinemaId);
@@ -221,13 +236,14 @@ public class CinemaTest {
 
 
     @Test
-    @DisplayName("method should mark the given Cinema as deleted")
-    public void test4b() {
+    @DisplayName("should delete cinema and return correct status")
+    void test4C() {
+        // GIVEN
         var cinemaId = 1L;
         var cinema = getCinemaDb();
         cinema.setDeleted(false);
 
-
+        // WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.of(cinema));
 
@@ -237,13 +253,14 @@ public class CinemaTest {
             Assertions.fail("Unexpected error", e);
         }
 
-        Assertions.assertTrue(cinema.isDeleted(), "");
+        // THEN
+        Assertions.assertTrue(cinema.isDeleted(), "cinema has not been deleted");
     }
 
 
     @Test
-    @DisplayName("should return correct amount of found results")
-    public void test5() {
+    @DisplayName("should return correct number of elements on page in city")
+    void test5A() {
         // GIVEN
         var city = "mockedCity";
 
@@ -260,8 +277,8 @@ public class CinemaTest {
     }
 
     @Test
-    @DisplayName("should return incorrect amount of found results")
-    public void test5a() {
+    @DisplayName("should return incorrect number of elements on page in city")
+    void test5B() {
         // GIVEN
         var city = "mockedCity";
 
@@ -278,8 +295,8 @@ public class CinemaTest {
     }
 
     @Test
-    @DisplayName("should return result of cinema can not be empty")
-    public void test6a() {
+    @DisplayName("should return not empty cinema collection in city")
+    void test6A() {
         // GIVEN
         var city = "mockedCity";
         var resultSet = new HashSet<>(getCinemaList());
@@ -291,12 +308,12 @@ public class CinemaTest {
         var resultService = cinemaService.findByCity(city);
 
         // THEN
-        Assertions.assertNotNull(resultService, "Result set of Cinemas can not be null");
+        Assertions.assertNotNull(resultService, "result set of cinemas should not be null");
     }
 
     @Test
-    @DisplayName("should return empty set of Cinema")
-    public void test6b() {
+    @DisplayName("should return empty cinema collection in city")
+    void test6B() {
         // GIVEN
         var city = "mockedCity";
         var resultSet = Collections.<Cinema>emptySet();
@@ -312,33 +329,31 @@ public class CinemaTest {
     }
 
     @Test
-    @DisplayName("should return not empty set of Cinema")
-    public void test7a() {
+    @DisplayName("should return not empty cinema collection")
+    void test7A() {
         // GIVEN
-
         var resultSet = new HashSet<>(getCinemaList());
 
+        // WHEN
         when(cinemaRepository.findByAndDeleted(eq(false)))
                 .thenReturn(resultSet);
 
-        // WHEN
         var resultService = cinemaService.getAllCinemas();
 
         // THEN
-        Assertions.assertNotNull(resultService, "Result set of Cinemas can not be null");
+        Assertions.assertNotNull(resultService, "Result cinema collection should not be null");
     }
 
     @Test
-    @DisplayName("should return empty set of Cinema")
-    public void test7b() {
+    @DisplayName("should return empty cinema collection")
+    void test7B() {
         // GIVEN
-        var city = "mockedCity";
         var resultSet = Collections.<Cinema>emptySet();
 
+        // WHEN
         when(cinemaRepository.findByAndDeleted(eq(false)))
                 .thenReturn(resultSet);
 
-        // WHEN
         var resultService = cinemaService.getAllCinemas();
 
         // THEN

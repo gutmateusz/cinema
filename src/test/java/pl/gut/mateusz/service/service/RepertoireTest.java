@@ -40,7 +40,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class RepertoireTest {
+class RepertoireTest {
 
     @Mock
     private RepertoireRepository repertoireRepository;
@@ -56,44 +56,49 @@ public class RepertoireTest {
 
 
     @Test
-    @DisplayName("should throw exception if Movie does not exist")
-    public void test1A() {
+    @DisplayName("should throw exception if movie does not exist")
+    void test1A() {
+        // GIVEN
         var repertoire = getRepertoire();
         var movie = getMovie();
         repertoire.setMovie(movie);
 
+        // WHEN
         when(movieRepository.findByIdAndDeleted(eq(repertoire.getMovie().getId()), eq(false)))
                 .thenReturn(Optional.empty());
 
-        // WHEN THEN
+        // THEN
         assertThatThrownBy(() -> repertoireService.add(repertoire))
                 .isInstanceOf(NotFoundMovieException.class);
     }
 
     @Test
-    @DisplayName("should throw exception if CinemaHall does not exist")
-    public void test1B() {
+    @DisplayName("should throw exception if cinema hall does not exist")
+    void test1B() {
+        // GIVEN
         var repertoire = getRepertoire();
         var movie = getMovie();
         var cinemaHall = getCinemaHall();
         repertoire.setMovie(movie);
         repertoire.setCinemaHall(cinemaHall);
 
+        // WHEN
         when(movieRepository.findByIdAndDeleted(eq(repertoire.getMovie().getId()), eq(false)))
                 .thenReturn(Optional.of(movie));
 
         when(cinemaHallRepository.findByIdAndDeleted(eq(repertoire.getCinemaHall().getId()), eq(false)))
                 .thenReturn(Optional.empty());
 
-        // WHEN THEN
+        // THEN
         assertThatThrownBy(() -> repertoireService.add(repertoire))
                 .isInstanceOf(NotFoundCinemaHallException.class);
     }
 
 
     @Test
-    @DisplayName("should add Repertoire to the database")
-    public void test1C() {
+    @DisplayName("should add repertoire and check if method has been invoked")
+    void test1C() {
+        // GIVEN
         var repertoire = getRepertoire();
         var movie = getMovie();
         var cinemaHall = getCinemaHall();
@@ -101,6 +106,7 @@ public class RepertoireTest {
         repertoire.setMovie(movie);
         repertoire.setCinemaHall(cinemaHall);
 
+        // WHEN
         when(movieRepository.findByIdAndDeleted(eq(movie.getId()), eq(false)))
                 .thenReturn(Optional.of(movie));
 
@@ -125,12 +131,15 @@ public class RepertoireTest {
         } catch (NotValidRepertoireException | NotFoundMovieException | NotFoundCinemaHallException e) {
             Assertions.fail("Unexpected error", e);
         }
-        Assertions.assertTrue(executed[0], "Repertoire has not been saved");
+
+        // THEN
+        Assertions.assertTrue(executed[0], "repertoire has not been saved");
     }
 
     @Test
-    @DisplayName("should check if method has been invoked")
-    public void test1D() {
+    @DisplayName("should check if repertoire has has been added and save method has been invoked only once")
+    void test1D() {
+        // GIVEN
         var repertoire = getRepertoire();
         var movie = getMovie();
         var cinemaHall = getCinemaHall();
@@ -138,6 +147,7 @@ public class RepertoireTest {
         repertoire.setMovie(movie);
         repertoire.setCinemaHall(cinemaHall);
 
+        // WHEN
         when(movieRepository.findByIdAndDeleted(eq(movie.getId()), eq(false)))
                 .thenReturn(Optional.of(movie));
 
@@ -156,28 +166,33 @@ public class RepertoireTest {
             Assertions.fail("Unexpected error", e);
         }
 
+        // THEN
         Mockito.verify(repertoireRepository).save(any());
     }
 
     @Test
-    @DisplayName("should throw exception if Repertoire does not exist")
-    public void test2A() {
+    @DisplayName("should throw exception if repertoire does not exist")
+    void test2A() {
+        // GIVEN
         var repertoireId = 1L;
 
+        // WHEN
         when(repertoireRepository.findByIdAndDeleted(eq(repertoireId), eq(false)))
                 .thenReturn(Optional.empty());
 
-        // WHEN THEN
+        // THEN
         assertThatThrownBy(() -> repertoireService.getById(repertoireId))
                 .isInstanceOf(NotFoundRepertoireException.class);
     }
 
     @Test
-    @DisplayName("should return thr correct id")
-    public void test2B() {
+    @DisplayName("should return correct repertoire id")
+    void test2B() {
+        // GIVEN
         var repertoireId = 1L;
         var repertoireDb = getRepertoireDb();
 
+        // WHEN
         when(repertoireRepository.findByIdAndDeleted(eq(repertoireId), eq(false)))
                 .thenReturn(Optional.of(repertoireDb));
 
@@ -189,25 +204,30 @@ public class RepertoireTest {
             return;
         }
 
+        // THEN
         Assertions.assertEquals(repertoireId, repertoireResponse.getId());
     }
 
     @Test
-    @DisplayName("should throw exception if Repertoire by id does not exist")
-    public void test3A() {
+    @DisplayName("should throw exception if repertoire with id does not exist in update method")
+    void test3A() {
+        // GIVEN
         var repertoireId = 1L;
         var repertoire = getRepertoire();
 
+        // WHEN
         when(repertoireRepository.findByIdAndDeleted(eq(repertoireId), eq(false)))
                 .thenReturn(Optional.empty());
 
+        // THEN
         assertThatThrownBy(() -> repertoireService.update(repertoireId, repertoire))
                 .isInstanceOf(NotFoundRepertoireException.class);
     }
 
     @Test
-    @DisplayName("should throw exception if Repertoire already exists in the database")
-    public void test3D() {
+    @DisplayName("should throw exception if repertoire already exists in the database in update method")
+    void test3B() {
+        // GIVEN
         var repertoireId = 1L;
         var movie = getMovie();
         var cinemaHall = getCinemaHall();
@@ -217,6 +237,7 @@ public class RepertoireTest {
         repertoire.setCinemaHall(cinemaHall);
         var repertoireDb = getRepertoireDb();
 
+        // WHEN
         when(repertoireRepository.findByIdAndDeleted(eq(repertoireId), eq(false)))
                 .thenReturn(Optional.of(repertoire));
 
@@ -225,14 +246,15 @@ public class RepertoireTest {
                 eq(repertoire.getCinemaHall().getId()))
         ).thenReturn(Optional.of(repertoireDb));
 
+        // THEN
         assertThatThrownBy(() -> repertoireService.update(repertoireId, repertoire))
                 .isInstanceOf(NotValidRepertoireException.class);
-
     }
 
     @Test
-    @DisplayName("should update the Repertoire")
-    public void test4E() {
+    @DisplayName("should update repertoire and check if save method has been invoked only once")
+    void test3C() {
+        // GIVEN
         var repertoireId = 1L;
         var repertoireDb = getRepertoireDb();
         var movie = getMovie();
@@ -246,6 +268,7 @@ public class RepertoireTest {
         repertoire.setMovie(movie);
         repertoire.setCinemaHall(cinemaHall);
 
+        // WHEN
         when(repertoireRepository.findByIdAndDeleted(eq(repertoireId), eq(false)))
                 .thenReturn(Optional.of(repertoireDb));
 
@@ -260,7 +283,6 @@ public class RepertoireTest {
         when(cinemaHallRepository.findByIdAndDeleted(eq(cinemaHall.getId()), eq(false)))
                 .thenReturn(Optional.of(cinemaHall));
 
-
         try {
             repertoireService.update(repertoireId, repertoire);
         } catch (NotFoundCinemaHallException | NotFoundRepertoireException | NotValidRepertoireException | NotFoundMovieException e) {
@@ -268,27 +290,34 @@ public class RepertoireTest {
             return;
         }
 
+        // THEN
         Mockito.verify(repertoireRepository).save(repertoireDb);
     }
 
     @Test
-    @DisplayName("should throw exception if can not find Repertoire by id")
-    public void test5A() {
+    @DisplayName("should throw exception if movie with id does not exist in delete method")
+    void test4A() {
+        // GIVEN
         var repertoireId = 1L;
 
+        // WHEN
         when(repertoireRepository.findByIdAndDeleted(eq(repertoireId), eq(false)))
                 .thenReturn(Optional.empty());
 
+        // THEN
         assertThatThrownBy(() -> repertoireService.deleteById(repertoireId))
                 .isInstanceOf(NotFoundRepertoireException.class);
     }
 
     @Test
-    @DisplayName("should save delete in the database and check if repertoire is deleted")
-    public void test5B() {
+    @DisplayName("should delete repertoire and check if save method has been invoked only once and if" +
+            "repertoire is deleted")
+    void test4B() {
+        // GIVEN
         var repertoireId = 1L;
         var repertoire = getRepertoireDb();
 
+        // WHEN
         when(repertoireRepository.findByIdAndDeleted(eq(repertoireId), eq(false)))
                 .thenReturn(Optional.of(repertoire));
 
@@ -304,13 +333,15 @@ public class RepertoireTest {
     }
 
     @Test
-    @DisplayName("should return correct amount of elements in page")
-    public void tes6A() {
+    @DisplayName("should check returned repertoire number on page by movie is correct")
+    void tes5A() {
+        // GIVEN
         var movieId = 1L;
         List<Repertoire> repertoires = new ArrayList<>(getRepertoireSet());
         Pageable pageable = PageRequest.of(0, 10);
         Page<Repertoire> repertoirePage = new PageImpl<>(repertoires);
 
+        // WHEN
         when(repertoireRepository.findByMovie_IdAndDeleted(eq(movieId), eq(false), eq(pageable)))
                 .thenReturn(repertoirePage);
 
@@ -321,13 +352,15 @@ public class RepertoireTest {
     }
 
     @Test
-    @DisplayName("should return incorrect amount of elements in page")
-    public void tes6B() {
+    @DisplayName("should check returned repertoire number on page by movie is incorrect")
+    void tes5B() {
+        // GIVEN
         var movieId = 1L;
         List<Repertoire> repertoires = new ArrayList<>(getRepertoireSet());
         Pageable pageable = PageRequest.of(0, 10);
         Page<Repertoire> repertoirePage = new PageImpl<>(repertoires);
 
+        // WHEN
         when(repertoireRepository.findByMovie_IdAndDeleted(eq(movieId), eq(false), eq(pageable)))
                 .thenReturn(repertoirePage);
 
@@ -338,14 +371,16 @@ public class RepertoireTest {
     }
 
     @Test
-    @DisplayName("should return correct amount of element in method")
-    public void test7A() {
+    @DisplayName("should return correct repertoire number on page")
+    void test6A() {
+        // GIVEN
         LocalDate dateFrom = LocalDate.now().plusMonths(1);
         LocalDate dateTo = LocalDate.now();
         List<Repertoire> repertoires = new ArrayList<>(getRepertoireSet());
         Pageable pageable = PageRequest.of(0, 10);
         Page<Repertoire> repertoirePage = new PageImpl<>(repertoires);
 
+        // WHEN
         when(repertoireRepository.findByDataTimeStartAfterAndDataTimeStartBeforeAndDeleted(eq(dateFrom.atStartOfDay()),
                 eq(dateTo.atTime(LocalTime.MAX)), eq(false), eq(pageable)))
                 .thenReturn(repertoirePage);
@@ -357,14 +392,16 @@ public class RepertoireTest {
     }
 
     @Test
-    @DisplayName("should return incorrect amount of element in method")
-    public void test7B() {
+    @DisplayName("should return incorrect repertoire number on page")
+    void test6B() {
+        // GIVEN
         LocalDate dateFrom = LocalDate.now().plusMonths(1);
         LocalDate dateTo = LocalDate.now();
         List<Repertoire> repertoires = new ArrayList<>(getRepertoireSet());
         Pageable pageable = PageRequest.of(0, 10);
         Page<Repertoire> repertoirePage = new PageImpl<>(repertoires);
 
+        // WHEN
         when(repertoireRepository.findByDataTimeStartAfterAndDataTimeStartBeforeAndDeleted(eq(dateFrom.atStartOfDay()),
                 eq(dateTo.atTime(LocalTime.MAX)), eq(false), eq(pageable)))
                 .thenReturn(repertoirePage);
@@ -376,8 +413,8 @@ public class RepertoireTest {
     }
 
     @Test
-    @DisplayName("should return correct amount of element in method")
-    public void test18A() {
+    @DisplayName("should return correct repertoire number")
+    void test7A() {
         var movieId = 1L;
         LocalDate date = LocalDate.now().plusMonths(1);
         Set<Repertoire> repertoires = getRepertoireSet();
@@ -388,12 +425,12 @@ public class RepertoireTest {
 
         Set<Repertoire> repertoireSet = repertoireService.getByMovieIdAndDataTimeStartAndDeleted(movieId, date);
 
-    Assertions.assertEquals(4, repertoireSet.size());
+        Assertions.assertEquals(4, repertoireSet.size());
     }
 
     @Test
-    @DisplayName("should return incorrect amount of elements")
-    public void test1f() {
+    @DisplayName("should return incorrect repertoire number")
+    void test7B() {
         var movieId = 1L;
         LocalDate date = LocalDate.now().plusMonths(1);
         Set<Repertoire> repertoires = getRepertoireSet();
@@ -444,6 +481,4 @@ public class RepertoireTest {
                 .deleted(false)
                 .build();
     }
-
-
 }

@@ -1,18 +1,18 @@
 package pl.gut.mateusz.controller;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import pl.gut.mateusz.domain.dto.ApiErrorCodeEnum;
 import pl.gut.mateusz.domain.dto.ApiResponseDto;
 import pl.gut.mateusz.exception.NotFoundMovieException;
 import pl.gut.mateusz.mapper.apiresponse.ApiResponseMapperNotificator;
 import pl.gut.mateusz.service.AWSS3Service;
 
-
+@Slf4j
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/files")
@@ -24,7 +24,7 @@ public class AWSSController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/movies/{movieId}")
     public ResponseEntity<ApiResponseDto<String>> uploadPosterFile(@RequestPart(value = "file") final MultipartFile multipartFile,
-                                                   @PathVariable Long movieId)  {
+                                                                   @PathVariable Long movieId) {
         try {
             awsS3Service.uploadFile(multipartFile, movieId);
         } catch (NotFoundMovieException e) {
@@ -41,7 +41,7 @@ public class AWSSController {
         try {
             awsS3Service.removeFile(movieId);
         } catch (NotFoundMovieException e) {
-            return ApiResponseMapperNotificator.responseEntityException(e,                    HttpStatus.NOT_FOUND);
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
 
         return new ResponseEntity<>(HttpStatus.OK);

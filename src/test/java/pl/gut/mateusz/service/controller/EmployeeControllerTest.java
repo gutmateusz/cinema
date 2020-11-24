@@ -17,7 +17,7 @@ import pl.gut.mateusz.domain.dao.Employee;
 import pl.gut.mateusz.domain.dao.Role;
 import pl.gut.mateusz.domain.dto.CinemaDto;
 import pl.gut.mateusz.domain.dto.EmployeeDto;
-import pl.gut.mateusz.domain.enums.EmployeeRole;
+import pl.gut.mateusz.domain.dto.RoleDto;
 import pl.gut.mateusz.repository.CinemaRepository;
 import pl.gut.mateusz.repository.EmployeeRepository;
 import pl.gut.mateusz.repository.RoleRepository;
@@ -55,7 +55,7 @@ class EmployeeControllerTest {
 
 
     @Test
-    @DisplayName("should add Employee")
+    @DisplayName("should add employee")
     void test1A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -71,7 +71,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method add Employee")
+    @DisplayName("should throw exception if cinema does not exist in add employee method")
     void test1B() throws Exception {
         CinemaDto cinemaDto = CinemaDto.builder().id(1L).name("mockedName").build();
         EmployeeDto employeeDto = getEmployeeDto();
@@ -84,9 +84,8 @@ class EmployeeControllerTest {
                 .andExpect(status().is(404));
     }
 
-
     @Test
-    @DisplayName("should update Employee")
+    @DisplayName("should update employee")
     void test2A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -106,7 +105,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method update Employee")
+    @DisplayName("should throw exception if employee does not exist in update method")
     void test2B() throws Exception {
         mockMvc.perform(put("/api/employees/1")
                 .header("Authorization", TestUtils.JWT_SELLER)
@@ -116,7 +115,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should update Cinema for Employee")
+    @DisplayName("should update cinema for employee")
     void test3A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -134,24 +133,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method change Cinema For Employee if Cinema to update does not exist")
-    void test3B() throws Exception {
-        Cinema cinema = getCinema();
-        cinemaRepository.save(cinema);
-
-        Employee employee = getEmployee();
-        employeeRepository.save(employee);
-        employee.setCinema(cinema);
-        employeeRepository.save(employee);
-
-        mockMvc.perform(put("/api/employees/" + employee.getId() + "/cinemas/2")
-                .header("Authorization", TestUtils.JWT_ADMIN)
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().is(404));
-    }
-
-    @Test
-    @DisplayName("should return Employee by id")
+    @DisplayName("should update employee")
     void test4A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -168,9 +150,17 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method get Employee by id")
-    void test4B() throws Exception {
-        mockMvc.perform(get("/api/employees/1")
+    @DisplayName("should throw exception if cinema does not exist in method")
+    void test3B() throws Exception {
+        Cinema cinema = getCinema();
+        cinemaRepository.save(cinema);
+
+        Employee employee = getEmployee();
+        employeeRepository.save(employee);
+        employee.setCinema(cinema);
+        employeeRepository.save(employee);
+
+        mockMvc.perform(put("/api/employees/" + employee.getId() + "/cinemas/2")
                 .header("Authorization", TestUtils.JWT_ADMIN)
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(404));
@@ -178,7 +168,16 @@ class EmployeeControllerTest {
 
 
     @Test
-    @DisplayName("should return page of Employee by Cinema")
+    @DisplayName("should throw exception if employee does not exist in get method")
+    void test4B() throws Exception {
+        mockMvc.perform(get("/api/employees/1")
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().is(404));
+    }
+
+    @Test
+    @DisplayName("should return employee page by cinema")
     void test5A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -199,7 +198,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should return page of Employee")
+    @DisplayName("should return employee page")
     void test6A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -220,7 +219,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should change Employee password")
+    @DisplayName("should change employee password")
     void test7A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -239,7 +238,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by change Employee password")
+    @DisplayName("should throw exception if employee does not exist in change password method")
     void test7B() throws Exception {
         mockMvc.perform(put("/api/employees/password")
                 .param("password", "newMockedPassword")
@@ -248,7 +247,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should delete Employee by id")
+    @DisplayName("should delete employee")
     void test8A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -266,7 +265,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method delete Employee by id")
+    @DisplayName("should throw exception in delete employee")
     void test8B() throws Exception {
         mockMvc.perform(delete("/api/employees/1")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -275,7 +274,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should activate Employee by id")
+    @DisplayName("should activate employee")
     void test9A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -293,7 +292,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method activate Employee by id")
+    @DisplayName("should throw exception in method activate employee")
     void test9B() throws Exception {
         mockMvc.perform(put("/api/employees/1/activation")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -302,7 +301,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should deactivate Employee by id")
+    @DisplayName("should deactivate employee")
     void test10A() throws Exception {
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
@@ -320,7 +319,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method deactivate Employee by id")
+    @DisplayName("should throw exception in method deactivate")
     void test10B() throws Exception {
         mockMvc.perform(put("/api/employees/1/deactivation")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -329,15 +328,17 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should change Role of Employee")
+    @DisplayName("should change employee role")
     void test11A() throws Exception {
+        var managerRoleToChange = getManagerRole();
+
         Employee employee = getEmployee();
         employee.setDeleted(false);
         employeeRepository.save(employee);
 
-        Role employeeRole = Role.builder().name(EmployeeRole.EMPLOYEE.getStrName()).build();
+        Role employeeRole = Role.builder().name("ROLE_EMPLOYEE").build();
         roleRepository.save(employeeRole);
-        Role managerRole = Role.builder().name(EmployeeRole.MANAGER.getStrName()).build();
+        Role managerRole = Role.builder().name("ROLE_MANAGER").build();
         roleRepository.save(managerRole);
 
         Set<Role> roles = new HashSet<>();
@@ -348,14 +349,14 @@ class EmployeeControllerTest {
 
         mockMvc.perform(put("/api/employees/" + employee.getId() + "/role")
                 .contentType(MediaType.APPLICATION_JSON)
-                .param("role", String.valueOf(EmployeeRole.MANAGER))
                 .header("Authorization", TestUtils.JWT_ADMIN)
+                .content(objectMapper.writeValueAsBytes(managerRoleToChange))
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
 
     @Test
-    @DisplayName("should throw exception by method changeRole Employee")
+    @DisplayName("should throw exception if role does not exist in method change role")
     void test11B() throws Exception {
         mockMvc.perform(put("/api/employees/1/role")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -414,5 +415,9 @@ class EmployeeControllerTest {
                 .id(1L)
                 .name("mockedCinema")
                 .build();
+    }
+
+    private RoleDto getManagerRole() {
+        return RoleDto.builder().roleName("ROLE_MANAGER").build();
     }
 }

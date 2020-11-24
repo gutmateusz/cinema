@@ -34,12 +34,12 @@ public class PriceServiceImpl implements PriceService {
     private final RepertoireRepository repertoireRepository;
 
     @Override
-    public Price savePrice(Price price) {
+    public Price add(Price price) {
         return checkPriceInDb(price);
     }
 
     @Override
-    public Price getPriceById(Long priceId) throws NotFoundPriceException {
+    public Price getById(Long priceId) throws NotFoundPriceException {
         Optional<Price> optionalPrice = priceRepository.findByIdAndDeleted(priceId, false);
 
         return optionalPrice
@@ -47,13 +47,13 @@ public class PriceServiceImpl implements PriceService {
     }
 
     @Override
-    public Price updatePrice(Price price) {
+    public Price update(Price price) {
         return checkPriceInDb(price);
     }
 
     @Transactional
     @Override
-    public Set<Price> getPrices(ForeignCurrency currency, Long repertoireId) throws NotFoundRepertoireException, PriceNotFoundException {
+    public Set<Price> getByRepertoireId(ForeignCurrency currency, Long repertoireId) throws NotFoundRepertoireException, PriceNotFoundException {
         Repertoire repertoire = getRepertoire(repertoireId);
         Optional<Movie> optionalMovie = movieRepository.findByIdAndDeleted(repertoire.getMovie().getId(), false);
         Set<Price> prices;
@@ -68,7 +68,7 @@ public class PriceServiceImpl implements PriceService {
     }
 
     @Override
-    public void deletePrice(Long id) throws NotFoundPriceException {
+    public void delete(Long id) throws NotFoundPriceException {
         Price price = getPrice(id);
         price.setDeleted(true);
 

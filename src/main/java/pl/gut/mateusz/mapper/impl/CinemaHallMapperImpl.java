@@ -4,7 +4,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dao.CinemaHall;
-import pl.gut.mateusz.domain.dto.CinemaDto;
 import pl.gut.mateusz.domain.dto.CinemaHallDto;
 import pl.gut.mateusz.mapper.CinemaHallMapper;
 

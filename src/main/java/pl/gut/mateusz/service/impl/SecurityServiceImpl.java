@@ -31,12 +31,6 @@ public class SecurityServiceImpl implements SecurityService {
 
     @Override
     public boolean hasOwnAccessToAddress(Long userId) {
-      /*  String email = SecurityContextHolder.getContext().getAuthentication().getName();
-
-        Optional<Address> userAddresses = addressRepository.findByUsers_EmailAndDeleted(email, false);
-
-        return userAddresses.isPresent();*/
-
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<User> optionalUser = userRepository.findByEmailAndDeleted(email, false);
 
@@ -79,14 +73,13 @@ public class SecurityServiceImpl implements SecurityService {
     }
 
     @Override
-    public boolean hasAccessToLoyaltyCard(Long cardId) {
+    public boolean hasAccessToLoyaltyCard(Long customerId) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         Optional<User> optionalUser = userRepository.findByEmailAndDeleted(auth.getName(), false);
 
-        Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository.findByIdAndDeleted(cardId, false);
+        Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository.findByCustomer_IdAndDeleted(customerId, false);
 
         return optionalLoyaltyCard.isPresent() && optionalUser.isPresent()
                 && optionalLoyaltyCard.get().getCustomer().getId().equals(optionalUser.get().getId());
     }
-
 }

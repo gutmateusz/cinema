@@ -25,8 +25,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class SeatTest {
-
+class SeatTest {
 
     @Mock
     private TicketRepository ticketRepository;
@@ -34,34 +33,34 @@ public class SeatTest {
     @Mock
     private RepertoireRepository repertoireRepository;
 
-    @Spy
-    Set<SeatDto> seatDtoSet;
-
     @InjectMocks
     private SeatServiceImpl seatService;
 
     @Test
-    @DisplayName("should throw exception if Repertoire does not exist")
-    public void test1A() {
+    @DisplayName("should throw exception if repertoire does not exist")
+    void test1A() {
+        // GIVEN
         var repertoireId = 1L;
 
+        // WHEN
         when(repertoireRepository.findByIdAndDeleted(eq(repertoireId), eq(false)))
                 .thenReturn(Optional.empty());
 
-        // WHEN THEN
+        // THEN
         assertThatThrownBy(() -> seatService.takenSeats(repertoireId))
                 .isInstanceOf(NotFoundRepertoireException.class);
     }
 
     @Test
-    @DisplayName("should throw exception if Repertoire does not exist")
-    public void test1B() {
+    @DisplayName("should throw exception if repertoire does not exist")
+    void test1B() {
+        // GIVEN
         var repertoireId = 1L;
         var repertoire = getRepertoire();
         Set<Ticket> tickets = getTickets();
         SeatResponseDto responseDto;
 
-
+        // WHEN
         when(repertoireRepository.findByIdAndDeleted(eq(repertoireId), eq(false)))
                 .thenReturn(Optional.of(repertoire));
 
@@ -76,6 +75,7 @@ public class SeatTest {
             return;
         }
 
+        // THEN
         Assertions.assertEquals(3, responseDto.getTakenSeats().size());
     }
 
@@ -93,5 +93,4 @@ public class SeatTest {
                 Ticket.builder().id(3L).columnNo(3).rowNo(3).build()
         );
     }
-
 }

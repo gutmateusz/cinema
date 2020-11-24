@@ -12,11 +12,11 @@ import pl.gut.mateusz.exception.*;
 import pl.gut.mateusz.repository.*;
 import pl.gut.mateusz.service.TicketService;
 
-
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
+import static pl.gut.mateusz.service.impl.CustomerServiceImpl.CUSTOMER_DOES_NOT_EXIST_IN_DATABASE;
 import static pl.gut.mateusz.service.impl.EmployeeServiceImpl.EMPLOYEE_DOES_NOT_EXIST_IN_DATABASE;
 import static pl.gut.mateusz.service.impl.PriceServiceImpl.PRICE_DOES_NOT_EXIST_IN_DATABASE;
 import static pl.gut.mateusz.service.impl.RepertoireServiceImpl.REPERTOIRE_DOES_NOT_EXIST_IN_DATABASE;
@@ -132,7 +132,7 @@ public class TicketServiceImpl implements TicketService {
         Optional<Customer> optionalCustomer = customerRepository.findByEmailAndDeleted(email, false);
 
         return optionalCustomer
-                .orElseThrow(() -> new NotFoundCustomerException("CUST0MER_DOES_NOT_EXISTS"));
+                .orElseThrow(() -> new NotFoundCustomerException(CUSTOMER_DOES_NOT_EXIST_IN_DATABASE));
     }
 
     private Employee getLoggedSeller() throws NotFoundEmployeeException {
@@ -147,7 +147,7 @@ public class TicketServiceImpl implements TicketService {
         Optional<Customer> optionalCustomer = customerRepository.findByIdAndDeleted(customerId, false);
 
         if (optionalCustomer.isEmpty()) {
-            throw new NotFoundCustomerException(CustomerServiceImpl.CUSTOMER_DOES_NOT_EXIST_IN_DATABASE);
+            throw new NotFoundCustomerException(CUSTOMER_DOES_NOT_EXIST_IN_DATABASE);
         }
         return optionalCustomer.get();
     }

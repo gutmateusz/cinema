@@ -55,7 +55,7 @@ class RepertoireControllerTest {
     private ObjectMapper objectMapper;
 
     @Test
-    @DisplayName("should add Repertoire")
+    @DisplayName("should add repertoire")
     void test1A() throws Exception {
         Movie movie = movieRepository.save(getMovie());
         CinemaHall cinemaHall = cinemaHallRepository.save(getCinemaHall());
@@ -70,7 +70,7 @@ class RepertoireControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception if Movie does not exist during method add Repertoire")
+    @DisplayName("should throw exception if movie does not exist in method add")
     void test1B() throws Exception {
         CinemaHall cinemaHall = cinemaHallRepository.save(getCinemaHall());
         CinemaHallDto cinemaHallDto = getCinemaHallDto(cinemaHall.getId());
@@ -85,7 +85,7 @@ class RepertoireControllerTest {
 
 
     @Test
-    @DisplayName("should update Repertoire")
+    @DisplayName("should update repertoire")
     void test2A() throws Exception {
         Movie movie = movieRepository.save(getMovie());
         CinemaHall cinemaHall = cinemaHallRepository.save(getCinemaHall());
@@ -108,7 +108,7 @@ class RepertoireControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method update Repertoire")
+    @DisplayName("should throw exception if repertoire does not exist in method update")
     void test2B() throws Exception {
         Movie movie = movieRepository.save(getMovie());
         CinemaHall cinemaHall = cinemaHallRepository.save(getCinemaHall());
@@ -128,7 +128,7 @@ class RepertoireControllerTest {
     }
 
     @Test
-    @DisplayName("should return Repertoire by method get")
+    @DisplayName("should return repertoire by method get")
     void test3A() throws Exception {
         Movie movie = movieRepository.save(getMovie());
         CinemaHall cinemaHall = cinemaHallRepository.save(getCinemaHall());
@@ -144,7 +144,7 @@ class RepertoireControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method get Repertoire")
+    @DisplayName("should throw exception repertoire does not exist in method get")
     void test3B() throws Exception {
         mockMvc.perform(get("/api/repertoires/2")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -153,7 +153,7 @@ class RepertoireControllerTest {
     }
 
     @Test
-    @DisplayName("should delete Repertoire by id")
+    @DisplayName("should delete repertoire")
     void test4A() throws Exception {
         Movie movie = movieRepository.save(getMovie());
         CinemaHall cinemaHall = cinemaHallRepository.save(getCinemaHall());
@@ -169,7 +169,7 @@ class RepertoireControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception by method delete Repertoire ")
+    @DisplayName("should throw exception if repertoire does not exist in method delete")
     void test4B() throws Exception {
         mockMvc.perform(delete("/api/repertoires/1")
                 .header("Authorization", TestUtils.JWT_ADMIN)
@@ -178,7 +178,7 @@ class RepertoireControllerTest {
     }
 
     @Test
-    @DisplayName("should page of Repertoires")
+    @DisplayName("should return repertoire page")
     void test5A() throws Exception {
         Movie movie = movieRepository.save(getMovie());
         CinemaHall cinemaHall = cinemaHallRepository.save(getCinemaHall());
@@ -202,8 +202,8 @@ class RepertoireControllerTest {
     }
 
     @Test
-    @DisplayName("should return page of Repertoires by Movie id")
-     void test6A() throws Exception {
+    @DisplayName("should return repertoire page by movie")
+    void test6A() throws Exception {
         Movie movie = movieRepository.save(getMovie());
         CinemaHall cinemaHall = cinemaHallRepository.save(getCinemaHall());
         Set<Repertoire> repertoireSet = getRepertoireSet();
@@ -225,15 +225,20 @@ class RepertoireControllerTest {
     }
 
     @Test
-    @DisplayName("should return set of Repertoires by Movie id")
-    public void test7A() throws Exception {
-        var movieId = 1L;
+    @DisplayName("should return repertoire set by movie")
+    void test7A() throws Exception {
+        Movie movie = movieRepository.save(getMovie());
+        Set<Repertoire> repertoireSet = getRepertoireSet();
+        repertoireRepository.saveAll(repertoireSet);
 
-        mockMvc.perform(get("/api/repertoires/movies/" + movieId)
+        repertoireSet.forEach(repertoire -> {
+            repertoire.setMovie(movie);
+            repertoireRepository.save(repertoire);
+        });
+
+        mockMvc.perform(get("/api/repertoires/movies/" + movie.getId())
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Repertoire.builder()
-
-                        .build())))
+                .param("dateStart",LocalDate.now().toString()))
                 .andExpect(status().is(200));
     }
 

@@ -1,5 +1,6 @@
 package pl.gut.mateusz.service.service;
 
+import com.google.common.collect.Sets;
 import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -20,7 +21,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import pl.gut.mateusz.domain.dao.Cinema;
 import pl.gut.mateusz.domain.dao.Employee;
 import pl.gut.mateusz.domain.dao.Role;
-import pl.gut.mateusz.domain.enums.EmployeeRole;
 import pl.gut.mateusz.exception.NotFoundCinemaException;
 import pl.gut.mateusz.exception.NotFoundEmployeeException;
 import pl.gut.mateusz.exception.NotValidEmployeeException;
@@ -41,7 +41,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class EmployeeTest {
+class EmployeeTest {
 
     @Mock
     private EmployeeRepository employeeRepository;
@@ -50,43 +50,42 @@ public class EmployeeTest {
     private CinemaRepository cinemaRepository;
 
     @Mock
-    private RoleRepository roleRepository;
+    private PasswordEncoder passwordEncoder;
 
     @Mock
-    private PasswordEncoder passwordEncoder;
+    private RoleRepository roleRepository;
 
     @InjectMocks
     private EmployeeServiceImpl employeeService;
 
 
     @Test
-    @DisplayName("should throw exception if can not find Cinema")
-    public void test1A() {
-
-        // WHEN
+    @DisplayName("should throw exception if cinema for add method does not exist")
+    void test1A() {
+        // GIVEN
         var employee = getEmployee();
         var cinema = getCinema();
         employee.setCinema(cinema);
 
+        // WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(employee.getCinema().getId()), eq(false)))
                 .thenReturn(Optional.empty());
 
         // THEN
-        assertThatThrownBy(() -> employeeService.save(employee))
-                .isInstanceOf(NotFoundCinemaException.class);
+        assertThatThrownBy(() -> employeeService.add(employee)).isInstanceOf(NotFoundCinemaException.class);
     }
 
     @Test
-    @DisplayName("should throw exception if Employee already exists in the database")
-    public void test1B() {
-
-        // WHEN
+    @DisplayName("should throw exception if employee already exists")
+    void test1B() {
+        // GIVEN
         var employee = getEmployee();
         employee.setBirthDate(LocalDate.now().minusYears(20));
         employee.setDeleted(false);
         var cinema = getCinema();
         employee.setCinema(cinema);
 
+        // WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(employee.getCinema().getId()), eq(false)))
                 .thenReturn(Optional.of(cinema));
 
@@ -95,15 +94,13 @@ public class EmployeeTest {
         )).thenReturn(Optional.of(employee));
 
         // THEN
-        assertThatThrownBy(() -> employeeService.save(employee))
-                .isInstanceOf(NotValidEmployeeException.class);
+        assertThatThrownBy(() -> employeeService.add(employee)).isInstanceOf(NotValidEmployeeException.class);
     }
 
     @Test
-    @DisplayName("should has been invoked only once")
-    public void test1C() {
-
-        // WHEN
+    @DisplayName("should add employee and execute method")
+    void test1C() {
+        // GIVEN
         var employee = getEmployee();
         employee.setBirthDate(LocalDate.now().minusYears(20));
         employee.setDeleted(true);
@@ -111,13 +108,13 @@ public class EmployeeTest {
         employee.setCinema(cinema);
         employee.setPassword(passwordEncoder.encode("mockedPassword"));
 
+        // WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(employee.getCinema().getId()), eq(false)))
                 .thenReturn(Optional.of(cinema));
 
         when(employeeRepository.findByNameAndSurnameAndBirthDateAndEmail(
                 eq(employee.getName()), eq(employee.getSurname()), eq(employee.getBirthDate()), eq(employee.getEmail())
         )).thenReturn(Optional.of(employee));
-
 
         boolean[] executed = new boolean[]{false};
         doAnswer(invocation -> {
@@ -127,34 +124,38 @@ public class EmployeeTest {
         }).when(employeeRepository).save(any());
 
         try {
-            employeeService.save(employee);
+            employeeService.add(employee);
         } catch (NotValidEmployeeException | NotFoundCinemaException e) {
             Assertions.fail("Unexpected error", e);
         }
 
-        Assertions.assertTrue(executed[0], "Employee has not been added");
+        // THEN
+        Assertions.assertTrue(executed[0], "employee has not been added");
     }
 
     @Test
-    @DisplayName("should throw exception if Employee does not exist")
-    public void test2A() {
+    @DisplayName("should throw exception if employee does not exist")
+    void test2A() {
+        // GIVEN
         var employeeId = 1L;
 
+        // WHEN
         when(employeeRepository.findByIdAndDeleted(eq(employeeId), eq(false)))
                 .thenReturn(Optional.empty());
 
-        // WHEN THEN
+        // THEN
         assertThatThrownBy(() -> employeeService.getById(employeeId))
                 .isInstanceOf(NotFoundEmployeeException.class);
-
     }
 
     @Test
-    @DisplayName("should return correct Employee")
-    public void test2B() {
+    @DisplayName("should return correct employee")
+    void test2B() {
+        // GIVEN
         var employeeId = 1L;
         var employee = getEmployee();
 
+        // WHEN
         when(employeeRepository.findByIdAndDeleted(eq(employeeId), eq(false)))
                 .thenReturn(Optional.of(employee));
 
@@ -166,67 +167,43 @@ public class EmployeeTest {
             return;
         }
 
+        // THEN
         Assertions.assertEquals(expectedEmployee, employee);
     }
 
     @Test
-    @DisplayName("should throw exception if an email already exist in the database")
-    public void test3A() {
+    @DisplayName("should throw exception if another employee is assignedto this e-mail")
+    void test3A() {
+        // GIVEN
         var employeeId = 1L;
         var employee = getEmployee();
         var employeeDb = getEmployeeDb();
 
+        // WHEN
         when(employeeRepository.findByIdAndDeleted(eq(employeeId), eq(false)))
                 .thenReturn(Optional.of(employeeDb));
 
         when(employeeRepository.findByEmailAndDeleted(eq(employee.getEmail()), eq(false)))
                 .thenReturn(Optional.of(new Employee()));
 
-
-        // WHEN THEN
+        // THEN
         assertThatThrownBy(() -> employeeService.update(employeeId, employee))
                 .isInstanceOf(NotValidEmployeeException.class);
     }
 
     @Test
-    @DisplayName("should throw exception if Employee already exists")
-    public void test3B() {
+    @DisplayName("should update employee and execute method")
+    void test3B() {
+        // GIVEN
         var employeeId = 1L;
         var employee = getEmployee();
         var employeeDb = getEmployeeDb();
 
+        // WHEN
         when(employeeRepository.findByIdAndDeleted(eq(employeeId), eq(false)))
                 .thenReturn(Optional.of(employeeDb));
 
         when(employeeRepository.findByEmailAndDeleted(eq(employee.getEmail()), eq(false)))
-                .thenReturn(Optional.empty());
-
-        when(employeeRepository
-                .findByNameAndSurnameAndBirthDateAndEmail(eq(employee.getName()), eq(employee.getSurname())
-                        , eq(employee.getBirthDate()), eq(employee.getEmail())))
-                .thenReturn(Optional.of(new Employee()));
-
-        // WHEN THEN
-        assertThatThrownBy(() -> employeeService.update(employeeId, employee))
-                .isInstanceOf(NotValidEmployeeException.class);
-    }
-
-    @Test
-    @DisplayName("should update Employee")
-    public void test3C() {
-        var employeeId = 1L;
-        var employee = getEmployee();
-        var employeeDb = getEmployeeDb();
-
-        when(employeeRepository.findByIdAndDeleted(eq(employeeId), eq(false)))
-                .thenReturn(Optional.of(employeeDb));
-
-        when(employeeRepository.findByEmailAndDeleted(eq(employee.getEmail()), eq(false)))
-                .thenReturn(Optional.empty());
-
-        when(employeeRepository
-                .findByNameAndSurnameAndBirthDateAndEmail(eq(employee.getName()), eq(employee.getSurname())
-                        , eq(employee.getBirthDate()), eq(employee.getEmail())))
                 .thenReturn(Optional.empty());
 
         boolean[] executed = new boolean[]{false};
@@ -238,99 +215,94 @@ public class EmployeeTest {
 
         try {
             employeeService.update(employeeId, employee);
-        } catch (NotFoundEmployeeException | NotFoundCinemaException | NotValidEmployeeException e) {
+        } catch (NotFoundEmployeeException | NotValidEmployeeException e) {
             Assertions.fail("Unexpected error", e);
         }
 
-        Assertions.assertTrue(executed[0], "Employee has not been updated");
+        // THEN
+        Assertions.assertTrue(executed[0], "employee has not been updated");
     }
 
     @Test
-    @DisplayName("should return correct amount of elements in Page")
-    public void test4A() {
+    @DisplayName("should return correct elements number on employee page in cinema")
+    void test4A() {
+        // GIVEN
         var cinemaId = 1L;
         List<Employee> employeeList = Lists.newArrayList(getEmployeeSet());
         Page<Employee> foundPage = new PageImpl<>(employeeList);
         Pageable pageable = PageRequest.of(0, 10);
 
+        // WHEN
         when(employeeRepository.findByCinema_IdAndDeleted(eq(cinemaId), eq(false), any()))
                 .thenReturn(foundPage);
 
-        //WHEN
         Page<Employee> foundResult = employeeService.getEmployeesByCinema(cinemaId, pageable);
 
+        // THEN
         Assertions.assertEquals(3, foundResult.getSize());
     }
 
 
     @Test
-    @DisplayName("should return incorrect amount of the elements")
-    public void test4B() {
+    @DisplayName("should return wrong number of employees on page in cinema")
+    void test4B() {
+        // GIVEN
         var cinemaId = 1L;
         List<Employee> employeeList = Lists.newArrayList(getEmployeeSet());
         Page<Employee> foundPage = new PageImpl<>(employeeList);
         Pageable pageable = PageRequest.of(0, 10);
 
+        // WHEN
         when(employeeRepository.findByCinema_IdAndDeleted(eq(cinemaId), eq(false), any()))
                 .thenReturn(foundPage);
 
-        //WHEN
         Page<Employee> foundResult = employeeService.getEmployeesByCinema(cinemaId, pageable);
 
+        // THEN
         Assertions.assertNotEquals(30, foundResult.getSize());
     }
 
     @Test
-    @DisplayName("should return correct amount of elements")
-    public void test5A() {
+    @DisplayName("should return correct number of employees on page")
+    void test5A() {
+        // GIVEN
         List<Employee> employeeList = Lists.newArrayList(getEmployeeSet());
         Page<Employee> foundPage = new PageImpl<>(employeeList);
         Pageable pageable = PageRequest.of(0, 10);
 
+        // WHEN
         when(employeeRepository.findByAndDeleted(eq(false), any()))
                 .thenReturn(foundPage);
 
-        //WHEN
         Page<Employee> foundResult = employeeService.getEmployeePage(pageable);
 
+        // THEN
         Assertions.assertEquals(3, foundResult.getSize());
     }
 
     @Test
-    @DisplayName("should return correct amount of elements")
-    public void test5() {
+    @DisplayName("should return wrong number of employees in collection")
+    void test5B() {
+        // GIVEN
         List<Employee> employeeList = Lists.newArrayList(getEmployeeSet());
         Page<Employee> foundPage = new PageImpl<>(employeeList);
         Pageable pageable = PageRequest.of(0, 10);
 
+        // WHEN
         when(employeeRepository.findByAndDeleted(eq(false), any()))
                 .thenReturn(foundPage);
 
-        //WHEN
         Page<Employee> foundResult = employeeService.getEmployeePage(pageable);
 
-        Assertions.assertEquals(3, foundResult.getSize());
-    }
-
-    @Test
-    @DisplayName("should return incorrect amount of elements")
-    public void test5B() {
-        List<Employee> employeeList = Lists.newArrayList(getEmployeeSet());
-        Page<Employee> foundPage = new PageImpl<>(employeeList);
-        Pageable pageable = PageRequest.of(0, 10);
-
-        when(employeeRepository.findByAndDeleted(eq(false), any()))
-                .thenReturn(foundPage);
-
-        //WHEN
-        Page<Employee> foundResult = employeeService.getEmployeePage(pageable);
-
+        // THEN
         Assertions.assertNotEquals(30, foundResult.getSize());
     }
 
     @Test
-    @DisplayName("should change password and invoked only once")
-    public void test6A() {
+    @DisplayName("should change password and check if save method has been invoked only once and if " +
+            "new password is different form old password")
+    void test6A() {
+        // GIVEN
         var passwordToChange = "mockedPassword2";
         var employee = getEmployee();
 
@@ -340,6 +312,7 @@ public class EmployeeTest {
         when(securityMock.getAuthentication()).thenReturn(mockAuthentication);
         SecurityContextHolder.setContext(securityMock);
 
+        // WHEN
         when(employeeRepository.findByEmailAndDeleted(any(), eq(false)))
                 .thenReturn(Optional.of(employee));
 
@@ -349,18 +322,21 @@ public class EmployeeTest {
             fail("Unexpected exception", e);
         }
 
+        // THEN
         Mockito.verify(employeeRepository).save(eq(employee));
         Assertions.assertNotEquals(passwordToChange, employee.getPassword());
     }
 
     @Test
-    @DisplayName("should return correct Cinema after change")
-    public void tes7A() {
+    @DisplayName("should return correct cinema after change")
+    void tes7A() {
+        // GIVEN
         var employeeId = 1L;
         var employee = getEmployee();
         var cinemaId = 1L;
         var cinema = getCinema();
 
+        // WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.of(cinema));
 
@@ -373,17 +349,20 @@ public class EmployeeTest {
             fail("Unexpected exception", e);
         }
 
+        // THEN
         Assertions.assertEquals(cinema, employee.getCinema());
     }
 
     @Test
-    @DisplayName("should return null after Cinema change")
-    public void tes7B() {
+    @DisplayName("should not return cinema as null")
+    void tes7B() {
+        // GIVEN
         var employeeId = 1L;
         var employee = getEmployee();
         var cinemaId = 1L;
         var cinema = getCinema();
 
+        // WHEN
         when(cinemaRepository.findByIdAndDeleted(eq(cinemaId), eq(false)))
                 .thenReturn(Optional.of(cinema));
 
@@ -396,16 +375,19 @@ public class EmployeeTest {
             fail("Unexpected exception", e);
         }
 
+        // THEN
         Assertions.assertNotEquals(null, employee.getCinema());
     }
 
     @Test
-    @DisplayName("should return correct state of Employee after delete")
-    public void tes8A() {
+    @DisplayName("should delete employee and check if cinema is null, isDeleted is true and " +
+            "is not activated by manager")
+    void tes8A() {
+        // GIVEN
         var employeeId = 1L;
         var employee = getEmployee();
 
-
+        // WHEN
         when(employeeRepository.findByIdAndDeleted(eq(employeeId), eq(false)))
                 .thenReturn(Optional.of(employee));
 
@@ -415,18 +397,20 @@ public class EmployeeTest {
             fail("Unexpected exception", e);
         }
 
+        // THEN
         Assertions.assertNull(employee.getCinema());
         Assertions.assertTrue(employee.isDeleted());
         Assertions.assertFalse(employee.isActivatedByManager());
     }
 
     @Test
-    @DisplayName("should invoke the method only once")
-    public void tes8B() {
+    @DisplayName("should delete employee and check if method has been executed")
+    void tes8B() {
+        // GIVEN
         var employeeId = 1L;
         var employee = getEmployee();
 
-
+        // WHEN
         when(employeeRepository.findByIdAndDeleted(eq(employeeId), eq(false)))
                 .thenReturn(Optional.of(employee));
 
@@ -443,15 +427,18 @@ public class EmployeeTest {
             fail("Unexpected exception", e);
         }
 
-        Assertions.assertTrue(executed[0], "Employee has not been deleted");
+        // THEN
+        Assertions.assertTrue(executed[0], "employee has not been deleted");
     }
 
     @Test
-    @DisplayName("should return correct state after activation by manager")
-    public void test9A() {
+    @DisplayName("should check if employee is not blocked and if it is activated by manager")
+    void test9A() {
+        // GIVEN
         var employeeId = 1L;
         var employee = getEmployee();
 
+        // WHEN
         when(employeeRepository.findByIdAndDeleted(eq(employeeId), eq(false)))
                 .thenReturn(Optional.of(employee));
 
@@ -461,16 +448,19 @@ public class EmployeeTest {
             fail("Unexpected exception", e);
         }
 
+        // THEN
         Assertions.assertFalse(employee.isBlocked());
         Assertions.assertTrue(employee.isActivatedByManager());
     }
 
     @Test
-    @DisplayName("should return correct state after deactivation by manager")
-    public void test10() {
+    @DisplayName("should check if employee is blocked and if is not activated by manager")
+    void test10A() {
+        // GIVEN
         var employeeId = 1L;
         var employee = getEmployee();
 
+        // WHEN
         when(employeeRepository.findByIdAndDeleted(eq(employeeId), eq(false)))
                 .thenReturn(Optional.of(employee));
 
@@ -480,29 +470,36 @@ public class EmployeeTest {
             fail("Unexpected exception", e);
         }
 
+        // THEN
         Assertions.assertTrue(employee.isBlocked());
         Assertions.assertFalse(employee.isActivatedByManager());
     }
 
     @Test
-    @DisplayName("should check if method change role")
-    public void test11() {
+    @DisplayName("should check if employee roles are not null")
+    void test11A() {
+        // GIVEN
         var employeeId = 1L;
-        var roleName = EmployeeRole.EMPLOYEE;
+        var roleName = "ROLE_SELLER";
         var employee = getEmployee();
-        var role = getRole();
+        var seller = getSellerRole();
+        var role = getEmployeeRole();
+        employee.setRoles(Sets.newHashSet(role));
 
+        // WHEN
         when(employeeRepository.findByIdAndDeleted(eq(employeeId), eq(false)))
                 .thenReturn(Optional.of(employee));
 
-        when(roleRepository.findByName(roleName.getStrName()))
-                .thenReturn(Optional.of(role));
+        when(roleRepository.findByName(eq(roleName)))
+                .thenReturn(Optional.of(seller));
 
         try {
             employeeService.changeRole(employeeId, roleName);
         } catch (NotFoundEmployeeException e) {
             fail("Unexpected exception", e);
         }
+
+        // THEN
         Assertions.assertNotNull(employee.getRoles());
     }
 
@@ -524,8 +521,12 @@ public class EmployeeTest {
                 .build();
     }
 
-    private Role getRole() {
-        return Role.builder().id(1L).name(EmployeeRole.EMPLOYEE.getStrName()).build();
+    private Role getEmployeeRole() {
+        return Role.builder().id(1L).name("ROLE_EMPLOYEE").build();
+    }
+
+    private Role getSellerRole() {
+        return Role.builder().id(2L).name("ROLE_SELLER").build();
     }
 
     private Set<Employee> getEmployeeSet() {

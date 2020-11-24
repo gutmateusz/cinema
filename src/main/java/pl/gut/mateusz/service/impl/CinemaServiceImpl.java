@@ -23,7 +23,7 @@ public class CinemaServiceImpl implements CinemaService {
     private final CinemaRepository cinemaRepository;
 
     @Override
-    public Cinema save(Cinema cinema) throws NotValidCinemaException {
+    public Cinema add(Cinema cinema) throws NotValidCinemaException {
         Cinema cinemaToReturn = resolveOrGetCinema(cinema);
 
         return cinemaRepository.save(cinemaToReturn);
@@ -36,7 +36,6 @@ public class CinemaServiceImpl implements CinemaService {
         return optionalCinema
                 .orElseThrow(() -> new NotFoundCinemaException(CINEMA_DOES_NOT_EXIST_IN_DATABASE));
     }
-
 
     @Override
     public Cinema update(Long cinemaId, Cinema cinema) throws NotFoundCinemaException, NotValidCinemaException {

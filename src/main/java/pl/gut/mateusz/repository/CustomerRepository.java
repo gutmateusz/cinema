@@ -11,12 +11,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 public interface CustomerRepository extends JpaRepository<Customer, Long> {
     Optional<Customer> findByIdAndDeleted(Long id, boolean deleted);
 
-    @Query("FROM Customer WHERE id = ?1 AND deleted = 0")
+    @Query("FROM Customer WHERE id = ?1 AND deleted = false")
     Customer findByIdNotDeleted(Long id);
 
     Optional<Customer> findByNameAndSurnameAndBirthDateAndEmail(String name, String surname,

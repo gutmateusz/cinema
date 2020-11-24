@@ -12,15 +12,18 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import pl.gut.mateusz.domain.dao.Customer;
-import pl.gut.mateusz.domain.dao.Movie;
-import pl.gut.mateusz.repository.CustomerRepository;
-import pl.gut.mateusz.repository.MovieRepository;
-import pl.gut.mateusz.repository.TicketRepository;
+import pl.gut.mateusz.domain.dao.*;
+import pl.gut.mateusz.domain.enums.Genre;
+import pl.gut.mateusz.repository.*;
+import pl.gut.mateusz.service.TestUtils;
 
+
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -38,6 +41,12 @@ class StatisticsControllerTest {
     private CustomerRepository customerRepository;
 
     @Autowired
+    private CinemaRepository cinemaRepository;
+
+    @Autowired
+    private CinemaHallRepository cinemaHallRepository;
+
+    @Autowired
     private MovieRepository movieRepository;
 
     @Autowired
@@ -50,11 +59,11 @@ class StatisticsControllerTest {
     @Test
     @DisplayName("should return profitable Customers")
     void test1A() throws Exception {
-        mockMvc.perform(post("/api/profitable/customers")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
 
-                        .build())))
+        mockMvc.perform(get("/api/profitable/customers")
+                .header("Authorization", TestUtils.JWT_ADMIN)
+                .contentType(MediaType.APPLICATION_JSON))
+
                 .andExpect(status().is(200));
     }
 
@@ -63,9 +72,7 @@ class StatisticsControllerTest {
     void test2A() throws Exception {
         mockMvc.perform(post("/api/profitable/genres")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Customer.builder()
-                        //zwraca interfejs
-                        .build())))
+        )
                 .andExpect(status().is(200));
     }
 
@@ -74,9 +81,8 @@ class StatisticsControllerTest {
     void test3A() throws Exception {
         mockMvc.perform(post("/api/profitable/movies")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Movie.builder()
-                        //zwraca interfejs
-                        .build())))
+
+        )
                 .andExpect(status().is(200));
     }
 
@@ -85,9 +91,7 @@ class StatisticsControllerTest {
     void test4A() throws Exception {
         mockMvc.perform(post("/api/profitable/months")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Movie.builder()
-                        //zwraca interfejs
-                        .build())))
+        )
                 .andExpect(status().is(200));
     }
 
@@ -96,9 +100,7 @@ class StatisticsControllerTest {
     void test5A() throws Exception {
         mockMvc.perform(post("/api/profitable/premiers")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsBytes(Movie.builder()
-
-                        .build())))
+        )
                 .andExpect(status().is(200));
     }
 
@@ -111,6 +113,10 @@ class StatisticsControllerTest {
         );
     }
 
+    private Customer getCustomer() {
+        return Customer.builder().build();
+    }
+
     private List<Movie> getMovieList() {
         return List.of(
                 Movie.builder().id(1L).releaseDate(LocalDate.now().minusMonths(12)).build(),
@@ -118,5 +124,38 @@ class StatisticsControllerTest {
                 Movie.builder().id(3L).releaseDate(LocalDate.now().minusMonths(10)).build(),
                 Movie.builder().id(4L).releaseDate(LocalDate.now().minusMonths(9)).build()
         );
+    }
+
+    private CinemaHall getCinemaHall() {
+        return CinemaHall.builder()
+                .name("mockedCinemaHall")
+                .height(5)
+                .height(5)
+                .build();
+    }
+
+    private Movie getMovie() {
+        return Movie.builder()
+                .title("title")
+                .price(new BigDecimal("50"))
+                .description("description")
+                .movieUrl("https://www.youtube.com/watch?v=mocked1")
+                .posterUrl("www.movie-post.com")
+                .genre(Genre.ACTION)
+                .releaseDate(LocalDate.now().minusYears(1))
+                .duration(90)
+                .build();
+    }
+
+    private Repertoire getRepertoire() {
+        return Repertoire.builder()
+                .dataTimeStart(LocalDateTime.now().minusDays(1))
+                .build();
+    }
+
+    private Cinema getCinema() {
+        return Cinema.builder()
+                .name("CinemaMock")
+                .build();
     }
 }
