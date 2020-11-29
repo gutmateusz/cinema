@@ -2,6 +2,8 @@ package pl.gut.mateusz.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import pl.gut.mateusz.domain.dao.Cinema;
+import pl.gut.mateusz.domain.dao.CinemaHall;
 import pl.gut.mateusz.domain.dao.Repertoire;
 import pl.gut.mateusz.domain.dao.Ticket;
 import pl.gut.mateusz.domain.dto.SeatDto;

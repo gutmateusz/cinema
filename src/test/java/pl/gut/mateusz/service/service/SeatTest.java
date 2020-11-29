@@ -6,11 +6,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pl.gut.mateusz.domain.dao.CinemaHall;
 import pl.gut.mateusz.domain.dao.Repertoire;
 import pl.gut.mateusz.domain.dao.Ticket;
-import pl.gut.mateusz.domain.dto.SeatDto;
 import pl.gut.mateusz.domain.dto.SeatResponseDto;
 import pl.gut.mateusz.exception.NotFoundRepertoireException;
 import pl.gut.mateusz.repository.RepertoireRepository;
@@ -52,7 +51,7 @@ class SeatTest {
     }
 
     @Test
-    @DisplayName("should throw exception if repertoire does not exist")
+    @DisplayName("should return number of taken seats")
     void test1B() {
         // GIVEN
         var repertoireId = 1L;
@@ -83,6 +82,7 @@ class SeatTest {
         return Repertoire
                 .builder()
                 .id(1L)
+                .cinemaHall(getCinemaHall())
                 .build();
     }
 
@@ -93,4 +93,8 @@ class SeatTest {
                 Ticket.builder().id(3L).columnNo(3).rowNo(3).build()
         );
     }
+
+  private CinemaHall getCinemaHall(){
+        return CinemaHall.builder().width(10).height(10).build();
+  }
 }
