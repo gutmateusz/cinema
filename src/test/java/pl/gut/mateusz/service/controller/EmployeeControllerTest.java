@@ -17,6 +17,7 @@ import pl.gut.mateusz.domain.dao.Employee;
 import pl.gut.mateusz.domain.dao.Role;
 import pl.gut.mateusz.domain.dto.CinemaDto;
 import pl.gut.mateusz.domain.dto.EmployeeDto;
+import pl.gut.mateusz.domain.dto.PasswordDto;
 import pl.gut.mateusz.domain.dto.RoleDto;
 import pl.gut.mateusz.repository.CinemaRepository;
 import pl.gut.mateusz.repository.EmployeeRepository;
@@ -98,7 +99,7 @@ class EmployeeControllerTest {
         employeeDto.setName("newMockedName");
 
         mockMvc.perform(put("/api/employees/" + employee.getId())
-                .header("Authorization", TestUtils.JWT_SELLER)
+                .header("Authorization", TestUtils.JWT_ADMIN)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsBytes(employeeDto)))
                 .andExpect(status().is(200));
@@ -108,7 +109,7 @@ class EmployeeControllerTest {
     @DisplayName("should throw exception if employee does not exist in update method")
     void test2B() throws Exception {
         mockMvc.perform(put("/api/employees/1")
-                .header("Authorization", TestUtils.JWT_SELLER)
+                .header("Authorization", TestUtils.JWT_ADMIN)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsBytes(getEmployeeDto())))
                 .andExpect(status().is(404));
@@ -145,7 +146,8 @@ class EmployeeControllerTest {
 
         mockMvc.perform(put("/api/employees/" + employee.getId())
                 .header("Authorization", TestUtils.JWT_ADMIN)
-                .contentType(MediaType.APPLICATION_JSON))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsBytes(getEmployeeDto())))
                 .andExpect(status().is(200));
     }
 
@@ -221,6 +223,8 @@ class EmployeeControllerTest {
     @Test
     @DisplayName("should change employee password")
     void test7A() throws Exception {
+        PasswordDto passwordDto = PasswordDto.builder().password("mockedPassword").build();
+
         Cinema cinema = getCinema();
         cinemaRepository.save(cinema);
 
@@ -233,16 +237,19 @@ class EmployeeControllerTest {
         mockMvc.perform(put("/api/employees/password")
                 .header("Authorization", TestUtils.JWT_EMPLOYEE)
                 .param("password", "newMockedPassword")
-                .contentType(MediaType.APPLICATION_JSON))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsBytes(passwordDto)))
                 .andExpect(status().is(200));
     }
 
     @Test
     @DisplayName("should throw exception if employee does not exist in change password method")
     void test7B() throws Exception {
+        PasswordDto passwordDto = PasswordDto.builder().password("mockedPassword").build();
         mockMvc.perform(put("/api/employees/password")
                 .param("password", "newMockedPassword")
-                .contentType(MediaType.APPLICATION_JSON))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsBytes(passwordDto)))
                 .andExpect(status().is(404));
     }
 
@@ -336,9 +343,9 @@ class EmployeeControllerTest {
         employee.setDeleted(false);
         employeeRepository.save(employee);
 
-        Role employeeRole = Role.builder().name("ROLE_EMPLOYEE").build();
+        Role employeeRole = Role.builder().name("EMPLOYEE").build();
         roleRepository.save(employeeRole);
-        Role managerRole = Role.builder().name("ROLE_MANAGER").build();
+        Role managerRole = Role.builder().name("MANAGER").build();
         roleRepository.save(managerRole);
 
         Set<Role> roles = new HashSet<>();
@@ -393,6 +400,7 @@ class EmployeeControllerTest {
                         .name("mockedName1")
                         .surname("mockedSurname1")
                         .email("mockedEmail1@gmail.com")
+                        .birthDate(LocalDate.now().minusYears(20))
                         .password("mockedPassword")
                         .build(),
 
@@ -400,12 +408,16 @@ class EmployeeControllerTest {
                         .name("mockedName2")
                         .surname("mockedSurname2")
                         .email("mockedEmail2@gmail.com")
+                        .birthDate(LocalDate.now().minusYears(21))
+                        .password("mockedPassword")
                         .build(),
 
                 Employee.builder()
                         .name("mockedName3")
                         .surname("mockedSurname4")
                         .email("mockedEmail3@gmail.com")
+                        .birthDate(LocalDate.now().minusYears(22))
+                        .password("mockedPassword")
                         .build()
         );
     }

@@ -110,8 +110,7 @@ class MovieControllerTest {
                 .andExpect(status().is(404))
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.error.msg").exists())
-                .andExpect(jsonPath("$.error.msg").value("Movie does not exist in database"))
-                .andExpect(jsonPath("$.error.apiErrorCode").value("API_ERROR_CODE_00001"));
+                .andExpect(jsonPath("$.error.msg").value("Movie does not exist in database"));
     }
 
     @Test
