@@ -51,7 +51,7 @@ public class PriceServiceImpl implements PriceService {
         return checkPriceInDb(price);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = {NotFoundRepertoireException.class, PriceNotFoundException.class})
     @Override
     public Set<Price> getByRepertoireId(ForeignCurrency currency, Long repertoireId) throws NotFoundRepertoireException, PriceNotFoundException {
         Repertoire repertoire = getRepertoire(repertoireId);

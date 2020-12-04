@@ -19,19 +19,21 @@ public interface CustomerService {
     @CachePut(cacheNames = "customer", key = "#customerId")
     Customer update(Long customerId, Customer customer) throws NotValidCustomerException, NotFoundCustomerException, NotValidAgeUserException, NotAgreedCustomerException;
 
-    @Cacheable(cacheNames = "customer", key = "#id")
-    Customer getById(Long id) throws NotFoundCustomerException;
+    @Cacheable(cacheNames = "customer", key = "#customerId")
+    Customer getById(Long customerId) throws NotFoundCustomerException;
 
     Customer getCurrent() throws NotFoundCustomerException;
 
     Page<Customer> getCustomerPage(Pageable pageable);
 
-    @CacheEvict(cacheNames = "customer", key = "#id")
-    void deleteById(Long id) throws NotFoundCustomerException;
+    @CacheEvict(cacheNames = "customer", key = "#customerId")
+    void deleteById(Long customerId) throws NotFoundCustomerException;
 
     void activate(String activationCode);
 
     void changeCustomerPassword(String password) throws NotFoundCustomerException;
 
-    void block(Long id) throws NotFoundCustomerException;
+    void block(Long customerId) throws NotFoundCustomerException;
+
+    void unBlock(Long customerId) throws NotFoundCustomerException;
 }

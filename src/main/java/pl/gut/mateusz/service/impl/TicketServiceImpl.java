@@ -35,9 +35,14 @@ public class TicketServiceImpl implements TicketService {
     private final CinemaHallRepository cinemaHallRepository;
 
 
-    @Transactional
-    @Override
-    public Ticket buyByInternet(Ticket ticket) throws NotValidTicketException, NotFoundCustomerException, NotValidCinemaHallException, NotFoundRepertoireException, NotFoundPriceException {
+    @Transactional(rollbackFor = {
+            NotValidTicketException.class, NotFoundCustomerException.class,
+            NotValidCinemaHallException.class, NotFoundRepertoireException.class,
+            NotFoundPriceException.class})
+    @Override()
+    public Ticket buyByInternet(Ticket ticket) throws NotValidTicketException, NotFoundCustomerException,
+            NotValidCinemaHallException, NotFoundRepertoireException, NotFoundPriceException {
+
         checkExistingTicketAndSeat(ticket);
 
         Customer customer = getLoggedCustomer();
@@ -48,9 +53,14 @@ public class TicketServiceImpl implements TicketService {
         return ticketRepository.save(ticketToSave);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = {
+            NotValidCinemaHallException.class, NotFoundRepertoireException.class,
+            NotFoundEmployeeException.class, NotFoundCustomerException.class,
+            NotValidTicketException.class, NotFoundPriceException.class})
     @Override
-    public Ticket buyOnSite(Long customerId, Ticket ticket) throws NotValidCinemaHallException, NotFoundRepertoireException, NotFoundEmployeeException, NotFoundCustomerException, NotValidTicketException, NotFoundPriceException {
+    public Ticket buyOnSite(Long customerId, Ticket ticket) throws NotValidCinemaHallException, NotFoundRepertoireException,
+            NotFoundEmployeeException, NotFoundCustomerException, NotValidTicketException, NotFoundPriceException {
+
         checkExistingTicketAndSeat(ticket);
 
         Ticket ticketToReturn;
@@ -72,9 +82,13 @@ public class TicketServiceImpl implements TicketService {
                 .orElseThrow(() -> new NotFountTicketException(TICKET_DOES_NOT_EXIST_IN_DATABASE));
     }
 
-    @Transactional
+    @Transactional(rollbackFor = {
+            NotValidTicketException.class, NotValidCinemaHallException.class, NotFountTicketException.class
+    })
     @Override
-    public Ticket changeSeats(Long ticketId, Ticket ticket) throws NotValidTicketException, NotValidCinemaHallException, NotFountTicketException {
+    public Ticket changeSeats(Long ticketId, Ticket ticket) throws NotValidTicketException, NotValidCinemaHallException,
+            NotFountTicketException {
+
         Ticket ticketFromDb = getById(ticketId);
 
         if (!ticketFromDb.getColumnNo().equals(ticket.getColumnNo()) || !ticketFromDb.getRowNo().equals(ticket.getRowNo())) {
@@ -152,7 +166,9 @@ public class TicketServiceImpl implements TicketService {
         return optionalCustomer.get();
     }
 
-    private Ticket getTicketDetails(Ticket ticket) throws NotValidCinemaHallException, NotFoundRepertoireException, NotFoundPriceException {
+    private Ticket getTicketDetails(Ticket ticket) throws NotValidCinemaHallException, NotFoundRepertoireException,
+            NotFoundPriceException {
+
         Price price = getPrice(ticket.getPrice().getId());
         Repertoire repertoire = getRepertoire(ticket.getRepertoire().getId(), ticket.getRowNo(), ticket.getColumnNo());
         checkCinemaHallSize(repertoire.getCinemaHall().getId(), ticket.getRowNo(), ticket.getColumnNo());

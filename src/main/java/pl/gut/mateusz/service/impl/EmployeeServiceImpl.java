@@ -33,7 +33,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
 
-    @Transactional
+    @Transactional(rollbackFor = {NotValidEmployeeException.class, NotFoundCinemaException.class})
     @Override
     public Employee add(Employee employee) throws NotValidEmployeeException, NotFoundCinemaException {
         Cinema cinema = getCinemaForAdd(employee.getCinema().getId());
@@ -52,7 +52,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .orElseThrow(() -> new NotFoundEmployeeException(EMPLOYEE_DOES_NOT_EXIST_IN_DATABASE));
     }
 
-    @Transactional
+    @Transactional(rollbackFor = {NotFoundEmployeeException.class, NotValidEmployeeException.class})
     @Override
     public Employee update(Long employeeId, Employee employee) throws NotFoundEmployeeException, NotValidEmployeeException {
         Employee employeeFromDb = getById(employeeId);
@@ -119,8 +119,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         employeeRepository.save(employee);
     }
 
-
-    @Transactional
+    @Transactional(rollbackFor = {NotFoundEmployeeException.class})
     @Override
     public void changeRole(Long id, String roleName) throws NotFoundEmployeeException {
         Employee employee = getById(id);

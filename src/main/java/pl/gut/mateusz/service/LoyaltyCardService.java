@@ -12,6 +12,8 @@ public interface LoyaltyCardService {
 
     LoyaltyCard getByCustomerId(Long customerId) throws NotFoundLoyaltyCardException;
 
+    boolean checkIfCustomerHasCard(Long customerId);
+
     LoyaltyCard update(Long cardId, LoyaltyCard loyaltyCard) throws NotFoundLoyaltyCardException;
 
     void deleteById(Long loyaltyCardId) throws NotFoundLoyaltyCardException;

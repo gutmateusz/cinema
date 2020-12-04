@@ -133,6 +133,18 @@ public class CustomerController {
         return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/unblocking/{customerId}")
+    public ResponseEntity<ApiResponseDto<Boolean>> unblockCustomer(@PathVariable Long customerId) {
+        try {
+            customerService.unBlock(customerId);
+        } catch (NotFoundCustomerException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
+        }
+
+        return ApiResponseMapperNotificator.responseEntity(Boolean.TRUE);
+    }
+
     @PutMapping("/password")
     public ResponseEntity<ApiResponseDto<Boolean>> changePassword(@RequestParam String password) {
         try {

@@ -32,7 +32,8 @@ public class RepertoireServiceImpl implements RepertoireService {
     private final MovieRepository movieRepository;
     private final CinemaHallRepository cinemaHallRepository;
 
-    @Transactional
+    @Transactional(rollbackFor = {
+            NotValidRepertoireException.class, NotFoundCinemaHallException.class, NotFoundMovieException.class})
     @Override
     public Repertoire add(Repertoire repertoire) throws NotValidRepertoireException, NotFoundCinemaHallException, NotFoundMovieException {
         Movie movie = getMovie(repertoire.getMovie().getId());
@@ -53,9 +54,14 @@ public class RepertoireServiceImpl implements RepertoireService {
                 .orElseThrow(() -> new NotFoundRepertoireException(REPERTOIRE_DOES_NOT_EXIST_IN_DATABASE));
     }
 
-    @Transactional
+    @Transactional(rollbackFor = {
+            NotFoundCinemaHallException.class, NotFoundMovieException.class,
+            NotValidRepertoireException.class, NotFoundRepertoireException.class
+    })
     @Override
-    public Repertoire update(Long repertoireId, Repertoire repertoire) throws NotFoundCinemaHallException, NotFoundMovieException, NotValidRepertoireException, NotFoundRepertoireException {
+    public Repertoire update(Long repertoireId, Repertoire repertoire) throws NotFoundCinemaHallException,
+            NotFoundMovieException, NotValidRepertoireException, NotFoundRepertoireException {
+
         Repertoire repertoireFromDb = getById(repertoireId);
         Repertoire repertoireToUpdate = checkIfExistsInDb(repertoire);
         Movie movie = getMovie(repertoire.getMovie().getId());
@@ -133,7 +139,7 @@ public class RepertoireServiceImpl implements RepertoireService {
             repertoireToReturn = repertoire;
 
         } else {
-           throw new NotValidRepertoireException(REPERTOIRE_ALREADY_EXISTS_IN_DATABASE);
+            throw new NotValidRepertoireException(REPERTOIRE_ALREADY_EXISTS_IN_DATABASE);
         }
 
         return repertoireToReturn;

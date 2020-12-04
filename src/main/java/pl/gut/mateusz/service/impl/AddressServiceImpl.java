@@ -30,21 +30,22 @@ public class AddressServiceImpl implements AddressService {
     private final UserRepository<User> userRepository;
     private final CinemaRepository cinemaRepository;
 
-    @Transactional
+    @Transactional(rollbackFor = {NotFoundUserException.class, NotValidAddressException.class})
     @Override
     public Address addUserAddress(Address address) throws NotFoundUserException, NotValidAddressException {
         User currentUser = getCurrentUser();
         Address addressToReturn = resolveOrGetAddress(address);
 
-        // It gets the same user set as user, but with added current user
         assignAddressToCustomer(currentUser, addressToReturn);
 
         return addressRepository.save(addressToReturn);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = {
+            NotFoundUserException.class, NotFoundAddressException.class, NotValidAddressException.class})
     @Override
-    public Address updateUserAddress(Long addressId, Long userId, Address address) throws NotFoundUserException, NotFoundAddressException, NotValidAddressException {
+    public Address updateUserAddress(Long addressId, Long userId, Address address) throws NotFoundUserException,
+            NotFoundAddressException, NotValidAddressException {
         User currentUser = getUserById(userId);
         Address addressAfterUpdate = resolveOrGetAddress(address);
 
@@ -59,7 +60,7 @@ public class AddressServiceImpl implements AddressService {
         return addressRepository.findByUserId(userId, false);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = {NotFoundAddressException.class, NotFoundUserException.class})
     @Override
     public void deleteAddressFromUser(Long userId, Long addressId) throws NotFoundAddressException, NotFoundUserException {
         Address addressToRemove = getById(addressId);
@@ -74,7 +75,7 @@ public class AddressServiceImpl implements AddressService {
         addressRepository.save(addressToRemove);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = {NotFoundCinemaException.class, NotValidAddressException.class})
     @Override
     public Address addCinemaAddress(Long cinemaId, Address address) throws NotFoundCinemaException, NotValidAddressException {
         Address addressToReturn;
@@ -91,9 +92,12 @@ public class AddressServiceImpl implements AddressService {
         return addressRepository.save(addressToReturn);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = {
+            NotFoundCinemaException.class, NotFoundAddressException.class, NotValidAddressException.class})
     @Override
-    public Address updateCinemaAddress(Long cinemaId, Address address) throws NotFoundCinemaException, NotFoundAddressException, NotValidAddressException {
+    public Address updateCinemaAddress(Long cinemaId, Address address) throws NotFoundCinemaException,
+            NotFoundAddressException, NotValidAddressException {
+
         Cinema cinema = getCinemaFromDb(cinemaId);
         Address addressBeforeUpdate = getAddressByCinemaId(cinema.getId());
         Address addressAfterUpdate = resolveOrGetAddress(address);
@@ -115,7 +119,7 @@ public class AddressServiceImpl implements AddressService {
                 .orElseThrow(() -> new NotFoundAddressException("Address for Cinema has not been added"));
     }
 
-    @Transactional
+    @Transactional(rollbackFor = {NotFoundAddressException.class, NotValidAddressException.class})
     @Override
     public void deleteAddressFromCinema(Long addressId) throws NotFoundAddressException, NotValidAddressException {
         Address addressToRemove = getById(addressId);

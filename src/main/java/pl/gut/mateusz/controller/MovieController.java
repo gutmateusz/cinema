@@ -129,6 +129,7 @@ public class MovieController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping("/batch")
     public void batchUserCsvProcessor(@RequestParam MultipartFile file) {
         movieService.addMovieBatchProcessor(file);

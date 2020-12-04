@@ -33,7 +33,8 @@ public class CustomerServiceImpl implements CustomerService {
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
 
-    @Transactional
+    @Transactional(rollbackFor = {
+            NotValidAgeUserException.class, NotValidCustomerException.class, NotAgreedCustomerException.class})
     @Override
     public Customer add(Customer customer) throws NotValidAgeUserException, NotValidCustomerException, NotAgreedCustomerException {
         Customer customerToReturn = resolveOrGetCustomer(customer);
@@ -47,7 +48,9 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public Customer update(Long customerId, Customer customer) throws NotFoundCustomerException, NotValidCustomerException, NotValidAgeUserException, NotAgreedCustomerException {
+    public Customer update(Long customerId, Customer customer) throws NotFoundCustomerException, NotValidCustomerException,
+            NotValidAgeUserException, NotAgreedCustomerException {
+
         ageCounter(customer);
         isAgreedWithPolicy(customer);
         Customer customerFromDb = getById(customerId);
@@ -61,8 +64,8 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public Customer getById(Long id) throws NotFoundCustomerException {
-        Optional<Customer> optionalCustomer = customerRepository.findByIdAndDeleted(id, false);
+    public Customer getById(Long customerId) throws NotFoundCustomerException {
+        Optional<Customer> optionalCustomer = customerRepository.findByIdAndDeleted(customerId, false);
 
         return optionalCustomer
                 .orElseThrow(() -> new NotFoundCustomerException(CUSTOMER_DOES_NOT_EXIST_IN_DATABASE));
@@ -83,8 +86,8 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public void deleteById(Long id) throws NotFoundCustomerException {
-        Customer customer = getById(id);
+    public void deleteById(Long customerId) throws NotFoundCustomerException {
+        Customer customer = getById(customerId);
         customer.setDeleted(true);
 
         customerRepository.save(customer);
@@ -110,9 +113,17 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public void block(Long id) throws NotFoundCustomerException {
-        Customer customer = getById(id);
+    public void block(Long customerId) throws NotFoundCustomerException {
+        Customer customer = getById(customerId);
         customer.setBlocked(true);
+
+        customerRepository.save(customer);
+    }
+
+    @Override
+    public void unBlock(Long customerId) throws NotFoundCustomerException {
+        Customer customer = getById(customerId);
+        customer.setBlocked(false);
 
         customerRepository.save(customer);
     }

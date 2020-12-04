@@ -58,6 +58,15 @@ public class LoyaltyCardController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
+    @PreAuthorize("@securityServiceImpl.hasAccessToLoyaltyCard(#customerId) || hasAnyRole('SELLER', 'ADMIN')")
+    @GetMapping("/has/customers/{customerId}")
+    public ResponseEntity<ApiResponseDto<Boolean>> checkIfHasCard(@PathVariable Long customerId) {
+        boolean loyaltyCardToReturn;
+        loyaltyCardToReturn = loyaltyCardService.checkIfCustomerHasCard(customerId);
+
+        return ApiResponseMapperNotificator.responseEntity(loyaltyCardToReturn);
+    }
+
     @PreAuthorize("@securityServiceImpl.hasAccessToLoyaltyCard(#cardId) || hasAnyRole('SELLER', 'ADMIN')")
     @PutMapping("/{cardId}")
     public ResponseEntity<ApiResponseDto<LoyaltyCardDto>> updateLoyaltyCard(@PathVariable Long cardId,

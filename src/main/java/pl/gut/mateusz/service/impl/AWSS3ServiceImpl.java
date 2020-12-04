@@ -35,7 +35,7 @@ public class AWSS3ServiceImpl implements AWSS3Service {
     @Value("${aws.s3.bucket}")
     private String bucketName;
 
-    @Transactional
+    @Transactional(rollbackFor = {NotFoundMovieException.class})
     @Override
     public void uploadFile(final MultipartFile multipartFile, Long movieId) throws NotFoundMovieException {
         Movie movie = findMovieById(movieId);
@@ -51,7 +51,7 @@ public class AWSS3ServiceImpl implements AWSS3Service {
         }
     }
 
-    @Transactional
+    @Transactional(rollbackFor = {NotFoundMovieException.class})
     @Override
     public void removeFile(Long movieId) throws NotFoundMovieException {
         Movie movie = findMovieById(movieId);

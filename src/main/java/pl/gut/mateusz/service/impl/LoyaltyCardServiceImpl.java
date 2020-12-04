@@ -29,7 +29,7 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
     private final LoyaltyCardRepository loyaltyCardRepository;
     private final CustomerRepository customerRepository;
 
-    @Transactional
+    @Transactional(rollbackFor = {NotFoundCustomerException.class, NotValidLoyaltyCardException.class})
     @Override
     public LoyaltyCard add(Long customerId) throws NotFoundCustomerException, NotValidLoyaltyCardException {
         LoyaltyCard loyaltyCardToSave = getLoyaltyCardToReturn(customerId);
@@ -41,10 +41,21 @@ public class LoyaltyCardServiceImpl implements LoyaltyCardService {
 
     @Override
     public LoyaltyCard getByCustomerId(Long customerId) throws NotFoundLoyaltyCardException {
-        Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository.findByCustomer_IdAndDeleted(customerId, false);
+        Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository
+                .findByCustomer_IdAndDeleted(customerId, false);
 
         return optionalLoyaltyCard
                 .orElseThrow(() -> new NotFoundLoyaltyCardException(LOYALTY_CARD_DOES_NOT_EXIST_IN_DATABASE));
+    }
+
+    @Override
+    public boolean checkIfCustomerHasCard(Long customerId) {
+        boolean hasCard;
+        Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository
+                .findByCustomer_IdAndDeleted(customerId, false);
+
+        hasCard = optionalLoyaltyCard.isPresent();
+        return hasCard;
     }
 
     @Override

@@ -24,7 +24,7 @@ public class CinemaHallServiceImpl implements CinemaHallService {
     private final CinemaHallRepository cinemaHallRepository;
     private final CinemaRepository cinemaRepository;
 
-    @Transactional
+    @Transactional(rollbackFor = {NotValidCinemaHallException.class, NotFoundCinemaException.class})
     @Override
     public CinemaHall add(Long cinemaId, CinemaHall cinemaHall) throws NotValidCinemaHallException, NotFoundCinemaException {
         Cinema cinema = getCinema(cinemaId);
@@ -42,9 +42,12 @@ public class CinemaHallServiceImpl implements CinemaHallService {
                 .orElseThrow(() -> new NotFoundCinemaHallException(CINEMA_HALL_DOES_NOT_EXIST_IN_DATABASE));
     }
 
-    @Transactional
+    @Transactional(rollbackFor = {
+            NotValidCinemaHallException.class, NotFoundCinemaException.class, NotFoundCinemaHallException.class})
     @Override
-    public CinemaHall update(Long cinemaId, Long cinemaHallId, CinemaHall cinemaHall) throws NotValidCinemaHallException, NotFoundCinemaException, NotFoundCinemaHallException {
+    public CinemaHall update(Long cinemaId, Long cinemaHallId, CinemaHall cinemaHall) throws NotValidCinemaHallException,
+            NotFoundCinemaException, NotFoundCinemaHallException {
+
         Cinema cinema = getCinema(cinemaId);
         CinemaHall cinemaHallDb = getById(cinemaHallId);
         CinemaHall cinemaHallToUpdate = checkIfExistsInDb(cinemaId, cinemaHall);
