@@ -9,6 +9,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dto.ApiResponseDto;
+import pl.gut.mateusz.domain.dto.PasswordDto;
 import pl.gut.mateusz.domain.dto.UserDto;
 import pl.gut.mateusz.exception.NotAgreedCustomerException;
 import pl.gut.mateusz.exception.NotFoundCustomerException;
@@ -146,9 +147,10 @@ public class CustomerController {
     }
 
     @PutMapping("/password")
-    public ResponseEntity<ApiResponseDto<Boolean>> changePassword(@RequestParam String password) {
+    public ResponseEntity<ApiResponseDto<Boolean>> changePassword(@RequestBody PasswordDto password) {
+        String passwordStr = password.getPassword();
         try {
-            customerService.changeCustomerPassword(password);
+            customerService.changeCustomerPassword(passwordStr);
         } catch (NotFoundCustomerException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }

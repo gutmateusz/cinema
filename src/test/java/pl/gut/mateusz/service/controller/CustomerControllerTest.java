@@ -13,6 +13,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import pl.gut.mateusz.domain.dao.Customer;
+import pl.gut.mateusz.domain.dto.PasswordDto;
 import pl.gut.mateusz.domain.dto.UserDto;
 import pl.gut.mateusz.repository.CustomerRepository;
 import pl.gut.mateusz.service.TestUtils;
@@ -177,19 +178,6 @@ class CustomerControllerTest {
     }
 
     @Test
-    @DisplayName("should throw exception if customer does not exist in activate method")
-    void test7B() throws Exception {
-        String code = "mockedCode";
-        Customer customer = getCustomer();
-        customer.setActivationCode(code);
-        customerRepository.save(customer);
-
-        mockMvc.perform(put("/api/customers/activation/" + "code")
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().is(404));
-    }
-
-    @Test
     @DisplayName("should block customer")
     void test8A() throws Exception {
         Customer customer = getCustomer();
@@ -213,13 +201,14 @@ class CustomerControllerTest {
     @Test
     @DisplayName("should change password for customer")
     void test9A() throws Exception {
+        PasswordDto passwordDto = PasswordDto.builder().password("newMockedPassword").build();
         Customer customer = getCustomer();
         customer.setEmail("test@gmail.com");
         customerRepository.save(customer);
 
         mockMvc.perform(put("/api/customers/password")
                 .header("Authorization", TestUtils.JWT_CUSTOMER)
-                .param("password", "newPassword")
+                .content(objectMapper.writeValueAsBytes(passwordDto))
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(200));
     }
@@ -227,9 +216,11 @@ class CustomerControllerTest {
     @Test
     @DisplayName("should throw exception if customer does not exist in change password method")
     void test9B() throws Exception {
+        PasswordDto passwordDto = PasswordDto.builder().password("newMockedPassword").build();
+
         mockMvc.perform(put("/api/customers/password")
                 .header("Authorization", TestUtils.JWT_CUSTOMER)
-                .param("password", "newPassword")
+                .content(objectMapper.writeValueAsBytes(passwordDto))
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(404));
     }

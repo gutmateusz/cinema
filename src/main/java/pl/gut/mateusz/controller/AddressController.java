@@ -63,7 +63,7 @@ public class AddressController {
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 
-    @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#userId) || hasAnyRole('SELLER', 'ADMIN')")
+    @PreAuthorize("@securityServiceImpl.hasOwnAccessToAddress(#userId) || hasAnyRole('SELLER', 'MANAGER', 'ADMIN')")
     @GetMapping("/users/{userId}")
     public ResponseEntity<ApiResponseDto<Set<AddressDto>>> getUserAddresses(@PathVariable Long userId) {
         Set<Address> addressesToReturn;
@@ -130,6 +130,20 @@ public class AddressController {
 
         try {
             addressToReturn = addressService.getAddressByCinemaId(cinemaId);
+        } catch (NotFoundAddressException e) {
+            return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
+        }
+
+        AddressDto dto = addressMapper.addressToAddressDto(addressToReturn);
+        return ApiResponseMapperNotificator.responseEntity(dto);
+    }
+
+    @GetMapping("/{addressId}")
+    public ResponseEntity<ApiResponseDto<AddressDto>> getCinemaById(@PathVariable Long addressId) {
+        Address addressToReturn;
+
+        try {
+            addressToReturn = addressService.getById(addressId);
         } catch (NotFoundAddressException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }

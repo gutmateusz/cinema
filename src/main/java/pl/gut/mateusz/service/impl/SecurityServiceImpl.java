@@ -36,9 +36,10 @@ public class SecurityServiceImpl implements SecurityService {
 
         Set<Address> userAddresses = addressRepository.findByUserId(userId, false);
 
-        return optionalUser.isPresent() && userAddresses
-                .stream()
-                .anyMatch(user -> user.getId().equals(userId));
+        return optionalUser.isPresent() &&
+                userAddresses
+                        .stream()
+                        .anyMatch(address -> address.getUsers().stream().anyMatch(user -> user.getId().equals(userId)));
     }
 
     @Override
