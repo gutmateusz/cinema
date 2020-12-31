@@ -71,7 +71,6 @@ public class EmployeeController {
     @PutMapping("/{employeeId}/cinemas/{cinemaId}")
     public ResponseEntity<ApiResponseDto<Boolean>> changeCinemaForEmployee(@PathVariable Long employeeId,
                                                                            @PathVariable Long cinemaId) {
-
         try {
             employeeService.changeCinemaForEmployee(employeeId, cinemaId);
         } catch (NotFoundCinemaException | NotFoundEmployeeException e) {

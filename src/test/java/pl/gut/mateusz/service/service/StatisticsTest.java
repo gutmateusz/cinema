@@ -150,17 +150,23 @@ class StatisticsTest {
         LocalDate daysBefore20 = LocalDate.now().minusDays(20);
         LocalDate now = LocalDate.now();
         List<MovieMonthsStatistics> mockedTicketAccordingMonths = new ArrayList<>();
+
         @Data
         @AllArgsConstructor
         class MovieMonthsStatisticsMocked implements MovieMonthsStatistics {
-            private Month month;
+            private Integer getMonthNo;
             private Long amount;
+
+            @Override
+            public Integer getMonthNo() {
+                return null;
+            }
         }
-        mockedTicketAccordingMonths.add(new MovieMonthsStatisticsMocked(Month.APRIL, 1L));
-        mockedTicketAccordingMonths.add(new MovieMonthsStatisticsMocked(Month.AUGUST, 2L));
-        mockedTicketAccordingMonths.add(new MovieMonthsStatisticsMocked(Month.DECEMBER, 3L));
-        mockedTicketAccordingMonths.add(new MovieMonthsStatisticsMocked(Month.JANUARY, 4L));
-        mockedTicketAccordingMonths.add(new MovieMonthsStatisticsMocked(Month.JULY, 5L));
+        mockedTicketAccordingMonths.add(new MovieMonthsStatisticsMocked(11, 1L));
+        mockedTicketAccordingMonths.add(new MovieMonthsStatisticsMocked(8, 2L));
+        mockedTicketAccordingMonths.add(new MovieMonthsStatisticsMocked(12, 3L));
+        mockedTicketAccordingMonths.add(new MovieMonthsStatisticsMocked(1, 4L));
+        mockedTicketAccordingMonths.add(new MovieMonthsStatisticsMocked(6, 5L));
 
         when(ticketRepository.getSortedTickets(eq(daysBefore20.atStartOfDay()), eq(now.atTime(LocalTime.MAX))))
                 .thenReturn(mockedTicketAccordingMonths);

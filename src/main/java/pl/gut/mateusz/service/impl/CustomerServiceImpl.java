@@ -72,6 +72,12 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
+    public Set<Customer> getByEmail(String email)  {
+      return customerRepository.findByEmailAutoComplete(email, false);
+
+    }
+
+    @Override
     public Customer getCurrent() throws NotFoundCustomerException {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
 

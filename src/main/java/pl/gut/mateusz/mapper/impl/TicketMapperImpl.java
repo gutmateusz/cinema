@@ -31,6 +31,7 @@ public class TicketMapperImpl implements TicketMapper {
                     .customerId(customer2CustomerId(ticket.getCustomer()))
                     .employeeId(employee2EmployeeId(ticket.getEmployee()))
                     .repertoireId(repertoire2RepertoireId(ticket.getRepertoire()))
+                    .ticketStatus(ticket.getTicketStatus())
                     .build();
         }
     }
@@ -72,6 +73,7 @@ public class TicketMapperImpl implements TicketMapper {
         dbTicket.setCustomer(customerId2Customer(ticketDto.getCustomerId()));
         dbTicket.setEmployee(employee2EmployeeId(ticketDto.getEmployeeId()));
         dbTicket.setRepertoire(repertoireId2Repertoire(ticketDto.getRepertoireId()));
+        dbTicket.setTicketStatus(ticketDto.getTicketStatus());
     }
 
     private Long customer2CustomerId(Customer customer) {

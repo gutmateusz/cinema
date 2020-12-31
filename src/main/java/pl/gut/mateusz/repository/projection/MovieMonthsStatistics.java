@@ -1,9 +1,7 @@
 package pl.gut.mateusz.repository.projection;
 
-import java.time.Month;
-
-public interface MovieMonthsStatistics {
-    Month getMonth();
+public interface MovieMonthsStatistics  {
+    Integer getMonthNo();
 
     Long getAmount();
 }

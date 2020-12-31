@@ -53,7 +53,6 @@ public class StatisticsServiceImpl implements StatisticsService {
         return ticketRepository.getSortedTickets(dateFrom.atStartOfDay(), dateTo.atTime(LocalTime.MAX));
     }
 
-
     @Override
     public Page<Movie> getProfitableMovies(LocalDate dateFrom, LocalDate dateTo, Pageable pageable) throws NotFoundStatisticsException {
         DateFromAndToValidator.validDate(dateFrom, dateTo);

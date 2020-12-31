@@ -23,7 +23,6 @@ public class CustomerMapperImpl implements CustomerMapper {
                     .id(customer.getId())
                     .name(customer.getName())
                     .surname(customer.getSurname())
-                    .password(customer.getPassword())
                     .email(customer.getEmail())
                     .birthDate(customer.getBirthDate().toString())
                     .agreedWithPolicy(customer.isAgreedWithPolicy())

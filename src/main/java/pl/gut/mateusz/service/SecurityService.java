@@ -9,5 +9,7 @@ public interface SecurityService {
 
     boolean hasAccessToTicket(Long ticketId);
 
-    boolean hasAccessToLoyaltyCard(Long cardId);
+    boolean hasAccessToLoyaltyCardByUser(Long customerId);
+
+    boolean hasAccessToLoyaltyCardByCard(Long cardId);
 }

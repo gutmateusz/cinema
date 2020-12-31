@@ -69,18 +69,32 @@ public class SecurityServiceImpl implements SecurityService {
 
         Optional<Ticket> optionalTicket = ticketRepository.findByIdAndDeleted(ticketId, false);
 
-        return optionalTicket.isPresent() && optionalUser.isPresent()
+        return optionalTicket.isPresent()
+                && optionalUser.isPresent()
                 && optionalTicket.get().getCustomer().getId().equals(optionalUser.get().getId());
     }
 
     @Override
-    public boolean hasAccessToLoyaltyCard(Long customerId) {
+    public boolean hasAccessToLoyaltyCardByUser(Long customerId) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         Optional<User> optionalUser = userRepository.findByEmailAndDeleted(auth.getName(), false);
 
         Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository.findByCustomer_IdAndDeleted(customerId, false);
 
-        return optionalLoyaltyCard.isPresent() && optionalUser.isPresent()
+        return optionalLoyaltyCard.isPresent()
+                && optionalUser.isPresent()
+                && optionalLoyaltyCard.get().getCustomer().getId().equals(optionalUser.get().getId());
+    }
+
+    @Override
+    public boolean hasAccessToLoyaltyCardByCard(Long cardId) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Optional<User> optionalUser = userRepository.findByEmailAndDeleted(auth.getName(), false);
+
+        Optional<LoyaltyCard> optionalLoyaltyCard = loyaltyCardRepository.findByIdAndDeleted(cardId, false);
+
+        return optionalLoyaltyCard.isPresent()
+                && optionalUser.isPresent()
                 && optionalLoyaltyCard.get().getCustomer().getId().equals(optionalUser.get().getId());
     }
 }

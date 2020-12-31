@@ -15,10 +15,12 @@ import pl.gut.mateusz.domain.dao.Customer;
 import pl.gut.mateusz.domain.dao.Movie;
 import pl.gut.mateusz.domain.dto.ApiResponseDto;
 import pl.gut.mateusz.domain.dto.MovieDto;
+import pl.gut.mateusz.domain.dto.MovieMonthsStatisticsDto;
 import pl.gut.mateusz.domain.dto.UserDto;
 import pl.gut.mateusz.exception.NotFoundStatisticsException;
 import pl.gut.mateusz.mapper.CustomerMapper;
 import pl.gut.mateusz.mapper.MovieMapper;
+import pl.gut.mateusz.mapper.MovieMonthsToMovieMonthsDtoMapper;
 import pl.gut.mateusz.mapper.apiresponse.ApiResponseMapperNotificator;
 import pl.gut.mateusz.repository.projection.MovieGenreStatistics;
 import pl.gut.mateusz.repository.projection.MovieMonthsStatistics;
@@ -37,6 +39,7 @@ public class StatisticsController {
     private final CustomerMapper customerMapper;
     private final StatisticsService statisticsService;
     private final MovieMapper movieMapper;
+    private final MovieMonthsToMovieMonthsDtoMapper movieMonthsToMovieMonthsDtoMapper;
 
 
     @PreAuthorize("@securityServiceImpl.hasOwnAccessOrContains('ROLE_ADMIN','ROLE_MANAGER')")
@@ -96,16 +99,19 @@ public class StatisticsController {
 
     @PreAuthorize("@securityServiceImpl.hasOwnAccessOrContains('ROLE_ADMIN','ROLE_MANAGER')")
     @GetMapping("/months")
-    public ResponseEntity<ApiResponseDto<List<MovieMonthsStatistics>>> getTicketAccordingMonthsDesc(
+    public ResponseEntity<ApiResponseDto<List<MovieMonthsStatisticsDto>>> getTicketAccordingMonthsDesc(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo) {
 
-        List<MovieMonthsStatistics> dto;
+        List<MovieMonthsStatistics> movieMonthsStatistics;
         try {
-            dto = statisticsService.getTicketAccordingMonthsDesc(dateFrom, dateTo);
+            movieMonthsStatistics = statisticsService.getTicketAccordingMonthsDesc(dateFrom, dateTo);
         } catch (NotFoundStatisticsException e) {
             return ApiResponseMapperNotificator.responseEntityException(e, HttpStatus.NOT_FOUND);
         }
+
+        List<MovieMonthsStatisticsDto> dto = movieMonthsToMovieMonthsDtoMapper.convertStatisticsList(movieMonthsStatistics);
+
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 

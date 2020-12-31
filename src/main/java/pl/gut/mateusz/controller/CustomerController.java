@@ -20,6 +20,7 @@ import pl.gut.mateusz.mapper.apiresponse.ApiResponseMapperNotificator;
 import pl.gut.mateusz.service.CustomerService;
 
 import javax.validation.Valid;
+import java.util.Set;
 
 @RestController
 @RequiredArgsConstructor
@@ -75,6 +76,15 @@ public class CustomerController {
         }
 
         UserDto dto = customerMapper.customerToUserDto(customerToReturn);
+        return ApiResponseMapperNotificator.responseEntity(dto);
+    }
+
+    @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
+    @GetMapping("/email/{email}")
+    public ResponseEntity<ApiResponseDto<Set<UserDto>>> getCustomersByEmail(@PathVariable String email) {
+        Set<Customer> customersToReturn = customerService.getByEmail(email);
+
+        Set<UserDto> dto = customerMapper.setCustomerToSetUserDto(customersToReturn);
         return ApiResponseMapperNotificator.responseEntity(dto);
     }
 

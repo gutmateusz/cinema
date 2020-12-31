@@ -28,14 +28,12 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     Set<Ticket> findByRepertoire_IdAndDeleted(Long repertoireId, boolean deleted);
 
 
-    @Query(value = "select MONTH(t.createdDate) as month, count(t.id) as amount " +
-            "FROM Ticket t " +
-            "WHERE t.createdDate >= ?1 " +
-            "AND t.createdDate <= ?2 " +
-            "ORDER BY amount DESC ")
+    @Query(value = "select MONTH(t.created_date) as monthNo, count(t.id) as amount " +
+            "from Ticket t " +
+            "group by MONTH(t.created_date) " +
+            "order by count(t.id) "
+            , nativeQuery = true)
     List<MovieMonthsStatistics> getSortedTickets(LocalDateTime dateFrom, LocalDateTime dateTo);
 
     List<Ticket> findByCustomer_IdAndDeleted(Long customerId, boolean deleted);
-
-
 }

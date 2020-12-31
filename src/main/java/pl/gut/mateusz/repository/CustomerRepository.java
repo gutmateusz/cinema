@@ -11,12 +11,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public interface CustomerRepository extends JpaRepository<Customer, Long> {
     Optional<Customer> findByIdAndDeleted(Long id, boolean deleted);
-
-    @Query("FROM Customer WHERE id = ?1 AND deleted = false")
-    Customer findByIdNotDeleted(Long id);
 
     Optional<Customer> findByNameAndSurnameAndBirthDateAndEmail(String name, String surname,
                                                                 LocalDate birthDate, String email);
@@ -39,4 +37,10 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
             "        ")
     List<Customer> getProfitableCustomers(LocalDateTime dateFrom, LocalDateTime dateTo, boolean deleted, BigDecimal promotionBias);
 
+
+    @Query(value = "SELECT c " +
+            "FROM Customer c " +
+            "WHERE c.email LIKE %?1% " +
+            "AND c.deleted = ?2 ")
+    Set<Customer> findByEmailAutoComplete(String email, boolean deleted);
 }
