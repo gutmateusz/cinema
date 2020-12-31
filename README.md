@@ -1,4 +1,4 @@
-Tech stack:
+## Tech stack:
     Java, 
     Spring Boot,
     Spring Security, JWT, 
@@ -11,10 +11,10 @@ Tech stack:
     Swagger
 
 
-Communication:
+## Communication:
 For communication purposes REST API is used in JSON format. API uses 4 methods of HTTP protocol: POST, PUT, GET and DELETE.
 
-Detailed application description:
+## Detailed application description:
 1. The application serves two kinds of users, such as a customer and an employee. The Employee - a new person who has joined to the application. The role of the employee can be changed to the role like Seller, Manager and Admin.
 2. An employee can manage of movies and repertoires in the project. The application contains full support for each activities of them. 
 3. Using Spring Batch an employee has a possibility to add many movies in the same time.
