@@ -7,6 +7,7 @@ Tech stack:
     Hazelcast,
     Spring Batch,
     AWS,
+    JUnit, Mockito,
     Swagger
 
 
@@ -24,3 +25,4 @@ Detailed application description:
 8. In addition the Application gives statistics used to check efficiency of resources.
 9. The Application is supported by Cache mechanism using HazelCast.
 10. The application is secured by Spring Security with JWT.
+11. The application has been integration and unit tested.
